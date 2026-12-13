@@ -144,11 +144,11 @@
           {% when 'Email' %}
             {% render 'icon-mail' %}
           {% when 'Viber' %}
-            <img src="{{ 'viber.png' | asset_url }}" alt="" height="{{ social_media_icon_size }}" loading="lazy" class="w-auto min-w-full object-cover object-center">
+            {% render 'icon-viber' %}
           {% when 'Snapchat' %}
-            <img src="{{ 'snapchat.png' | asset_url }}" alt="" height="{{ social_media_icon_size }}" loading="lazy" class="w-auto min-w-full object-cover object-center">
+            {% render 'icon-snapchat' %}
           {% when 'Skype' %}
-            <img src="{{ 'skype.png' | asset_url }}" alt="" height="{{ social_media_icon_size }}" loading="lazy" class="w-auto min-w-full object-cover object-center">
+            {% render 'icon-skype' %}
         {% endcase %}
       </span>
     </span>

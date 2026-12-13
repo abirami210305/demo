@@ -2,37 +2,13 @@
   "name": "Header",
   "type": "header",
   "sections": {
-    "header_announcement_bar": {
-      "type": "header-announcement-bar",
-      "settings": {
-        "section_width": {
-          "display_name": "Full Width",
-          "value": "full"
-        },
-        "padding_top": 12,
-        "padding_bottom": 12,
-        "autoplay_speed": 2
-      },
-      "blocks": {
-        "announcement_1": {
-          "type": "announcement",
-          "settings": {
-            "announcement_text": "Experiencing issues? 1-800-311-9204 or 1-561-622-4334 ext 2 | iahe@iahe.com",
-            "cta_text": "Register / Login",
-            "cta_url": {
-              "display_name": "",
-              "handle": ""
-            }
-          }
-        }
-      },
-      "block_order": [
-        "announcement_1"
-      ]
-    },
     "header": {
       "type": "header",
       "settings": {
+        "navigation_source": {
+          "display_name": "Original shop.iahe.com Navigation",
+          "value": "iahe_original"
+        },
         "menu_type": {
           "display_name": "Drill Down",
           "value": "1"
@@ -73,7 +49,6 @@
     }
   },
   "order": [
-    "header_announcement_bar",
     "header"
   ]
 }

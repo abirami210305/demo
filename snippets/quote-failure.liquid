@@ -1,5 +1,5 @@
 <div class="flex flex-col justify-center items-center h-screen">  
-  {% assign quote_failure_img = "quote-failure.webp" | asset_url %}
+  {% assign quote_failure_img = "payment-failure-846696667237903.webp" | asset_url %}
   <div class="w-36 pt-10">
     <picture>
       {% render 'image-resolutions', firstImage: quote_failure_img %}
@@ -13,7 +13,7 @@
     <div class="flex flex-col items-center">
       <p class="pt-2 font-extralight text-sm" data-zc-error-display></p>
       <div class="flex gap-3 py-4">
-      <a href="{{storefrontRootUrl}}/home">
+      <a href="{{storefrontRootUrl}}/">
         <div class="text-sm w-36 border border-solid px-2 py-2 rounded-md border-black text-black cursor-pointer font-normal text-center btn-primary-hover">
           {{ "quote-status.continue_btn" | t }}</div>
       </a>

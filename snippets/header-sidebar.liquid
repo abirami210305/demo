@@ -3,6 +3,35 @@
     role="dialog" aria-modal="false" aria-label="Main menu">
     {% liquid
       assign menu_sidebar_item_spacing_class = menuSidebarItemSpacingClass | default: 'py-4'
+      capture all_products_url
+        render 'iahe-resolve-url', target: 'all-products', menubarlist: menubarlist, fallbackUrl: '/collections/all-products'
+      endcapture
+      assign all_products_url = all_products_url | strip
+
+      capture workshops_url
+        render 'iahe-resolve-url', target: 'workshops', menubarlist: menubarlist, fallbackUrl: '/workshops'
+      endcapture
+      assign workshops_url = workshops_url | strip
+
+      capture seminar_locator_url
+        render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menubarlist, fallbackUrl: '/seminar-locator'
+      endcapture
+      assign seminar_locator_url = seminar_locator_url | strip
+
+      capture iahp_url
+        render 'iahe-resolve-url', target: 'iahp', menubarlist: menubarlist, fallbackUrl: '/iahp'
+      endcapture
+      assign iahp_url = iahp_url | strip
+
+      capture patient_info_url
+        render 'iahe-resolve-url', target: 'patient-info', menubarlist: menubarlist, fallbackUrl: '/patient-info'
+      endcapture
+      assign patient_info_url = patient_info_url | strip
+
+      capture distributors_url
+        render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/distributors'
+      endcapture
+      assign distributors_url = distributors_url | strip
     %}
     <div class="mx-auto w-[90%] page-max-width h-full flex justify-start">
         <div class="pointer-events-auto relative h-full w-full max-w-sm bg-white shadow-lg rounded-3xl border border-[#EEEEEE] overflow-hidden flex flex-col">
@@ -43,35 +72,12 @@
                         </button>
                     {% endif %}
 
-                    <div class="border-b border-[#EEEEEE]"></div>
-                    <!-- IAHE Mobile Navigation Links -->
-                    <a href="/categories/workshops" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 text-[#1F3864] font-semibold text-base">
-                        <span>Workshops</span>
-                        <span>{% render "icon-greater-than" %}</span>
-                    </a>
-                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
-                    <a href="/categories/products" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 text-[#1F3864] font-semibold text-base">
-                        <span>Products</span>
-                        <span>{% render "icon-greater-than" %}</span>
-                    </a>
-                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
-                    <a href="https://www.iahp.com/" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 text-[#1F3864] font-semibold text-base">
-                        <span>IAHP (Directory &amp; Memberships)</span>
-                        <span>&nearr;</span>
-                    </a>
-                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
-                    <a href="/categories/patient-info" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 text-[#1F3864] font-semibold text-base">
-                        <span>Patient Info</span>
-                        <span>{% render "icon-greater-than" %}</span>
-                    </a>
-                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
-                    <a href="/categories/distributors" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 text-[#1F3864] font-semibold text-base">
-                        <span>Distributors</span>
-                        <span>{% render "icon-greater-than" %}</span>
-                    </a>
-                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    {% assign use_zoho_menu = false %}
+                    {% if navigationSource == 'zoho_menu' and menubarlist.size > 0 %}
+                        {% assign use_zoho_menu = true %}
+                    {% endif %}
 
-                    {% if menubarlist.size > 0 %}
+                    {% if use_zoho_menu %}
                         {% if org.customer_portal.enabled %}
                             {% if divider_count == 0 %}
                                 <div class="border-b border-[#EEEEEE]"></div>
@@ -81,27 +87,81 @@
                             {% assign divider_count = divider_count | plus: 1 %}
                         {% endif %}
                         {% for menu in menubarlist %}
-                            {% assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                            {% capture menu_key %}menu-{{ menu_slug }}{% endcapture %}
+                            {% liquid
+                              assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and'
+                              assign menu_url = menu.url | default: '/' | strip
+                              assign menu_is_external = false
+                              if menu_url contains 'http://' or menu_url contains 'https://'
+                                assign menu_is_external = true
+                              endif
+                            %}
+                            {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
                             {% unless forloop.first %}
                                 <div class="mx-5 border-b border-[#EEEEEE]"></div>
                             {% endunless %}
                             {% if menu.child_items.size > 0 %}
                                 <button type="button" data-zc-theme-sidebar-open-menu="{{ menu_key }}"
                                     class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
-                                    <span class="text-base font-normal">{{ menu.name | escape }}</span>
+                                    <span class="text-base font-medium" style="color: #1F3864;">{{ menu.name | escape }}</span>
                                     <span>{% render "icon-greater-than" %}</span>
                                 </button>
                             {% else %}
-                                <a href="{{ menu.url }}"
+                                <a href="{{ menu_url }}"{% if menu_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
                                     class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
-                                    <span class="text-base font-normal">{{ menu.name | escape }}</span>
+                                    <span class="text-base font-medium" style="color: #1F3864;">{{ menu.name | escape }}</span>
+                                    <span>{% render "icon-greater-than" %}</span>
                                 </a>
                             {% endif %}
                         {% endfor %}
+                    {% else %}
+                        <div class="border-b border-[#EEEEEE]"></div>
+                        <a href="/" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Home</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ workshops_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Workshops</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ seminar_locator_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Seminar Locator</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ all_products_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>All Products</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ iahp_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>IAHP</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ patient_info_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Patient Info</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ distributors_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Distributors</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="https://www.iahe.com/therapies/" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>IAHE Network</span>
+                            <span>&nearr;</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/cart" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Shopping Cart</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
                     {% endif %}
 
-                    {% if org.customer_portal.enabled or menubarlist.size > 0 %}
+                    {% if org.customer_portal.enabled or use_zoho_menu %}
                         {% if divider_count == 0 %}
                             <div class="border-b border-[#EEEEEE]"></div>
                         {% else %}
@@ -188,8 +248,19 @@
 
             {% for menu in menubarlist %}
                 {% assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                {% capture menu_key %}menu-{{ menu_slug }}{% endcapture %}
+                {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
                 {% if menu.child_items.size > 0 %}
+                    {% liquid
+                      assign menu_url = menu.url | default: '' | strip
+                      assign menu_has_url = false
+                      if menu_url != blank and menu_url != '#' and menu_url != 'javascript:void(0)' and menu_url != 'javascript:;'
+                        assign menu_has_url = true
+                      endif
+                      assign menu_is_external = false
+                      if menu_url contains 'http://' or menu_url contains 'https://'
+                        assign menu_is_external = true
+                      endif
+                    %}
                     <div data-zc-theme-sidebar-menu-view="{{ menu_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
                         <div class="flex items-center gap-3 px-5 py-4">
                             <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
@@ -198,9 +269,24 @@
                             <h2 class="text-base font-semibold body-text-color">{{ menu.name | escape }}</h2>
                         </div>
                         <div class="border-b border-[#EEEEEE]"></div>
+                        {% if menu_has_url %}
+                            <a href="{{ menu_url }}"{% if menu_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 font-semibold" style="color: #1F3864;">
+                                <span class="text-sm">{{ menu.name | escape }}</span>
+                                <span>{% render "icon-greater-than" %}</span>
+                            </a>
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
                         {% for child in menu.child_items %}
                             {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                            {% capture child_key %}{{ menu_key }}-{{ child_slug }}{% endcapture %}
+                            {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
+                            {% liquid
+                              assign child_url = child.url | default: '#' | strip
+                              assign child_is_external = false
+                              if child_url contains 'http://' or child_url contains 'https://'
+                                assign child_is_external = true
+                              endif
+                            %}
                             {% if child.child_items.size > 0 %}
                                 <button type="button" data-zc-theme-sidebar-open-menu="{{ child_key }}"
                                     class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
@@ -208,7 +294,7 @@
                                     <span>{% render "icon-greater-than" %}</span>
                                 </button>
                             {% else %}
-                                <a href="{{ child.url }}"
+                                <a href="{{ child_url }}"{% if child_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
                                     class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
                                     <span class="text-sm">{{ child.name | escape }}</span>
                                     <span>{% render "icon-greater-than" %}</span>
@@ -222,7 +308,7 @@
 
                     {% for child in menu.child_items %}
                         {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                        {% capture child_key %}{{ menu_key }}-{{ child_slug }}{% endcapture %}
+                        {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
                         {% if child.child_items.size > 0 %}
                             <div data-zc-theme-sidebar-menu-view="{{ child_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
                                 <div class="flex items-center gap-3 px-5 py-4">
@@ -234,7 +320,14 @@
                                 <div class="border-b border-[#EEEEEE]"></div>
                                 {% for sub in child.child_items %}
                                     {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                                    {% capture sub_key %}{{ child_key }}-{{ sub_slug }}{% endcapture %}
+                                    {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
+                                    {% liquid
+                                      assign sub_url = sub.url | default: '#' | strip
+                                      assign sub_is_external = false
+                                      if sub_url contains 'http://' or sub_url contains 'https://'
+                                        assign sub_is_external = true
+                                      endif
+                                    %}
                                     {% if sub.child_items.size > 0 %}
                                         <button type="button" data-zc-theme-sidebar-open-menu="{{ sub_key }}"
                                             class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
@@ -242,7 +335,7 @@
                                             <span>{% render "icon-greater-than" %}</span>
                                         </button>
                                     {% else %}
-                                        <a href="{{ sub.url }}"
+                                        <a href="{{ sub_url }}"{% if sub_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
                                             class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
                                             <span class="text-sm">{{ sub.name | escape }}</span>
                                             <span>{% render "icon-greater-than" %}</span>
@@ -256,7 +349,7 @@
 
                             {% for sub in child.child_items %}
                                 {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                                {% capture sub_key %}{{ child_key }}-{{ sub_slug }}{% endcapture %}
+                                {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
                                 {% if sub.child_items.size > 0 %}
                                     <div data-zc-theme-sidebar-menu-view="{{ sub_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
                                         <div class="flex items-center gap-3 px-5 py-4">
@@ -267,7 +360,14 @@
                                         </div>
                                         <div class="border-b border-[#EEEEEE]"></div>
                                         {% for grand in sub.child_items %}
-                                            <a href="{{ grand.url }}"
+                                            {% liquid
+                                              assign grand_url = grand.url | default: '#' | strip
+                                              assign grand_is_external = false
+                                              if grand_url contains 'http://' or grand_url contains 'https://'
+                                                assign grand_is_external = true
+                                              endif
+                                            %}
+                                            <a href="{{ grand_url }}"{% if grand_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
                                                 class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
                                                 <span class="text-sm">{{ grand.name | escape }}</span>
                                                 <span>{% render "icon-greater-than" %}</span>
@@ -327,7 +427,7 @@
                         </a>
                     {% endif %}
                     <div class="mx-5 border-b border-[#EEEEEE]"></div>
-                    <a data-zc-theme-signout-url href="#" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                    <a data-zc-theme-signout-url href="/signin" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
                         <span class="text-sm font-medium">{{ "header.sign_out" | t }}</span>
                         <span>{% render "icon-greater-than" %}</span>
                     </a>

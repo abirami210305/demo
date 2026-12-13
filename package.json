@@ -1,0 +1,21 @@
+{
+  "name": "iahe-classic-theme",
+  "version": "2.0.4",
+  "private": true,
+  "description": "IAHE Classic Zoho Commerce Theme runtime server",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check mock-store-data.js",
+    "lint": "node --check server.js && node --check mock-store-data.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "archiver": "^8.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "liquidjs": "^10.20.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}

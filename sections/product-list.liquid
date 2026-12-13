@@ -1,18 +1,16 @@
+{% render 'iahe-classic-styles' %}
 <style>
-.iahe-directory-list{border-top:1px solid #ddd}
-.iahe-directory-row{padding:10px 0;border-bottom:1px solid #ddd}
-.iahe-directory-row>a{font-size:16px;font-weight:600;color:#1a568c;text-decoration:none}
-.iahe-directory-row>p{margin:4px 0 0;color:#444;font-size:13px;line-height:1.5}
-.iahe-classic-products [data-zc-product] .product-card{display:flex;flex-direction:row;align-items:flex-start;min-height:0;height:auto;border:0;border-bottom:1px solid #ddd;border-radius:0;box-shadow:none;padding:12px 0;gap:16px}
-.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:112px;min-width:112px;height:112px!important;max-height:112px;flex:none}
+.iahe-classic-products [data-zc-product] .product-card{display:flex;flex-direction:row;align-items:flex-start;min-height:0;height:auto;border:0;border-bottom:1px solid #dee2e6;border-radius:0;box-shadow:none;padding:14px 0;gap:18px;background:#fff}
+.iahe-classic-products [data-zc-product]:last-child .product-card{border-bottom:0}
+.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:104px;min-width:104px;height:118px!important;max-height:118px;flex:none;border:1px solid #e2e6ea;border-radius:4px;padding:4px;background:#fff}
 .iahe-classic-products [data-zc-product] .product-card picture img{width:100%;height:100%;min-width:0;object-fit:contain!important}
 .iahe-classic-products [data-zc-product] .product-card>div:last-child{padding:0!important;flex:1;min-width:0}
-.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:first-child{font-size:15px;line-height:1.4;min-height:0;white-space:normal;display:block}
-.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:nth-child(2){font-size:13px;line-height:1.5;white-space:normal;display:block}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:first-child{font-size:17px;line-height:1.35;min-height:0;white-space:normal;display:block;color:#007cc2}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:nth-child(2){font-size:13px;line-height:1.5;white-space:normal;display:block;color:#333}
 .iahe-classic-products [data-zc-product] .product-card>div:last-child>div:nth-child(3){display:none}
-.iahe-classic-products [data-zc-product] .product-card>div:last-child>div:nth-child(4){margin-top:4px}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>div:nth-child(4){margin-top:6px}
 .iahe-classic-products [data-zc-product] product-quick-view{display:none}
-@media(max-width:520px){.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:82px;min-width:82px;height:90px!important;max-height:90px}}
+@media(max-width:560px){.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:82px;min-width:82px;height:94px!important;max-height:94px}}
 </style>
 <script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
 <script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
@@ -35,37 +33,86 @@
 <script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
 {% endif %}
 {% if wishlist_enabled %}
-<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url}} defer></script>
+<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url }} defer></script>
 {% endif %}
 
-{% liquid assign section_settings = section.settings
-    assign page_name = section_settings.page_type
-    assign layout_type = section_settings.layout_type
-    assign template_style = section_settings.template_style.value | default: 'standard'
-    assign desktop_heading_size= section_settings.desktop_heading_size.value
-    assign mobile_heading_size= section_settings.mobile_heading_size.value
-    assign text_color = section_settings.select_text_color.value
+{% liquid
+  assign section_settings = section.settings
+  assign layout_type = section_settings.layout_type
+  assign template_style = section_settings.template_style.value | default: 'standard'
+  assign desktop_heading_size = section_settings.desktop_heading_size.value
+  assign mobile_heading_size = section_settings.mobile_heading_size.value
 %}
-{% comment %} fixed: collection pages use collection.filters (same product-list filters as category) {% endcomment %}
 {% if collection %}
-    {% liquid
-        assign page_type = collection
-        assign page_title = page_type.title
-        assign filter_objects = page_type.filters
-        assign product_count = page_type.products.size
-        assign list_resource_type = 'collection'
-        assign list_resource_id = collection.id
-    %}
+  {% liquid
+    assign page_type = collection
+    assign page_title = page_type.title
+    assign filter_objects = page_type.filters
+    assign product_count = page_type.products.size
+    assign list_resource_type = 'collection'
+    assign list_resource_id = collection.id
+  %}
 {% else %}
-    {% liquid
-        assign page_type = category
-        assign page_title = page_type.name
-        assign filter_objects = page_type.filters
-        assign product_count = page_type.products.size
-        assign list_resource_type = 'category'
-        assign list_resource_id = category.id
-    %}
+  {% liquid
+    assign page_type = category
+    assign page_title = page_type.name
+    assign filter_objects = page_type.filters
+    assign product_count = page_type.products.size
+    assign list_resource_type = 'category'
+    assign list_resource_id = category.id
+  %}
 {% endif %}
+
+{% liquid
+  assign handle_l = page_type.handle | default: '' | downcase
+  assign is_workshop_context = false
+  if template_style == 'workshop' or handle_l == 'workshops' or handle_l contains 'seminar' or handle_l contains 'workshop' or handle_l contains 'barral' or handle_l contains 'upledger' or handle_l contains 'visceral-manipulation-barral' or handle_l contains 'neural-manipulation' or handle_l contains 'manual-approach-to-the-brain' or handle_l contains 'abdomen-' or handle_l contains 'thorax-vm' or handle_l contains 'craniosacral-therapy-' or handle_l contains 'somatoemotional-release' or handle_l contains 'healing-from-the-core' or handle_l contains 'body-alchemy' or handle_l contains 'fascial-integration' or handle_l contains 'feldenkrais' or handle_l contains 'neuromuscular-therapy' or handle_l contains 'stecco-fascial' or handle_l contains 'zero-balancing' or handle_l contains 'patient-demonstration' or handle_l contains 'intl-seminars' or handle_l contains 'new-manual-articular-approach' or handle_l contains 'fascial-decoding' or handle_l contains 'bi-support' or handle_l contains 'cst-study' or handle_l contains 'online-learning' or handle_l contains 'free-1-3-hour'
+    assign is_workshop_context = true
+  endif
+  if list_resource_type == 'category' and page_type.ancestor_categories.size > 0
+    for anc in page_type.ancestor_categories
+      assign anc_l = anc.handle | downcase
+      if anc_l == 'workshops' or anc_l contains 'seminar' or anc_l == 'barral-institute' or anc_l == 'upledger-cst-courses'
+        assign is_workshop_context = true
+      endif
+    endfor
+  endif
+
+  assign is_schedule_page = false
+  if handle_l contains 'schedule' or handle_l contains 'intl-seminars' or handle_l contains 'upledger-institute-international-classroom'
+    assign is_schedule_page = true
+  endif
+
+  assign is_workshops_root = false
+  assign is_product_list_root = false
+  assign page_title_l = page_title | default: '' | downcase
+  if handle_l == 'workshops' or handle_l == 'workshops-list' or handle_l == 'workshop-list' or handle_l == 'categories/workshops' or page_title_l == 'workshops' or page_title_l == 'workshops list' or page_title_l == 'workshop list'
+    assign is_workshops_root = true
+  elsif handle_l == 'product-list' or handle_l == 'all-products' or page_title_l == 'product list' or page_title_l == 'all products'
+    assign is_product_list_root = true
+  endif
+
+  assign is_directory_root = false
+  if is_workshops_root or is_product_list_root
+    assign is_directory_root = true
+  endif
+
+  assign sidebar_mode = 'product-list'
+  assign hero_title = 'Product List'
+  if is_workshop_context
+    assign sidebar_mode = 'workshops'
+    assign hero_title = 'Workshops'
+  endif
+  capture breadcrumb_workshops_url
+    render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/workshops'
+  endcapture
+  assign breadcrumb_workshops_url = breadcrumb_workshops_url | strip
+
+  capture breadcrumb_product_list_url
+    render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products'
+  endcapture
+  assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip
+%}
 
 <script class="filterData" data-zc-theme-filter-data>{{ filter_objects | json }}</script>
 <script defer> window.list_page_data = {{ page_type | json }}</script>
@@ -73,14 +120,14 @@
 {% render 'status-message', isQuickView: false %}
 
 <div data-zc-theme-page-loader class="hidden fixed inset-0 flex items-center justify-center bg-white bg-opacity-60 z-50">
-    <div class="flex items-center">
-        <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
-        {% render "icon-page-loader" %}
-    </div>
-</div> 
+  <div class="flex items-center">
+    <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
+    {% render "icon-page-loader" %}
+  </div>
+</div>
 
 <div
-  class="w-[90%] mx-auto page-max-width pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]"
+  class="iahe-shell pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]"
   {% if list_resource_id != blank %}
     {% if list_resource_type == 'collection' %}
       data-zc-collection-id="{{ list_resource_id }}"
@@ -92,174 +139,274 @@
     data-zc-list-page-type="{{ list_resource_type }}"
   {% endif %}
 >
-    <product-filter class="flex flex-col gap-0 md:gap-6 lg:gap-12 md:flex-row">
-        {% if layout_type.value == 'left-alignment' %}
-            {% if filter_objects.size > 0 and product_count > 0 %}
-                <div class="border-b md:border-b-0 md:border-r border-color md:w-[27%] py-5">
-                    {% render "product-filter", filterObjects: filter_objects, layoutType: layout_type, category: page_type %}
-                </div>
-            {% endif %} 
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="{{ hero_title | escape }}" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>{{ hero_title | escape }}</h1>
+    </div>
+  </div>
+
+  <div class="iahe-breadcrumb">
+    <nav style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" aria-label="Breadcrumb">
+      {% if is_workshops_root %}
+        <a href="{{ breadcrumb_workshops_url }}">Workshops</a> <span>&gt;</span>
+      {% elsif is_product_list_root %}
+        <a href="{{ breadcrumb_product_list_url }}">Product List</a> <span>&gt;</span>
+      {% else %}
+        <a href="/">Home</a>
+        {% if list_resource_type == 'category' and page_type.ancestor_categories.size > 0 %}
+          {% for anc in page_type.ancestor_categories %}
+            <span>&gt;</span>
+            <a href="{{ anc.url }}">{{ anc.name | escape }}</a>
+          {% endfor %}
+        {% elsif is_workshop_context %}
+          <span>&gt;</span>
+          <a href="{{ breadcrumb_workshops_url }}">Workshops</a>
+        {% else %}
+          <span>&gt;</span>
+          <a href="{{ breadcrumb_product_list_url }}">Product List</a>
         {% endif %}
-        <div class="w-full h-auto md:px-0 py-5">
-            <div class="border-b-0 md:border-b border-color flex w-full justify-between items-center pb-3">
-                <div class="filtered-tag-container md:flex flex-row-reverse justify-between py-3 items-center {% if layout_type.value == 'drawer' %} w-full {% endif %}" data-zc-theme-filtered-tag-container>
-                    {% if layout_type.value == 'drawer'  %}
-                        <div class="flex gap-5 max-md:w-full max-md:justify-between items-center mb-5 pb-5 md:mb-0 md:pb-0 md:border-b-0 border-b border-color">
-                            {% if filter_objects.size > 0 and product_count > 0 %}
-                                <button data-zc-theme-filter-btn aria-expanded="false" aria-controls="filterSidebar" aria-label="{{ 'product_list.filters_title' | t }}"
-                                    class="p-3 border-none cursor-pointer rounded-md btn-primary">
-                                    {{ 'product_list.filters_title' | t }}
-                                </button>
-                            {% endif %}
-                            {% if product_count > 0 and list_resource_type != 'collection' %}
-                                {% render "product-sort", category: page_type %}
-                            {% endif %}
-                        </div>
-                        <div>
-                            <p class="capitalize {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
-                                {{ page_title }}
-                            </p>
-                            <div data-zc-theme-active-filters class="flex flex-col md:flex-row md:items-center items-start gap-3 md:gap-6 hidden w-full">
-                                <div class="flex flex-row items-center gap-2">
-                                    <p class="text-sm">{{ "product_list.filters_title" | t }} :</p>
-                                    <p data-zc-theme-clear-filter class="text-sm cursor-pointer">{{ "product_list.clear_filter" | t }}</p>
-                                </div>
-                                <div class="tag-container flex gap-4 flex-wrap rounded-full" data-zc-theme-tag-container></div>
-                            </div>
-                        </div>
-                    {% else %}
-                        <p class="capitalize {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
-                            {{ page_title }}
-                        </p>
-                        <div data-zc-theme-active-filters class="flex flex-col md:flex-row md:items-center items-start gap-3 md:gap-6 hidden w-full">
-                            <div class="flex flex-row items-center gap-2">
-                                <p class="text-black text-sm">{{ "product_list.filters_title" | t }} :</p>
-                                <p data-zc-theme-clear-filter class="text-sm cursor-pointer">{{ "product_list.clear_filter" | t }}</p>
-                            </div>
-                            <div class="tag-container flex gap-4 flex-wrap rounded-full" data-zc-theme-tag-container></div>
-                        </div>
+        <span>&gt;</span>
+        <span style="font-weight:600;color:#333;">{{ page_title | escape }}</span>
+      {% endif %}
+    </nav>
+
+    {% if list_resource_type == 'category' and page_type.ancestor_categories.size > 0 and is_directory_root == false %}
+      {% assign parent_cat = page_type.ancestor_categories | last %}
+      <a href="{{ parent_cat.url }}" style="font-weight:600;white-space:nowrap;">
+        &larr; Back to {{ parent_cat.name | escape }}
+      </a>
+    {% elsif is_workshop_context and is_workshops_root == false %}
+      <a href="{{ breadcrumb_workshops_url }}" style="font-weight:600;white-space:nowrap;">
+        &larr; Back to Workshops
+      </a>
+    {% elsif is_product_list_root == false %}
+      <a href="{{ breadcrumb_product_list_url }}" style="font-weight:600;white-space:nowrap;">
+        &larr; Back to Product List
+      </a>
+    {% endif %}
+  </div>
+
+  <product-filter class="iahe-layout">
+    {% render 'iahe-sidebar', nav_mode: sidebar_mode %}
+
+    <div class="w-full min-w-0">
+      {% if is_directory_root == false and filter_objects.size > 0 and product_count > 0 %}
+        <filter-sidebar>
+          <div data-zc-theme-sidebar
+               id="filterSidebar"
+               class="bg-color fixed top-0 right-[-100%] shadow-lg z-50 transition-[right] duration-700 ease-in-out overflow-y-auto p-4 md:w-[320px] md:p-6 h-full" aria-hidden="true">
+            {% render "product-filter", filterObjects: filter_objects, layoutType: layout_type, category: page_type %}
+          </div>
+          <div data-zc-theme-overlay class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden"></div>
+        </filter-sidebar>
+      {% endif %}
+
+      <div data-zc-theme-product-list>
+        {% if is_workshops_root %}
+          {% render 'iahe-workshops-directory', subcategories: page_type.subcategories, menubarlist: menu.menu_items %}
+        {% elsif is_product_list_root %}
+          <div style="font-size:13.5px;color:#212529;line-height:1.55;margin-bottom:16px;">
+            <p style="margin:0 0 10px;">
+              The International Alliance of Healthcare Educators (IAHE) is pleased to provide product fulfillment and online registrations for our members. IAHE is pleased to provide you with a peer-reviewed selection of items to complement your practice and your professional education.
+            </p>
+            <p style="margin:0 0 10px;">
+              To view a list of required and recommended products by class type,
+              <a href="https://iahedisk.synology.me:7456/sharing/PniluEMUY" target="_blank" rel="noopener">click here</a>
+              to download the document. Product codes are listed before the title of each product on the list.
+            </p>
+            <p style="margin:0;">
+              To easily locate your desired products, type the product code in the search box above.
+            </p>
+          </div>
+
+          <div class="iahe-panel">
+            <div class="iahe-panel-header">Product List</div>
+            <div class="iahe-panel-body">
+              <div class="iahe-card-grid-2">
+                {% for sub in page_type.subcategories %}
+                  {% assign sub_h = sub.handle | downcase %}
+                  <div class="iahe-subcard-col">
+                    <h2><a href="{{ sub.url }}">{{ sub.name | escape }}</a></h2>
+                    {% if sub_h == 'new-releases' %}
+                      <p style="font-size:13px;color:#333;margin:4px 0 0;">Newly released products.</p>
+                    {% elsif sub_h == 'online-videos' %}
+                      <p style="font-size:13px;margin:4px 0 0;"><a href="https://www.iahe.com/about/faq-video.php" target="_blank" rel="noopener">Online Video Programs FAQs</a></p>
+                    {% elsif sub_h == 'ebooks' %}
+                      <p style="font-size:13px;margin:4px 0 0;"><a href="https://www.iahe.com/about/faq-ebook.php" target="_blank" rel="noopener">See eBook FAQs for details.</a></p>
+                    {% elsif sub_h == 'viewing-online-videos-only' %}
+                      <p style="font-size:15px;color:#495057;margin:6px 0 10px;line-height:1.4;">
+                        Thank you for your purchase of an online video program. See new access instructions below.
+                      </p>
+                      <p style="font-size:11.5px;margin:0;line-height:1.4;">
+                        <a href="{{ collections['online-videos'].url | default: '/Product-List/Online-Videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
+                      </p>
                     {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+        {% else %}
+          {% if is_schedule_page %}
+            <div class="mb-4 p-3 bg-[#f4f5fa] border border-[#c6c8d8] rounded text-xs flex flex-wrap items-center gap-x-4 gap-y-2">
+              <strong style="color:#282954;">Seminar Schedules:</strong>
+              <a href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}" {% if handle_l == 'iahe-seminar-schedule-in-date-order' %}style="font-weight:700;text-decoration:underline;"{% endif %}>IAHE Schedule in Date Order</a>
+              <a href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}" {% if handle_l == 'seminar-schedule-in-canada' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Schedule in Canada</a>
+              <a href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}" {% if handle_l == 'intl-seminars-taught-in-english' %}style="font-weight:700;text-decoration:underline;"{% endif %}>English Outside North America</a>
+              <a href="{{ collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom' }}" {% if handle_l contains 'upledger-institute-international-classroom' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Upledger Classroom (FL)</a>
+              <a href="/Workshops/Seminar-Locator" style="font-weight:600;">Seminar Locator</a>
+            </div>
+          {% endif %}
+
+          {% if page_type.description != blank %}
+            <div style="margin-bottom:14px;padding:12px 14px;background:#fff;border:1px solid #d5dbe2;border-radius:4px;font-size:13.5px;color:#333;line-height:1.55;">
+              {{ page_type.description }}
+            </div>
+          {% endif %}
+
+          <div class="iahe-panel">
+            <div class="iahe-panel-header" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <h2 class="{{ mobile_heading_size }} md:{{ desktop_heading_size }}" style="margin:0;color:#fff;font-size:16px;font-weight:600;">
+                {{ page_title | escape }}
+              </h2>
+              {% if product_count > 0 %}
+                <span style="font-size:12px;font-weight:400;color:#d6d6e1;">{{ page_type.page_context.total_items | default: product_count }} items</span>
+              {% endif %}
+            </div>
+
+            <div class="iahe-panel-body">
+              {% if product_count > 0 %}
+                <div class="filtered-tag-container flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-gray-200" data-zc-theme-filtered-tag-container>
+                  <div class="flex flex-wrap items-center gap-3">
+                    {% if filter_objects.size > 0 %}
+                      <button type="button" data-zc-theme-filter-btn aria-expanded="false" aria-controls="filterSidebar" aria-label="{{ 'product_list.filters_title' | t }}" class="iahe-details-btn cursor-pointer">
+                        {{ 'product_list.filters_title' | t }}
+                      </button>
+                    {% endif %}
+                    <div data-zc-theme-active-filters class="flex items-center gap-2 hidden">
+                      <span class="text-xs text-gray-600">{{ "product_list.filters_title" | t }}:</span>
+                      <span data-zc-theme-clear-filter class="text-xs text-[#007cc2] underline cursor-pointer">{{ "product_list.clear_filter" | t }}</span>
+                      <div class="tag-container flex gap-2 flex-wrap" data-zc-theme-tag-container></div>
+                    </div>
+                  </div>
+                  {% if list_resource_type != 'collection' %}
+                    <div>
+                      {% render "product-sort", category: page_type %}
+                    </div>
+                  {% endif %}
                 </div>
-                {% if layout_type.value == 'left-alignment' and list_resource_type != 'collection' %}
-                    <div class="max-md:hidden">
-                        {% if product_count > 0 %}
-                            {% render "product-sort", category: page_type %}
+              {% endif %}
+
+              {% if page_type.subcategories.size > 0 %}
+                <div class="iahe-card-stack" style="margin-bottom:18px;">
+                  {% for sub in page_type.subcategories %}
+                    <div class="iahe-subcard">
+                      <div style="flex:1;min-width:0;">
+                        <h3><a href="{{ sub.url }}">{{ sub.name | escape }}</a></h3>
+                        {% if sub.description != blank %}
+                          <p style="font-size:13px;color:#333;margin:0;">{{ sub.description | strip_html }}</p>
                         {% endif %}
+                      </div>
+                      <a class="iahe-details-btn" href="{{ sub.url }}">View Courses</a>
                     </div>
-                {% endif %}
-            </div>
-            {% if layout_type.value == 'drawer' %}
-                {% if filter_objects.size > 0 and product_count > 0 %}
-                    <filter-sidebar>
-                        <div data-zc-theme-sidebar
-                                id="filterSidebar"
-                                class="bg-color fixed top-0 right-[-100%] shadow-lg z-50 transition-[right] duration-700 ease-in-out overflow-y-auto p-4 md:w-[30%] md:p-6 md:shadow-none md:overflow-visible h-full" aria-hidden='true'>
-                        {% render "product-filter", filterObjects: filter_objects ,layoutType: layout_type, category: page_type %}
-                        </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
 
-                        <div data-zc-theme-overlay class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden"></div>
-                    </filter-sidebar>
-                {% endif %}
-            {% endif %}
-            <div data-zc-theme-product-list>
-                {% liquid
-                    assign is_workshop_context = false
-                    if template_style == 'workshop' or page_type.handle == 'workshops' or page_type.handle contains 'seminar' or page_type.handle contains 'workshop'
-                        assign is_workshop_context = true
-                    endif
-                    if list_resource_type == 'category' and page_type.ancestor_categories.size > 0
-                        for anc in page_type.ancestor_categories
-                            if anc.handle == 'workshops' or anc.handle contains 'seminar'
-                                assign is_workshop_context = true
+              {% if template_style == 'subcategories_only' and page_type.subcategories.size > 0 %}
+                {% comment %} Subcategories-only layout selected {% endcomment %}
+              {% elsif product_count == 0 and page_type.subcategories.size == 0 %}
+                <p class="filter-label text-base font-medium text-center my-8 text-gray-600">{{ "product_list.no_products" | t }}</p>
+              {% elsif product_count > 0 and is_workshop_context %}
+                <div class="flex flex-col">
+                  {% for perProduct in page_type.products %}
+                    {% liquid
+                      assign w_var = perProduct.initial_variant
+                      assign w_dates = ''
+                      assign w_location = ''
+                      assign w_ceus = ''
+                      assign w_instructor = ''
+                      assign w_reg = ''
+                      for grp in perProduct.specification_group
+                        for attr in grp.attributes
+                          assign aname = attr.name | downcase
+                          if aname contains 'date' and w_dates == blank
+                            assign w_dates = attr.value
+                          elsif aname contains 'location' or aname contains 'city'
+                            if w_location == blank
+                              assign w_location = attr.value
                             endif
+                          elsif aname contains 'ceu' or aname contains 'contact hour' or aname contains 'credit'
+                            if w_ceus == blank
+                              assign w_ceus = attr.value
+                            endif
+                          elsif aname contains 'instructor' or aname contains 'teacher'
+                            if w_instructor == blank
+                              assign w_instructor = attr.value
+                            endif
+                          elsif aname contains 'registration' or aname contains 'sponsor'
+                            if w_reg == blank
+                              assign w_reg = attr.value
+                            endif
+                          endif
                         endfor
-                    endif
-                %}
-                {% if list_resource_type == 'category' %}
-                    {% if page_type.ancestor_categories.size > 0 %}
-                        <nav class="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 mt-3 mb-2" aria-label="Breadcrumb">
-                            <a href="/" class="text-[#1F3864] hover:underline">Home</a>
-                            {% for anc in page_type.ancestor_categories %}
-                                <span>&gt;</span>
-                                <a href="{{ anc.url }}" class="text-[#1F3864] hover:underline">{{ anc.name | escape }}</a>
-                            {% endfor %}
-                            <span>&gt;</span>
-                            <span class="font-semibold text-gray-700">{{ page_title | escape }}</span>
-                        </nav>
-                    {% endif %}
-
-                    {% if page_type.description != blank %}
-                        <div class="my-4 p-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 leading-relaxed">
-                            {{ page_type.description }}
+                      endfor
+                    %}
+                    <div class="iahe-item-row">
+                      <div style="flex:1;min-width:0;">
+                        <h3><a href="{{ perProduct.url }}">{{ perProduct.title | escape }}</a></h3>
+                        {% if w_dates != blank or w_location != blank or w_ceus != blank or w_instructor != blank %}
+                          <p style="font-size:12.5px;color:#282954;margin:0 0 6px;">
+                            {% if w_dates != blank %}<strong>Dates:</strong> {{ w_dates | escape }} &nbsp; {% endif %}
+                            {% if w_location != blank %}<strong>Location:</strong> {{ w_location | escape }} &nbsp; {% endif %}
+                            {% if w_ceus != blank %}<strong>Credits:</strong> {{ w_ceus | escape }} &nbsp; {% endif %}
+                            {% if w_instructor != blank %}<strong>Instructor:</strong> {{ w_instructor | escape }}{% endif %}
+                          </p>
+                        {% endif %}
+                        {% if perProduct.short_description != blank %}
+                          <p>{{ perProduct.short_description | strip_html | truncate: 280 }}</p>
+                        {% endif %}
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;">
+                          <a class="iahe-details-btn" href="{{ perProduct.url }}">
+                            {% if w_var.channel_preferences.hide_add_to_cart %}Details / Sponsor Info{% else %}Details &amp; Register{% endif %}
+                          </a>
+                          {% if w_var.channel_preferences.hide_add_to_cart %}
+                            <span style="font-size:12px;font-weight:600;color:#282954;">{{ w_reg | default: 'Satellite / Sponsor Registration' | escape }}</span>
+                          {% elsif w_var.channel_preferences.hide_price != true %}
+                            <span style="font-size:14px;font-weight:700;color:#282954;">{{ w_var.price_formatted }}</span>
+                          {% endif %}
                         </div>
-                    {% endif %}
-                {% endif %}
-
-                {% if page_type.subcategories.size > 0 %}
-                    <div class="iahe-directory-list mt-3 mb-6">
-                        {% for sub in page_type.subcategories %}
-                            <div class="iahe-directory-row">
-                                <a href="{{ sub.url }}">{{ sub.name | escape }}</a>
-                                {% if sub.description != blank %}<p>{{ sub.description | strip_html }}</p>{% endif %}
-                            </div>
-                        {% endfor %}
+                      </div>
                     </div>
+                  {% endfor %}
+                </div>
+                {% assign pagination_node = page_type.page_context %}
+                {% render "pagination", paginationNode: pagination_node %}
+              {% elsif product_count > 0 %}
+                {% if wishlist_enabled %}
+                <product-wishlist class="iahe-classic-products flex flex-col">
+                {% else %}
+                <div class="iahe-classic-products flex flex-col">
                 {% endif %}
-
-                {% if template_style == 'subcategories_only' and page_type.subcategories.size > 0 %}
-                    {% comment %} Subcategories-focused template hides redundant flat product grid when subcategories exist {% endcomment %}
-                {% elsif is_workshop_context and page_type.subcategories.size > 0 %}
-                    {% comment %} Parent Workshops / Curriculum index hides raw placeholder grid underneath subcategories, matching shop.iahe.com {% endcomment %}
-                {% elsif product_count == 0 and page_type.subcategories.size == 0 %}
-                    <p class="filter-label text-lg font-medium capitalize cursor-pointer text-center m-[50px]">{{ "product_list.no_products" | t }}</p>
-                {% elsif product_count > 0 and is_workshop_context %}
-                    <div class="mt-6 flex flex-col gap-3">
-                        {% for perProduct in page_type.products %}
-                            {% assign w_var = perProduct.initial_variant %}
-                            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-md transition">
-                                <div class="flex-1 min-w-0">
-                                    <a href="{{ perProduct.url }}" class="font-bold text-base hover:underline block mb-1" style="color: #1F3864;">
-                                        {{ perProduct.title | escape }}
-                                    </a>
-                                    {% if perProduct.short_description != blank %}
-                                        <p class="text-xs text-gray-600 mt-1.5">{{ perProduct.short_description | strip_html | truncate: 320 }}</p>
-                                    {% endif %}
-                                </div>
-                                <div class="flex items-center gap-4 shrink-0">
-                                    {% unless w_var.channel_preferences.hide_price %}
-                                        <div class="text-lg font-bold" style="color: #1F3864;">
-                                            {{ w_var.price_formatted }}
-                                        </div>
-                                    {% endunless %}
-                                    <a href="{{ perProduct.url }}" class="px-4 py-2 rounded text-xs font-bold text-white whitespace-nowrap transition" style="background-color: #1F3864;">
-                                        Details
-                                    </a>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    {% assign pagination_node = page_type.page_context %}
-                    {% render "pagination", paginationNode : pagination_node %}
-                {% elsif product_count > 0 %}
-                    {% if wishlist_enabled %}
-                    <product-wishlist class="iahe-classic-products flex flex-col gap-3 md:mt-8">
-                    {% else %}
-                    <div class="iahe-classic-products flex flex-col gap-3 md:mt-8">
-                    {% endif %}
-                        {% for perProduct in page_type.products %}
-                            {% render "product-card", perProduct: perProduct %}
-                        {% endfor %}
-                    {% if wishlist_enabled %}
-                    </product-wishlist>
-                    {% else %}
-                    </div>
-                    {% endif %}
-                    {% assign pagination_node = page_type.page_context %}
-                    {% render "pagination", paginationNode : pagination_node %}
+                  {% for perProduct in page_type.products %}
+                    {% render "product-card", perProduct: perProduct %}
+                  {% endfor %}
+                {% if wishlist_enabled %}
+                </product-wishlist>
+                {% else %}
+                </div>
                 {% endif %}
+                {% assign pagination_node = page_type.page_context %}
+                {% render "pagination", paginationNode: pagination_node %}
+              {% endif %}
             </div>
-        </div>
-    </product-filter>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </product-filter>
 </div>
 
 {% for perBlock in section.blocks %}
@@ -300,7 +447,7 @@
       "label": "t:sections.product_list.settings.layout_type.label",
       "default": {
         "display_name": "t:sections.product_list.settings.layout_type.default",
-        "value": "left-alignment"
+        "value": "drawer"
       }
     },
     {

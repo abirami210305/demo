@@ -1,0 +1,131 @@
+{% comment %}
+  Robust IAHE URL Resolver for Zoho Commerce & LiquidJS
+  Params:
+    - target: string (e.g., 'workshops', 'seminar-locator', 'all-products', 'iahp', 'patient-info', 'distributors', 'core-paks', 'barral-institute', etc.)
+    - menubarlist: menu.menu_items
+    - customUrl: string or object
+    - customCategory: category object
+    - customCollection: collection object
+    - fallbackUrl: string
+{% endcomment %}
+{% liquid
+  assign resolved = ''
+  assign target_lower = target | default: '' | downcase | strip
+
+  if customUrl != blank
+    if customUrl.url != blank
+      assign resolved = customUrl.url
+    elsif customUrl.handle != blank
+      assign h = customUrl.handle | strip
+      if h contains 'http://' or h contains 'https://' or h contains '/'
+        assign resolved = h
+      else
+        assign resolved = '/' | append: h
+      endif
+    else
+      assign u_str = customUrl | string | strip
+      if u_str != '' and u_str != '#'
+        assign resolved = u_str
+      endif
+    endif
+  endif
+
+  if resolved == '' and customCategory != blank
+    if customCategory.url != blank and customCategory.url != '#'
+      assign resolved = customCategory.url
+    elsif customCategory.handle != blank
+      assign resolved = '/categories/' | append: customCategory.handle
+    endif
+  endif
+
+  if resolved == '' and customCollection != blank
+    if customCollection.handle != blank
+      if collections[customCollection.handle].url != blank
+        assign resolved = collections[customCollection.handle].url
+      else
+        assign resolved = '/collections/' | append: customCollection.handle
+      endif
+    endif
+  endif
+
+  if resolved == '' and target_lower != ''
+    if target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
+      if collections['workshops'].url != blank and collections['workshops'].url != '#'
+        assign resolved = collections['workshops'].url
+      else
+        assign resolved = '/workshops'
+      endif
+    elsif target_lower == 'seminar-locator' or target_lower == 'locator'
+      assign resolved = '/seminar-locator'
+    elsif target_lower == 'all-products' or target_lower == 'product-list'
+      if collections['all-products'].url != blank and collections['all-products'].url != '#'
+        assign resolved = collections['all-products'].url
+      else
+        assign resolved = '/collections/all-products'
+      endif
+    elsif target_lower == 'iahp'
+      assign resolved = '/iahp'
+    elsif target_lower == 'patient-info'
+      assign resolved = '/patient-info'
+    elsif target_lower == 'distributors'
+      assign resolved = '/distributors'
+    elsif target_lower == 'core-paks' or target_lower == 'core-pak'
+      assign resolved = '/core-paks'
+    else
+      if collections[target_lower].url != blank and collections[target_lower].url != '#'
+        assign resolved = collections[target_lower].url
+      elsif categories[target_lower].url != blank and categories[target_lower].url != '#'
+        assign resolved = categories[target_lower].url
+      else
+        assign resolved = '/categories/' | append: target_lower
+      endif
+    endif
+  endif
+
+  assign needs_menu_lookup = false
+  if resolved == '' or resolved == '#' or resolved == 'javascript:void(0)'
+    if menubarlist != blank
+      assign needs_menu_lookup = true
+    endif
+  endif
+
+  if needs_menu_lookup
+    for menu in menubarlist
+      assign m_name = menu.name | default: '' | downcase | strip
+      if m_name contains target_lower or target_lower contains m_name
+        if menu.url != blank and menu.url != '#' and menu.url != 'javascript:void(0)'
+          assign resolved = menu.url
+        endif
+      endif
+      if resolved == '' and menu.child_items.size > 0
+        for child in menu.child_items
+          assign c_name = child.name | default: '' | downcase | strip
+          if c_name contains target_lower or target_lower contains c_name
+            if child.url != blank and child.url != '#' and child.url != 'javascript:void(0)'
+              assign resolved = child.url
+            endif
+          endif
+          if resolved == '' and child.child_items.size > 0
+            for sub in child.child_items
+              assign s_name = sub.name | default: '' | downcase | strip
+              if s_name contains target_lower or target_lower contains s_name
+                if sub.url != blank and sub.url != '#' and sub.url != 'javascript:void(0)'
+                  assign resolved = sub.url
+                endif
+              endif
+            endfor
+          endif
+        endfor
+      endif
+    endfor
+  endif
+
+  if resolved == '' or resolved == '#' or resolved == 'javascript:void(0)'
+    if fallbackUrl != blank
+      assign resolved = fallbackUrl
+    else
+      assign resolved = '/' | append: target
+    endif
+  endif
+  echo resolved
+%}

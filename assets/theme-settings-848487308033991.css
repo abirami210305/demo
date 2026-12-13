@@ -331,3 +331,32 @@ textarea:focus {
   max-width: 100%;
   max-height: 100%;
 }
+
+/* IAHE static utility fallbacks for classes not present in precompiled style.css */
+.bg-\[\#1F3864\] { background-color: #1F3864; }
+.bg-\[\#2e7d32\] { background-color: #2e7d32; }
+.bg-\[\#f4f7fb\] { background-color: #f4f7fb; }
+.bg-\[\#eef4fb\] { background-color: #eef4fb; }
+.border-\[\#d6e2f0\] { border-color: #d6e2f0; }
+.border-\[\#c6daf0\] { border-color: #c6daf0; }
+.text-\[\#1F3864\] { color: #1F3864; }
+.hover\:text-\[\#1F3864\]:hover { color: #1F3864; }
+.bg-green-100 { background-color: #dcfce7; }
+.text-green-800 { color: #166534; }
+.bg-red-100 { background-color: #fee2e2; }
+.p-3\.5 { padding: 0.875rem; }
+.object-left { object-position: left center; }
+@media (min-width: 640px) {
+  .sm\:gap-3 { gap: 0.75rem; }
+  .sm\:gap-4 { gap: 1rem; }
+  .sm\:h-12 { height: 3rem; }
+}
+@media (min-width: 768px) {
+  .md\:h-14 { height: 3.5rem; }
+  .md\:max-w-\[410px\] { max-width: 410px; }
+}
+@media (min-width: 1024px) {
+  .lg\:gap-4 { gap: 1rem; }
+  .lg\:px-10 { padding-left: 2.5rem; padding-right: 2.5rem; }
+}
+

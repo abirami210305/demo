@@ -6,8 +6,8 @@
       "settings": {
         "page_type": "collection",
         "layout_type": {
-          "display_name": "Left Alignment",
-          "value": "left-alignment"
+          "display_name": "Drawer",
+          "value": "drawer"
         },
         "top_padding": 0,
         "bottom_padding": 0,

@@ -57,7 +57,7 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 
 
 	  onScreenSizeChange = () => {
-	    this.filterContainer.classList.remove('slide-out');
+	    this.filterContainer?.classList.remove('slide-out');
 	  }
 
 	  attachEventListeners() {
@@ -78,15 +78,15 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	    });
 
 	    this.openFilterBtn?.addEventListener("click", () => {
-	      this.filterContainer.classList.remove("hidden", "slide-out");
-	      this.filterContainer.classList.add("slide-in");
+	      this.filterContainer?.classList.remove("hidden", "slide-out");
+	      this.filterContainer?.classList.add("slide-in");
 	      document.body.style.overflow = "hidden";
 	    });
 
 	    this.closeFilterBtn?.addEventListener("click", () => {
-	      this.filterContainer.classList.remove("slide-in");
-	      this.filterContainer.classList.add("slide-out");
-	      setTimeout(() => this.filterContainer.classList.add("hidden"), 500);
+	      this.filterContainer?.classList.remove("slide-in");
+	      this.filterContainer?.classList.add("slide-out");
+	      setTimeout(() => this.filterContainer?.classList.add("hidden"), 500);
 	      document.body.style.overflow = "";
 	    });
 

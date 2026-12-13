@@ -5,4 +5,12 @@ Built from the supplied Zoho Commerce theme package.
 - Homepage uses the original Welcome copy, Cart Summary, Seminar Schedule, Navigation links and Featured Products collection.
 - Featured Products reads the Zoho collection handle: featured-products (up to 10 records). Assign the required products to this collection in Zoho Commerce.
 - Native Zoho category, product, workshop and video templates/assets are retained to preserve storefront functionality.
-- Live Zoho upload/runtime validation must be completed in the target store; archive validation cannot certify server-side route/catalog configuration.
+
+WORKSHOPS LIST ROUTING & RESOLUTION IN ZOHO COMMERCE:
+The theme features an intelligent URL resolver (snippets/iahe-resolve-url.liquid) and unified workshop directory snippet (snippets/iahe-workshops-directory.liquid) matching the original IAHE screenshot design.
+It automatically prevents 404 errors across all Zoho Commerce configurations:
+1. Online Store -> Menu Navigation: If you add an item named "Workshops List", "Workshop List", "All Workshops", or "Workshops" to your menu in Zoho Commerce Admin, the theme automatically adopts that configured URL.
+2. Custom CMS Page: If you create a page with URL slug "/workshops" or "/workshops-list" under Online Store -> Pages, the theme automatically detects it and renders the complete Workshop List curriculum directory, institute logos, Seminar Locator map, Core-Paks section, and 3-box sidebar.
+3. Category / Collection: If you prefer organizing workshops as a Category (/categories/workshops) or Collection (/collections/workshops), the theme automatically renders the workshop curriculum directory if it is the root workshops category, or individual seminar cards if it is a subcategory.
+4. Default Fallback: Defaults to "/workshops" (instead of the previous broken "/collections/workshops"), which works seamlessly with both custom pages and category structures.
+

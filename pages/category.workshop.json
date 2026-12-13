@@ -7,8 +7,8 @@
         "page_type": "category",
         "isCategoryPage": true,
         "layout_type": {
-          "display_name": "Left Alignment",
-          "value": "left-alignment"
+          "display_name": "Drawer",
+          "value": "drawer"
         },
         "template_style": {
           "display_name": "Workshop Curriculums & Schedules",

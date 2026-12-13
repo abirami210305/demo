@@ -76,7 +76,7 @@
                 <picture>
                     {% render "image-resolutions", firstImage: featured_image %}
                     <img src="{{ product_image }}" alt="{{ perProduct.title | escape }}"
-                         class="h-full w-auto min-w-full object-cover object-center duration-700 group-hover:scale-125 relative z-0">
+                         class="h-full w-full object-contain object-center bg-white p-1 duration-500 group-hover:scale-105 relative z-0">
                 </picture>
             </shimmer-effect>
 
@@ -86,7 +86,7 @@
         </div>
 
         <div class="p-4 flex flex-col gap-2">
-            <p class="text-sm md:text-base font-medium overflow-hidden line-clamp-1 md:line-clamp-2 md:min-h-12">{{ perProduct.title | capitalize }}</p>
+            <p class="text-sm md:text-base font-medium overflow-hidden line-clamp-1 md:line-clamp-2 md:min-h-12">{{ perProduct.title | escape }}</p>
             <p class="text-xs font-thin overflow-hidden line-clamp-1">{{ perProduct.short_description | strip_html }}</p>
             <div class="flex gap-1">
                 {% for i in (1..5) %}

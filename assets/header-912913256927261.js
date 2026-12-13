@@ -327,6 +327,7 @@ async function refreshQuoteCount() {
 	        this.profileBackBtn?.addEventListener('click', () => this.closeProfileView());
 
 	        this.setupMenubarOverflow();
+	        this.setupMenubarDropdowns();
 
 	        window.addEventListener('resize', () => this.scheduleMenubarOverflow());
 
@@ -335,8 +336,70 @@ async function refreshQuoteCount() {
 	        const signinLinks = this.querySelectorAll('a[href="/signin"]');
 	        signinLinks.forEach(link => {
 	            const currentPath = window.location.pathname + window.location.search;
-	            link.href = `/signin?to_url=${currentPath}`;
+	            link.href = `/signin?to_url=${encodeURIComponent(currentPath)}`;
 	        });
+	    }
+
+	    setupMenubarDropdowns() {
+	        const menubar = this.querySelector('[data-zc-theme-menubar]');
+	        if (!menubar) {
+	            return;
+	        }
+	        const closeAll = (exceptItem = null) => {
+	            menubar.querySelectorAll('.iahe-nav-item.is-open, .iahe-nav-subitem.is-open').forEach((item) => {
+	                if (exceptItem && (item === exceptItem || item.contains(exceptItem))) {
+	                    return;
+	                }
+	                item.classList.remove('is-open');
+	                const toggle = item.querySelector(':scope > [data-zc-theme-dropdown-toggle]');
+	                if (toggle) {
+	                    toggle.setAttribute('aria-expanded', 'false');
+	                }
+	            });
+	        };
+
+	        menubar.addEventListener('click', (event) => {
+	            const toggleBtn = event.target.closest('[data-zc-theme-dropdown-toggle]');
+	            if (toggleBtn && menubar.contains(toggleBtn)) {
+	                event.preventDefault();
+	                const parentItem = toggleBtn.closest('.iahe-nav-subitem, .iahe-nav-item');
+	                if (!parentItem) {
+	                    return;
+	                }
+	                const willOpen = !parentItem.classList.contains('is-open');
+	                closeAll(parentItem);
+	                parentItem.classList.toggle('is-open', willOpen);
+	                toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+	                return;
+	            }
+
+	            const anchor = event.target.closest('a[href]');
+	            if (anchor && menubar.contains(anchor)) {
+	                const href = (anchor.getAttribute('href') || '').trim();
+	                if (!href || href === '#' || href.startsWith('javascript:')) {
+	                    event.preventDefault();
+	                    const parentItem = anchor.closest('.iahe-nav-subitem, .iahe-nav-item');
+	                    if (parentItem) {
+	                        const willOpen = !parentItem.classList.contains('is-open');
+	                        closeAll(parentItem);
+	                        parentItem.classList.toggle('is-open', willOpen);
+	                    }
+	                }
+	            }
+	        });
+
+	        this._closeMenubarOnDocClick = (event) => {
+	            if (!menubar.contains(event.target)) {
+	                closeAll();
+	            }
+	        };
+	        this._closeMenubarOnEsc = (event) => {
+	            if (event.key === 'Escape') {
+	                closeAll();
+	            }
+	        };
+	        document.addEventListener('click', this._closeMenubarOnDocClick);
+	        document.addEventListener('keydown', this._closeMenubarOnEsc);
 	    }
 
 	    toggleHeaderMenu = () => {
@@ -470,10 +533,11 @@ async function refreshQuoteCount() {
 	    }
 
 	    buildOverflowItem(menuItem) {
-	        const topLink = menuItem.querySelector(':scope > div > a');
+	        const topLink = menuItem.querySelector(':scope > a, :scope > div > a, :scope > button[data-zc-theme-dropdown-toggle]');
 	        const dropdown = menuItem.querySelector(':scope > [data-zc-theme-menu-dropdown]');
 	        const childUl = dropdown?.querySelector('ul');
-	        const hasChildren = childUl && childUl.children.length > 0;
+	        const directAnchors = dropdown ? Array.from(dropdown.querySelectorAll(':scope > a, :scope > .iahe-nav-subitem > a')) : [];
+	        const hasChildren = Boolean((childUl && childUl.children.length > 0) || directAnchors.length > 0);
 
 	        const arrowRightSvg = '<svg width="5" height="10" viewBox="0 0 5 10" fill="none"><path d="M0.86882 0.736328L0.026123 1.44077L2.96239 4.95859L0.026123 8.47641L0.86882 9.18085L4.39322 4.95859L0.86882 0.736328Z" fill="currentColor"/></svg>';
 
@@ -481,12 +545,13 @@ async function refreshQuoteCount() {
 	        li.className = 'group/child relative bg-white h-[50px] flex items-center hover:bg-gray-50 first:rounded-t-xl last:rounded-b-xl';
 
 	        const a = document.createElement('a');
-	        a.href = topLink?.getAttribute('href') || '#';
+	        const topHref = topLink?.getAttribute('href');
+	        a.href = topHref || (directAnchors[0]?.getAttribute('href') || '#');
 	        a.className = 'body-text-color flex items-center justify-between gap-2 w-full px-5 py-2 text-base cursor-pointer hover:opacity-70';
 
 	        const nameSpan = document.createElement('span');
 	        nameSpan.className = 'whitespace-nowrap';
-	        nameSpan.textContent = topLink?.textContent.trim() || '';
+	        nameSpan.textContent = (topLink?.textContent || '').replace(/[▾▸›]/g, '').trim();
 	        a.appendChild(nameSpan);
 
 	        if (hasChildren) {
@@ -502,11 +567,11 @@ async function refreshQuoteCount() {
 	            const flyout = document.createElement('ul');
 	            flyout.className = 'hidden group-hover/child:block group-focus-within/child:block absolute left-full top-0 bg-white w-[220px] shadow-lg z-50 rounded-xl';
 
-	            Array.from(childUl.children).forEach((childLi) => {
-	                const childAnchor = childLi.querySelector(':scope > a');
-	                if (!childAnchor) {
-	                    return;
-	                }
+	            const childAnchors = childUl
+	                ? Array.from(childUl.children).map((childLi) => childLi.querySelector(':scope > a')).filter(Boolean)
+	                : directAnchors;
+
+	            childAnchors.forEach((childAnchor) => {
 	                const subLi = document.createElement('li');
 	                subLi.className = 'group/sub h-[50px] flex items-center bg-white hover:bg-gray-50 first:rounded-t-xl last:rounded-b-xl';
 	                const subA = document.createElement('a');
@@ -610,6 +675,12 @@ async function refreshQuoteCount() {
 	        this.accountOverlay?.removeEventListener('click', this.closeAccountPanel);
 	        document.removeEventListener('keydown', this.closeAccountPanelOnEscape);
 	        document.removeEventListener('focusin', this.handleAccountPanelFocusOut);
+	        if (this._closeMenubarOnDocClick) {
+	            document.removeEventListener('click', this._closeMenubarOnDocClick);
+	        }
+	        if (this._closeMenubarOnEsc) {
+	            document.removeEventListener('keydown', this._closeMenubarOnEsc);
+	        }
 	        if (this._headerResizeObserver) {
 	            this._headerResizeObserver.disconnect();
 	            this._headerResizeObserver = null;

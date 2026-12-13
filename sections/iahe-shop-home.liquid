@@ -1,113 +1,356 @@
 <style>
-.iahe-classic-home{font-family:Arial,Helvetica,sans-serif;color:#333;background:#fff;font-size:14px;line-height:1.5}
+.iahe-classic-home{font-family:Arial,Helvetica,sans-serif;color:#333;background:#f8f9fa;font-size:14px;line-height:1.5}
 .iahe-classic-home *{box-sizing:border-box}
-.iahe-page-heading{max-width:1220px;margin:0 auto;padding:18px 18px 8px;color:#17365d;font-size:26px;font-weight:600}
-.iahe-breadcrumb{max-width:1220px;margin:0 auto;padding:0 18px 15px;color:#666;font-size:12px}
-.iahe-breadcrumb a,.iahe-classic-home a{color:#1a568c;text-decoration:none}
+.iahe-hero{position:relative;width:100%;height:300px;overflow:hidden;background:#282954;margin-bottom:14px}
+.iahe-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.iahe-hero-overlay{position:absolute;inset:0;background:rgba(50,51,105,0.25);display:flex;align-items:center;justify-content:center}
+.iahe-hero-overlay h1{color:#fff;font-size:48px;font-weight:700;font-family:Arial,Helvetica,sans-serif;text-shadow:3px 3px 4px rgb(10,10,21),0 0 2em #000,0 0 0.2em #000;margin:0}
+.iahe-breadcrumb{max-width:1220px;margin:0 auto;padding:6px 18px 16px;color:#555;font-size:12px}
+.iahe-breadcrumb a,.iahe-classic-home a{color:#007cc2;text-decoration:none}
 .iahe-breadcrumb a:hover,.iahe-classic-home a:hover{text-decoration:underline}
-.iahe-layout{max-width:1220px;margin:0 auto;padding:0 18px 35px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:25px;align-items:start}
-.iahe-side-box{border:1px solid #d5dbe2;background:#fff;margin:0 0 16px}
-.iahe-side-title{background:#f2f4f6;border-bottom:1px solid #d5dbe2;padding:9px 12px;color:#17365d;font-weight:bold;font-size:14px}
+.iahe-layout{max-width:1220px;margin:0 auto;padding:0 18px 40px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:24px;align-items:start}
+.iahe-side-box{border:1px solid #cbd2dc;border-radius:4px;background:#fff;margin:0 0 18px;box-shadow:0 1px 3px rgba(40,41,84,0.06);overflow:hidden}
+.iahe-side-title{background:#282954;border-bottom:1px solid #1d1e40;padding:8px 12px;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
 .iahe-side-body{padding:10px 12px;font-size:12px}
-.iahe-side-body a{display:block;padding:4px 0;line-height:1.4}
-.iahe-side-body .iahe-side-group{font-weight:bold;color:#17365d;margin:6px 0 3px}
-.iahe-side-body .iahe-side-indent{padding-left:12px}
-.iahe-main-copy{padding:0 0 18px;border-bottom:1px solid #ddd;margin-bottom:18px}
-.iahe-main-copy h2{font-size:21px;color:#17365d;margin:0 0 10px;font-weight:600}
-.iahe-main-copy p{margin:0 0 10px;line-height:1.6}
-.iahe-featured-heading{font-size:20px;color:#17365d;font-weight:600;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid #d7dce2}
-.iahe-featured-item{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;padding:13px 0;border-bottom:1px solid #ddd;align-items:start}
-.iahe-featured-item h3{font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:600}
-.iahe-featured-item p{font-size:13px;line-height:1.5;margin:0 0 8px;color:#444}
-.iahe-featured-item img{width:100px;max-height:125px;object-fit:contain;display:block;margin:auto}
-.iahe-detail-link{font-size:13px}
-@media(max-width:850px){.iahe-layout{grid-template-columns:1fr}.iahe-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.iahe-side-box{margin:0}.iahe-page-heading{font-size:23px}}
-@media(max-width:560px){.iahe-sidebar{display:block}.iahe-side-box{margin-bottom:12px}.iahe-featured-item{grid-template-columns:minmax(0,1fr) 82px}.iahe-featured-item img{width:76px}}
+.iahe-side-body a{display:block;padding:3px 0;line-height:1.4;color:#007cc2;text-decoration:underline}
+.iahe-side-body a:hover{color:#005a8f}
+.iahe-side-body .iahe-side-group{font-weight:700;color:#007cc2;text-decoration:none;margin:2px 0 4px}
+.iahe-side-body .iahe-side-indent{padding-left:14px;position:relative}
+.iahe-side-body .iahe-side-indent::before{content:"↳";position:absolute;left:2px;color:#6c757d;font-size:11px;text-decoration:none}
+.iahe-side-schedule-link{padding:6px 4px !important;border-bottom:1px solid #e5e8ec;text-decoration:none !important;color:#282954 !important}
+.iahe-side-schedule-link:last-child{border-bottom:0}
+.iahe-side-schedule-link:hover{background:#f1f3f7;text-decoration:underline !important}
+.iahe-cart-btn{display:inline-block;margin-top:6px;background:#a3c4a8;color:#1d3b24 !important;border:1px solid #8eb694;border-radius:4px;padding:3px 10px;font-size:12px;font-weight:600;text-decoration:none !important}
+.iahe-cart-btn:hover{background:#90b896;color:#142b19 !important}
+.iahe-main-copy{padding:0 0 20px;margin-bottom:20px}
+.iahe-main-copy h2{font-size:24px;color:#3d4147;margin:0 0 12px;font-weight:500}
+.iahe-main-copy p{margin:0 0 10px;line-height:1.55;color:#212529;font-size:13.5px}
+.iahe-main-copy .iahe-shop-btn{background:#f5be41;color:#1b1e23;border:1px solid #dea629;padding:9px 18px;border-radius:5px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-top:6px}
+.iahe-main-copy .iahe-shop-btn:hover{background:#eab02c;color:#1b1e23;text-decoration:none}
+.iahe-featured-card{border:1px solid #cbd2dc;border-radius:4px;background:#fff;box-shadow:0 1px 3px rgba(40,41,84,0.06);overflow:hidden}
+.iahe-featured-heading{font-size:15px;color:#fff;background:#282954;font-weight:600;margin:0;padding:10px 16px}
+.iahe-featured-list{padding:0 18px}
+.iahe-featured-item{display:grid;grid-template-columns:minmax(0,1fr) 114px;gap:20px;padding:16px 0;border-bottom:1px solid #dee2e6;align-items:start}
+.iahe-featured-item:last-child{border-bottom:0}
+.iahe-featured-item h3{font-size:18px;line-height:1.35;margin:0 0 6px;font-weight:500}
+.iahe-featured-item h3 a{color:#007cc2;text-decoration:underline}
+.iahe-featured-italic{font-style:italic;color:#212529;font-size:13px;margin:0 0 6px}
+.iahe-featured-item p{font-size:13px;line-height:1.5;margin:0 0 10px;color:#333}
+.iahe-featured-thumb{border:1px solid #e2e6ea;border-radius:4px;padding:4px;background:#fff;display:block}
+.iahe-featured-thumb img{width:100px;max-height:130px;object-fit:contain;display:block;margin:auto}
+.iahe-details-btn{display:inline-block;background:#cfe2ff;color:#084298 !important;border:1px solid #b6d4fe;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:500;text-decoration:none !important}
+.iahe-details-btn:hover{background:#bacffb;color:#052c65 !important}
+@media(max-width:850px){.iahe-hero{height:210px}.iahe-hero-overlay h1{font-size:34px}.iahe-layout{grid-template-columns:1fr}.iahe-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.iahe-side-box{margin:0}}
+@media(max-width:560px){.iahe-sidebar{display:block}.iahe-side-box{margin-bottom:12px}.iahe-featured-item{grid-template-columns:minmax(0,1fr) 86px}.iahe-featured-thumb img{width:76px}}
 </style>
+{% liquid
+  assign page_heading = section.settings.heading | default: 'Welcome'
+  assign all_products_handle = section.settings.all_products_collection.handle | default: 'all-products'
+  assign workshops_handle = section.settings.workshops_collection.handle | default: 'workshops'
+  assign featured_handle = section.settings.featured_collection.handle | default: 'featured-products'
+
+  capture all_products_url
+    render 'iahe-resolve-url', target: 'all-products', customCollection: section.settings.all_products_collection, menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products'
+  endcapture
+  assign all_products_url = all_products_url | strip
+
+  capture workshops_url
+    render 'iahe-resolve-url', target: 'workshops', customCollection: section.settings.workshops_collection, menubarlist: menu.menu_items, fallbackUrl: '/workshops'
+  endcapture
+  assign workshops_url = workshops_url | strip
+
+  assign patient_info_url = '/patient-info'
+  assign iahp_url = '/iahp'
+  assign iahp_medallion_url = '/iahp-medallion-membership'
+  assign distributors_url = '/distributors'
+%}
 <div class="iahe-classic-home">
-  <h1 class="iahe-page-heading">Welcome</h1>
-  <div class="iahe-breadcrumb"><a href="/">Home</a> &gt; Welcome &gt;</div>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="Welcome" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>{{ page_heading | escape }}</h1>
+    </div>
+  </div>
+  <div class="iahe-breadcrumb"><a href="/">{{ page_heading | escape }}</a> &gt;</div>
   <div class="iahe-layout">
     <aside class="iahe-sidebar">
-      <section class="iahe-side-box"><div class="iahe-side-title">Cart Summary</div><div class="iahe-side-body">
-        {% if cart.item_count > 0 %}<div>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>{% else %}<div>&gt; Your Cart is Empty</div>{% endif %}
-        <a href="/cart">View Cart</a>
-      </div></section>
-      <section class="iahe-side-box"><div class="iahe-side-title">Seminar Schedule</div><div class="iahe-side-body">
-        <a href="/Workshops">Entire IAHE Seminar Schedule in Date Order</a>
-        <a href="/Workshops">Entire IAHE Seminar Schedule in Canada</a>
-        <a href="/Workshops">Seminars in English outside of North America</a>
-      </div></section>
-      <section class="iahe-side-box"><div class="iahe-side-title">Navigation</div><div class="iahe-side-body">
-        <a class="iahe-side-group" href="/Patient-Info">Patient Info</a>
-        <a class="iahe-side-group" href="/Product-List">Product List</a>
-        <a class="iahe-side-indent" href="/Product-List/All-Products">All Products</a>
-        <a class="iahe-side-indent" href="/Product-List/New-Releases">New Releases</a>
-        <a class="iahe-side-indent" href="/Product-List/Audio-and-Visual">Audio and Visual</a>
-        <a class="iahe-side-indent" href="/Product-List/Online-Videos">Audio and Visual - Online Videos</a>
-        <a class="iahe-side-indent" href="/Product-List/Books">Books</a>
-        <a class="iahe-side-indent" href="/Product-List/EBooks">EBooks</a>
-        <a class="iahe-side-indent" href="/Product-List/Textbooks">Textbooks</a>
-        <a class="iahe-side-indent" href="/Product-List/Starter-Packages-and-Kits">Starter Kits and Package Sets</a>
-        <a class="iahe-side-indent" href="/Product-List/Anatomical-Models">Anatomical Models</a>
-        <a class="iahe-side-indent" href="/Product-List/Charts-and-Posters">Charts and Posters</a>
-        <a class="iahe-side-indent" href="/Product-List/Consumer-Information-brochures">Consumer Information/Brochures</a>
-        <a class="iahe-side-indent" href="/Product-List/Health-and-Wellness">Health and Wellness</a>
-        <a class="iahe-side-indent" href="/Product-List/Trifold-Reference-Charts">Trifold Reference Charts</a>
-        <a class="iahe-side-indent" href="/Product-List/Learning-Tools">Learning Tools</a>
-        <a class="iahe-side-indent" href="/Product-List/CranioSacral-Therapy-Products">CranioSacral Therapy Products</a>
-        <a class="iahe-side-indent" href="/Product-List/Visceral-Manipulation-Products">Visceral Manipulation Products</a>
-        <a class="iahe-side-indent" href="/Product-List/Neural-Manipulation-Products">Neural Manipulation Products</a>
-        <a class="iahe-side-indent" href="/Product-List/New-Manual-Articular-Approach-Products">New Manual Articular Approach Products</a>
-        <a class="iahe-side-indent" href="/Product-List/Lymph-Balancing-Products">Fascia and Lymph Products</a>
-        <a class="iahe-side-indent" href="/Product-List/SALE-Items">*SALE ITEMS</a>
-        <a class="iahe-side-indent" href="/Product-List/Viewing-Online-Videos-Only">Viewing Online Videos</a>
-        <a class="iahe-side-group" href="/Workshops">Workshops</a>
-        <a class="iahe-side-indent" href="/Workshops/Barral-Institute">Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain</a>
-        <a class="iahe-side-indent" href="/Workshops/Upledger-CST-Courses">Upledger CranioSacral Therapy</a>
-        <a class="iahe-side-indent" href="/Workshops/Online-Learning-Workshops">Online Learning Programs and Workshops</a>
-        <a class="iahe-side-indent" href="/Workshops/Patient-Demonstration-Opportunity">Patient Demonstration Opportunity</a>
-        <a class="iahe-side-indent" href="/Workshops">Seminars in English outside of North America</a>
-        <a class="iahe-side-indent" href="/Workshops">Seminar Schedule in Canada</a>
-        <a class="iahe-side-indent" href="/Workshops">IAHE Seminar Schedule in Date Order</a>
-        <a class="iahe-side-indent" href="/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom">Seminars at Upledger Institute International</a>
-        <a class="iahe-side-indent" href="/Workshops">D'Ambrogio Total Body Balancing &amp; Lymphatic Balancing</a>
-        <a class="iahe-side-indent" href="/Workshops/Healing-From-the-Core-Workshops">Healing From the Core</a>
-        <a class="iahe-side-indent" href="/Workshops">Body Alchemy</a>
-        <a class="iahe-side-indent" href="/Workshops/Fascial-Integration-Workshops-Schonfeld">Fascial Integration</a>
-        <a class="iahe-side-indent" href="/Workshops/The-Feldenkrais-Method">The Feldenkrais Method</a>
-        <a class="iahe-side-indent" href="/Workshops/Neuromuscular-Therapy">Neuromuscular Therapy</a>
-        <a class="iahe-side-indent" href="/Workshops/Stecco-Fascial-Manipulation">Stecco Fascial Manipulation</a>
-        <a class="iahe-side-indent" href="/Workshops/Zero-Balancing-Workshops-Smith">Zero Balancing</a>
-        <a class="iahe-side-group" href="/IAHP">IAHP</a>
-        <a class="iahe-side-indent" href="/IAHP/IAHP-Medallion-Membership">IAHP Medallion Membership</a>
-        <a class="iahe-side-group" href="/Distributors">Distributors</a>
-      </div></section>
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+          <span>Cart Summary</span>
+        </div>
+        <div class="iahe-side-body">
+          {% if cart.item_count > 0 %}
+            <div>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
+          {% else %}
+            <div>&gt; Your Cart is Empty</div>
+          {% endif %}
+          <a class="iahe-cart-btn" href="/cart">View Cart</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+          <span>Seminar Schedule</span>
+        </div>
+        <div class="iahe-side-body" style="padding:2px 10px;">
+          <a class="iahe-side-schedule-link" href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}">Entire IAHE Seminar Schedule in Date Order</a>
+          <a class="iahe-side-schedule-link" href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}">Entire IAHE Seminar Schedule in Canada</a>
+          <a class="iahe-side-schedule-link" href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}">Seminars in English outside of North America</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ patient_info_url }}">Patient Info</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support_31">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support_32">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-35">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-35_2">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">Comprehensive Therapy Program CTP 05.02-06.27 SEL</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB">Cancer Therapy Support CTSP 05.10.27 PB</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach">Comprehensive Therapy Program 06.03-07.27 Palm Beach</a>
+          <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB">Cancer Therapy Support CTSP 06.14.27 PB</a>
+          <a class="iahe-side-indent" href="/Patient-Info/DATIP-07.05-08.27-FREEP">DATIP 07.05-08.27 FREEP</a>
+          <a class="iahe-side-indent" href="/Patient-Info/DATIP-07.19-22.27-FREEP">DATIP 07.19-22.27 FREEP</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ all_products_url }}">Product List</a>
+          <a class="iahe-side-indent" href="{{ all_products_url }}">All Products</a>
+          <a class="iahe-side-indent" href="{{ collections['new-releases'].url | default: '/Product-List/New-Releases' }}">New Releases</a>
+          <a class="iahe-side-indent" href="{{ collections['audio-and-visual'].url | default: '/Product-List/Audio-and-Visual' }}">Audio and Visual</a>
+          <a class="iahe-side-indent" href="{{ collections['online-videos'].url | default: '/Product-List/Online-Videos' }}">Audio and Visual - Online Videos</a>
+          <a class="iahe-side-indent" href="{{ collections['books'].url | default: '/Product-List/Books' }}">Books</a>
+          <a class="iahe-side-indent" href="{{ collections['ebooks'].url | default: '/Product-List/EBooks' }}">EBooks</a>
+          <a class="iahe-side-indent" href="{{ collections['textbooks'].url | default: '/Product-List/Textbooks' }}">Textbooks</a>
+          <a class="iahe-side-indent" href="{{ collections['starter-packages-and-kits'].url | default: '/Product-List/Starter-Packages-and-Kits' }}">Starter Kits and Package Sets</a>
+          <a class="iahe-side-indent" href="{{ collections['anatomical-models'].url | default: '/Product-List/Anatomical-Models' }}">Anatomical Models</a>
+          <a class="iahe-side-indent" href="{{ collections['charts-and-posters'].url | default: '/Product-List/Charts-and-Posters' }}">Charts and Posters</a>
+          <a class="iahe-side-indent" href="{{ collections['consumer-information-brochures'].url | default: '/Product-List/Consumer-Information-brochures' }}">Consumer Information/Brochures</a>
+          <a class="iahe-side-indent" href="{{ collections['health-and-wellness'].url | default: '/Product-List/Health-and-Wellness' }}">Health and Wellness</a>
+          <a class="iahe-side-indent" href="{{ collections['trifold-reference-charts'].url | default: '/Product-List/Trifold-Reference-Charts' }}">Trifold Reference Charts</a>
+          <a class="iahe-side-indent" href="{{ collections['learning-tools'].url | default: '/Product-List/Learning-Tools' }}">Learning Tools</a>
+          <a class="iahe-side-indent" href="{{ collections['craniosacral-therapy-products'].url | default: '/Product-List/CranioSacral-Therapy-Products' }}">CranioSacral Therapy Products</a>
+          <a class="iahe-side-indent" href="{{ collections['visceral-manipulation-products'].url | default: '/Product-List/Visceral-Manipulation-Products' }}">Visceral Manipulation Products</a>
+          <a class="iahe-side-indent" href="{{ collections['neural-manipulation-products'].url | default: '/Product-List/Neural-Manipulation-Products' }}">Neural Manipulation Products</a>
+          <a class="iahe-side-indent" href="{{ collections['new-manual-articular-approach-products'].url | default: '/Product-List/New-Manual-Articular-Approach-Products' }}">New Manual Articular Approach Products</a>
+          <a class="iahe-side-indent" href="{{ collections['lymph-balancing-products'].url | default: '/Product-List/Lymph-Balancing-Products' }}">Fascia and Lymph Products</a>
+          <a class="iahe-side-indent" href="{{ collections['sale-items'].url | default: '/Product-List/SALE-Items' }}">*SALE ITEMS</a>
+          <a class="iahe-side-indent" href="{{ collections['viewing-online-videos-only'].url | default: '/Product-List/Viewing-Online-Videos-Only' }}">Viewing Online Videos</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ workshops_url }}">Workshops</a>
+          <a class="iahe-side-indent" href="{{ collections['barral-institute'].url | default: '/Workshops/Barral-Institute' }}">Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain</a>
+          <a class="iahe-side-indent" href="{{ collections['upledger-cst-courses'].url | default: '/Workshops/Upledger-CST-Courses' }}">Upledger CranioSacral Therapy</a>
+          <a class="iahe-side-indent" href="{{ collections['online-learning-workshops'].url | default: '/Workshops/Online-Learning-Workshops' }}">Online Learning Programs and Workshops</a>
+          <a class="iahe-side-indent" href="{{ collections['patient-demonstration-opportunity'].url | default: '/Workshops/Patient-Demonstration-Opportunity' }}">Patient Demonstration Opportunity</a>
+          <a class="iahe-side-indent" href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}">Seminars in English outside of North America</a>
+          <a class="iahe-side-indent" href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}">Seminar Schedule in Canada</a>
+          <a class="iahe-side-indent" href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}">IAHE Seminar Schedule in Date Order</a>
+          <a class="iahe-side-indent" href="{{ collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom' }}">Seminars at Upledger Institute International</a>
+          <a class="iahe-side-indent" href="{{ collections['healing-from-the-core-workshops'].url | default: '/Workshops/Healing-From-the-Core-Workshops' }}">Healing From the Core</a>
+          <a class="iahe-side-indent" href="{{ collections['body-alchemy'].url | default: '/Workshops/Body-Alchemy' }}">Body Alchemy</a>
+          <a class="iahe-side-indent" href="{{ collections['fascial-integration-workshops-schonfeld'].url | default: '/Workshops/Fascial-Integration-Workshops-Schonfeld' }}">Fascial Integration</a>
+          <a class="iahe-side-indent" href="{{ collections['the-feldenkrais-method'].url | default: '/Workshops/The-Feldenkrais-Method' }}">The Feldenkrais Method</a>
+          <a class="iahe-side-indent" href="{{ collections['neuromuscular-therapy'].url | default: '/Workshops/Neuromuscular-Therapy' }}">Neuromuscular Therapy</a>
+          <a class="iahe-side-indent" href="{{ collections['stecco-fascial-manipulation'].url | default: '/Workshops/Stecco-Fascial-Manipulation' }}">Stecco Fascial Manipulation</a>
+          <a class="iahe-side-indent" href="{{ collections['zero-balancing-workshops-smith'].url | default: '/Workshops/Zero-Balancing-Workshops-Smith' }}">Zero Balancing</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ iahp_url }}">IAHP</a>
+          <a class="iahe-side-indent" href="{{ iahp_medallion_url }}">IAHP Medallion Membership</a>
+          <a class="iahe-side-indent" href="/IAHP/IAHP-Auto-Renew-Annual-Medallion-Membership">IAHP Auto Renew Annual Medallion Membership</a>
+          <a class="iahe-side-indent" href="/IAHP/IAHP-Four-Year-Medallion-Membership">IAHP Four-Year Medallion Membership</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ distributors_url }}">Distributors</a>
+          <a class="iahe-side-indent" href="/Distributors/Healthcare-Professionals">Healthcare Professionals</a>
+          <a class="iahe-side-indent" href="/Distributors/General-Public">General Public</a>
+        </div>
+      </section>
     </aside>
+
     <main>
       <section class="iahe-main-copy">
         <h2>Welcome!</h2>
         <p>The International Alliance of Healthcare Educators (IAHE) is pleased to provide product fulfillment and online registrations for our member organizations – Barral Institute, Upledger Institute, D'Ambrogio Institute, Healing From the Core, Zero Balancing and NeuroMuscular Therapy Center.</p>
         <p>IAHE is pleased to provide you with a peer-reviewed selection of items to complement your practice and your professional education.</p>
-        <p>Please click on <a href="/Product-List">Product List</a> to begin your shopping experience.</p>
-        <a href="/Product-List">Begin your shopping experience</a>
+        <p>Please click on <a href="{{ all_products_url }}">Product List</a> to begin your shopping experience.</p>
+        <a href="{{ all_products_url }}" class="iahe-shop-btn">
+          <span>Begin your shopping experience</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+        </a>
       </section>
-      <section>
+
+      <section class="iahe-featured-card">
         <h2 class="iahe-featured-heading">Featured Products</h2>
-        {% assign featured_collection = collections['featured-products'] %}
-        {% if featured_collection and featured_collection.products.size > 0 %}
-          {% for product in featured_collection.products limit: 10 %}
+        <div class="iahe-featured-list">
+          {% assign featured_collection = collections[featured_handle] %}
+          {% if featured_collection and featured_collection.products.size > 0 %}
+            {% for product in featured_collection.products limit: 10 %}
+              {% liquid
+                assign feat_img = product.cover_media.url
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = product.initial_variant.cover_media.url
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = product.featured_image | image_url: width: 220
+                endif
+                assign feat_desc = product.short_description | default: product.description
+                assign feat_variant = product.initial_variant
+                assign feat_hide_price = feat_variant.channel_preferences.hide_price
+                assign feat_price = feat_variant.price_formatted | default: product.price_min_formatted
+                assign feat_avail = true
+                if product.available == false and feat_variant.available == false
+                  assign feat_avail = false
+                endif
+              %}
+              <article class="iahe-featured-item">
+                <div>
+                  <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+                  {% if product.subtitle_italic != blank %}<p class="iahe-featured-italic">{{ product.subtitle_italic | escape }}</p>{% endif %}
+                  {% if feat_desc != blank %}<p>{{ feat_desc | strip_html | truncate: 520 }}</p>{% endif %}
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;">
+                    <a class="iahe-details-btn" style="margin-top:0;" href="{{ product.url }}">Details</a>
+                    {% unless feat_hide_price %}
+                      {% if feat_price != blank %}
+                        <span style="font-size:13px;font-weight:700;color:#282954;">
+                          {{ feat_price }}
+                          {% if feat_variant.label_price > feat_variant.price and feat_variant.label_price_formatted != blank %}
+                            <s style="font-weight:400;color:#777;margin-left:4px;">{{ feat_variant.label_price_formatted }}</s>
+                          {% endif %}
+                        </span>
+                      {% endif %}
+                    {% endunless %}
+                    <span style="font-size:11px;color:{% if feat_avail %}#2e7d32{% else %}#b91c1c{% endif %};">
+                      {% if feat_avail %}In Stock{% else %}Out of Stock{% endif %}
+                    </span>
+                  </div>
+                </div>
+                {% if feat_img != blank and feat_img != '?' %}
+                  <div><a class="iahe-featured-thumb" href="{{ product.url }}"><img src="{{ feat_img }}" alt="{{ product.title | escape }}" loading="lazy"></a></div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          {% else %}
             <article class="iahe-featured-item">
-              <div><h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
-                {% if product.description != blank %}<p>{{ product.description | strip_html | truncate: 420 }}</p>{% endif %}
-                <a class="iahe-detail-link" href="{{ product.url }}">Details</a>
+              <div>
+                <h3><a href="/products/synoviolymphatic-system-of-the-extremities">Synoviolymphatic System of the Extremities; Manual Therapy Perspective</a></h3>
+                <p class="iahe-featured-italic">Synoviolymphatic System of the Extremities; Manual Therapy Perspective</p>
+                <p>Discover a groundbreaking approach to joint health and manual therapy with Jean-Pierre Barral's latest book. This pioneering work explores the often-overlooked synoviolymphatic system—an essential network responsible for maintaining fluid balance, waste removal, immune function, and intra-articular pressure within the joints.</p>
+                <a class="iahe-details-btn" href="/products/synoviolymphatic-system-of-the-extremities">Details</a>
               </div>
-              {% if product.featured_image %}<div><a href="{{ product.url }}"><img src="{{ product.featured_image | image_url: width: 220 }}" alt="{{ product.title | escape }}" loading="lazy"></a></div>{% endif %}
+              <div><a class="iahe-featured-thumb" href="/products/synoviolymphatic-system-of-the-extremities"><img src="{{ 'iahe-product-01-sse.jpg' | asset_url }}" alt="Synoviolymphatic System of the Extremities" loading="lazy"></a></div>
             </article>
-          {% endfor %}
-        {% else %}
-          <p>Featured products are not assigned to the Featured Products collection yet.</p>
-        {% endif %}
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/manual-therapy-approach-to-the-brain-volume-1">Manual Therapy Approach to the Brain - Volume 1</a></h3>
+                <p class="iahe-featured-italic">Manual Therapy Approach to the Brain - Volume 1</p>
+                <p>BOOK - Manual Therapy Approach to the Brain - Volume 1 presents an innovative manual approach to working with the brain, the most complex and fascinating part of the body, and a territory that seems essentially inaccessible. It is the result of a rich clinical experience, and a long empirical and pragmatic journey that Jean-Pierre Barral began over four decades ago.</p>
+                <a class="iahe-details-btn" href="/products/manual-therapy-approach-to-the-brain-volume-1">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/manual-therapy-approach-to-the-brain-volume-1"><img src="{{ 'iahe-product-02-mtab1.jpg' | asset_url }}" alt="Manual Therapy Approach to the Brain - Volume 1" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/manual-therapy-approach-to-the-brain-volume-2">Manual Therapy Approach to the Brain - Volume 2</a></h3>
+                <p class="iahe-featured-italic">Manual Therapy Approach to the Brain – Volume 2</p>
+                <p>Introducing the second volume in Jean-Pierre Barral’s groundbreaking series, Manual Therapy Approach to the Brain – Volume 2. Building on the foundational insights and hands-on techniques presented in Volume 1, this new volume deepens the clinical application, offering expanded protocols and refined strategies for therapeutic intervention. Nearly 140 detailed anatomical illustrations and step-by-step photos guide you through each technique.</p>
+                <a class="iahe-details-btn" href="/products/manual-therapy-approach-to-the-brain-volume-2">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/manual-therapy-approach-to-the-brain-volume-2"><img src="{{ 'iahe-product-03-mtab2.jpg' | asset_url }}" alt="Manual Therapy Approach to the Brain - Volume 2" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/visceral-connective-tissue-pocket-guide">Pocket Guide - Visceral Connective Tissue Support System</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide Book emphasizes specific details to give a clear understanding of the organ attachments and the potential for functional change.</p>
+                <a class="iahe-details-btn" href="/products/visceral-connective-tissue-pocket-guide">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/visceral-connective-tissue-pocket-guide"><img src="{{ 'iahe-product-04-pg-vct.jpg' | asset_url }}" alt="Pocket Guide - Visceral Connective Tissue Support System" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/fascia-the-interwoven-body-wall-chart">Fascia; The Interwoven Body Wall Chart</a></h3>
+                <p>WALL CHART - Fascial interconnectedness is at the heart of CranioSacral Therapy, Visceral Manipulation, Neural Manipulation, and Total Body Balancing. This wall chart shows fascia as the body’s foundational substance in an easy and clear manner. It illustrates how fascial distortions alter the musculoskeletal system, organs, brain, and the spinal cord.</p>
+                <a class="iahe-details-btn" href="/products/fascia-the-interwoven-body-wall-chart">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/fascia-the-interwoven-body-wall-chart"><img src="{{ 'iahe-product-05-wc-fas.jpg' | asset_url }}" alt="Fascia; The Interwoven Body Wall Chart" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart">Unwinding the Meridians in the Eyes Trifold Reference Chart</a></h3>
+                <p>TRIFOLD REFERENCE CHART - From the lineage of the Unwinding the Meridians of Acupuncture with CranioSacral Therapy seminars (UMAC) comes a new and exciting Trifold Reference Chart for unwinding the Eye Meridians.</p>
+                <a class="iahe-details-btn" href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart"><img src="{{ 'iahe-product-06-mc-ume.jpg' | asset_url }}" alt="Unwinding the Meridians in the Eyes Trifold Reference Chart" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/the-second-brain-understand-your-gut-and-achieve-better-health">The Second Brain; Understand Your Gut &amp; Achieve Better Health Wall Chart</a></h3>
+                <p>WALL CHART - The Second Brain; Understand Your Gut and Achieve Better Health</p>
+                <a class="iahe-details-btn" href="/products/the-second-brain-understand-your-gut-and-achieve-better-health">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/the-second-brain-understand-your-gut-and-achieve-better-health"><img src="{{ 'iahe-product-07-wc-sbuyg.jpg' | asset_url }}" alt="The Second Brain Wall Chart" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/avenue-of-expression-trifold-reference-chart">Avenue of Expression Trifold Reference Chart</a></h3>
+                <p>TRIFOLD REFERENCE CHART - This beautifully illustrated trifold reference chart is a clear and concise review of the CranioSacral Therapy techniques for the Avenue of Expression (AOE). It is also a quick reference guide for the key anatomical structures of the AOE and a must have for all CST practitioners.</p>
+                <a class="iahe-details-btn" href="/products/avenue-of-expression-trifold-reference-chart">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/avenue-of-expression-trifold-reference-chart"><img src="{{ 'iahe-product-08-mc-aoe.jpg' | asset_url }}" alt="Avenue of Expression Trifold Reference Chart" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/visceral-manipulation-motility-testing-pocket-guide">Pocket Guide - Visceral Manipulation Motility Testing</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the motility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text.</p>
+                <a class="iahe-details-btn" href="/products/visceral-manipulation-motility-testing-pocket-guide">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/visceral-manipulation-motility-testing-pocket-guide"><img src="{{ 'iahe-product-09-pg-vmot.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Motility Testing" loading="lazy"></a></div>
+            </article>
+            <article class="iahe-featured-item">
+              <div>
+                <h3><a href="/products/visceral-manipulation-mobility-testing-pocket-guide">Pocket Guide - Visceral Manipulation Mobility Testing</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the mobility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text.</p>
+                <a class="iahe-details-btn" href="/products/visceral-manipulation-mobility-testing-pocket-guide">Details</a>
+              </div>
+              <div><a class="iahe-featured-thumb" href="/products/visceral-manipulation-mobility-testing-pocket-guide"><img src="{{ 'iahe-product-10-pg-vmob.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Mobility Testing" loading="lazy"></a></div>
+            </article>
+          {% endif %}
+        </div>
       </section>
     </main>
   </div>
@@ -119,7 +362,32 @@
   "tag": "section",
   "class": "section",
   "available_in": {"templates": ["index"]},
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page Heading",
+      "default": "Welcome"
+    },
+    {
+      "type": "collection",
+      "id": "featured_collection",
+      "label": "Featured Products Collection",
+      "default": { "display_name": "Featured Products", "handle": "featured-products" }
+    },
+    {
+      "type": "collection",
+      "id": "all_products_collection",
+      "label": "All Products Collection",
+      "default": { "display_name": "All Products", "handle": "all-products" }
+    },
+    {
+      "type": "collection",
+      "id": "workshops_collection",
+      "label": "Workshops Collection",
+      "default": { "display_name": "Workshops", "handle": "workshops" }
+    }
+  ],
   "presets": [{"name": "IAHE Classic Home"}]
 }
 {% endschema %}

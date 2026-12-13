@@ -1,7 +1,7 @@
 <div data-zc-theme-sign-in class="flex flex-col gap-4 w-440 h-[442px]">
     <p class="text-32 leading-10 text-center tracking-5p uppercase">{{ 'accounts.auth.login_title' | t }}</p>
     <p class="text-base text-center">{{ 'accounts.auth.login_help' | t }}</p>
-    <iframe frameborder="0" src="{{ accounts_url }}&css_url={{ "style-988067530062913.css" | asset_url }}
+    <iframe frameborder="0" src="{{ accounts_url }}&css_url={{ "style-988067530062913.css" | asset_url }}"
         style="display:block; width: 440px !important; height: 170px; overflow-x:hidden; overflow-y:hidden !important; margin:0 auto;"></iframe>
     <div class="theme-noaccount-signup flex flex-col items-center gap-4">
         {% if store.customer_portal.signup_enabled %}

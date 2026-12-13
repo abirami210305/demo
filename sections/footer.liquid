@@ -1,17 +1,25 @@
 <app-footer class="mt-auto">
-  <footer class="iahe-original-footer" style="border-top:1px solid #d8dde3;background:#f7f8f9;color:#555;padding:22px max(18px,calc((100% - 1220px)/2));font:12px/1.6 Arial,Helvetica,sans-serif;">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
-      <div>
-        <strong style="font-size:14px;color:#17365d;">International Alliance of Healthcare Educators</strong><br>
-        11211 Prosperity Farms Road, Suite D325<br>
-        Palm Beach Gardens, FL 33410-3487<br>
-        P: 1-561-622-4334 | 1-800-311-9204<br>
-        F: 1-561-622-4771<br>
-        <a href="mailto:info@iahe.com" style="color:#1a568c;">info@iahe.com</a>
+  <footer class="iahe-original-footer" style="border-top:1px solid #adadc3;background:{{ section.settings.background_color | default: '#d6d6e1' }};color:#555c66;padding:36px max(18px,calc((100% - 1220px)/2));font:600 13px/1.6 Arial,Helvetica,sans-serif;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:28px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <img src="{{ 'iahe-logos.png' | asset_url }}" alt="International Alliance of Healthcare Educators" style="height:56px;width:auto;object-fit:contain;" loading="lazy">
+        <a href="https://www.facebook.com/iahe01/" target="_blank" rel="nofollow noopener noreferrer" title="International Alliance of Healthcare Educators on Facebook" aria-label="International Alliance of Healthcare Educators on Facebook" style="color:#282954;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+          <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+          </svg>
+        </a>
       </div>
-      <div style="text-align:right;">
-        <div>Copyright © International Alliance of Healthcare Educators | All rights reserved</div>
-        <div><a href="https://www.iahe.com/" style="color:#1a568c;">Our Policies</a> &nbsp;|&nbsp; <a href="/account" style="color:#1a568c;">My Account</a></div>
+      <div style="font-weight:600;color:#6c757d;">
+        <div>International Alliance of Healthcare Educators</div>
+        <div>11211 Prosperity Farms Road, Suite D325</div>
+        <div>Palm Beach Gardens, FL 33410-3487</div>
+        <div>P: <a href="tel:15616224334" style="color:#282954;text-decoration:underline;">1-561-622-4334</a> | <a href="tel:+18003119204" style="color:#282954;text-decoration:underline;">1-800-311-9204</a></div>
+        <div>F: 1-561-622-4771</div>
+        <div><a href="mailto:info@iahe.com" style="color:#282954;text-decoration:underline;">info@iahe.com</a></div>
+      </div>
+      <div style="text-align:right;font-weight:600;color:#6c757d;">
+        <div style="margin-bottom:10px;">Copyright © 2026 International Alliance of Healthcare Educators | All rights reserved</div>
+        <div><a href="https://www.iahe.com/policies" target="_blank" rel="noopener noreferrer" style="color:#282954;text-decoration:underline;">Our Policies</a> &nbsp;|&nbsp; <a href="/account/profile" style="color:#282954;text-decoration:underline;">My Account</a></div>
       </div>
     </div>
   </footer>
@@ -27,7 +35,7 @@
             "type": "color",
             "id": "background_color",
             "label": "t:sections.footer.settings.background_color.label",
-            "default": "#F7F8F9"
+            "default": "#D6D6E1"
         },
         {
             "type": "header",

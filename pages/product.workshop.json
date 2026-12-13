@@ -33,8 +33,8 @@
           "value": "left"
         },
         "show_thumbnails": true,
-        "top_padding": 5,
-        "bottom_padding": 5
+        "top_padding": 0,
+        "bottom_padding": 0
       },
       "blocks": {
         "product-variant-picker": {

@@ -1,0 +1,117 @@
+{% comment %}
+  Classic IAHE Left Sidebar matching https://shop.iahe.com/ inner page screenshots.
+  Param: nav_mode ('workshops' | 'product-list' | 'patient-info' | 'iahp' | 'distributors' | 'locator')
+{% endcomment %}
+{% liquid
+  assign active_nav = nav_mode | default: 'product-list'
+  capture workshops_url
+    render 'iahe-resolve-url', target: 'workshops', menubarlist: menubarlist, fallbackUrl: '/workshops'
+  endcapture
+  assign workshops_url = workshops_url | strip
+
+  capture all_products_url
+    render 'iahe-resolve-url', target: 'all-products', menubarlist: menubarlist, fallbackUrl: '/collections/all-products'
+  endcapture
+  assign all_products_url = all_products_url | strip
+%}
+<aside class="iahe-sidebar">
+  <section class="iahe-side-box">
+    <div class="iahe-side-title">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+      <span>Cart Summary</span>
+    </div>
+    <div class="iahe-side-body">
+      {% if cart.item_count > 0 %}
+        <div>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
+      {% else %}
+        <div>&gt; Your Cart is Empty</div>
+      {% endif %}
+      <a class="iahe-cart-btn" href="/cart">View Cart</a>
+    </div>
+  </section>
+
+  <section class="iahe-side-box">
+    <div class="iahe-side-title">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+      <span>Seminar Schedule</span>
+    </div>
+    <div class="iahe-side-body" style="padding:2px 10px;">
+      <a class="iahe-side-schedule-link" href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}">Entire IAHE Seminar Schedule in Date Order</a>
+      <a class="iahe-side-schedule-link" href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}">Entire IAHE Seminar Schedule in Canada</a>
+      <a class="iahe-side-schedule-link" href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}">Seminars in English outside of North America</a>
+    </div>
+  </section>
+
+  {% if active_nav != 'locator' %}
+  <section class="iahe-side-box">
+    <div class="iahe-side-title">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+      <span>Navigation</span>
+    </div>
+    <div class="iahe-side-body">
+      {% if active_nav == 'workshops' %}
+        <a class="iahe-side-group" href="{{ workshops_url }}">Workshops</a>
+        <a class="iahe-side-indent" href="{{ collections['barral-institute'].url | default: '/Workshops/Barral-Institute' }}">Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain</a>
+        <a class="iahe-side-indent" href="{{ collections['upledger-cst-courses'].url | default: '/Workshops/Upledger-CST-Courses' }}">Upledger CranioSacral Therapy</a>
+        <a class="iahe-side-indent" href="{{ collections['online-learning-workshops'].url | default: '/Workshops/Online-Learning-Workshops' }}">Online Learning Programs and Workshops</a>
+        <a class="iahe-side-indent" href="{{ collections['patient-demonstration-opportunity'].url | default: '/Workshops/Patient-Demonstration-Opportunity' }}">Patient Demonstration Opportunity</a>
+        <a class="iahe-side-indent" href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}">Seminars in English outside of North America</a>
+        <a class="iahe-side-indent" href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}">Seminar Schedule in Canada</a>
+        <a class="iahe-side-indent" href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}">IAHE Seminar Schedule in Date Order</a>
+        <a class="iahe-side-indent" href="{{ collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom' }}">Seminars at Upledger Institute International</a>
+        <a class="iahe-side-indent" href="{{ collections['healing-from-the-core-workshops'].url | default: '/Workshops/Healing-From-the-Core-Workshops' }}">Healing From the Core</a>
+        <a class="iahe-side-indent" href="{{ collections['body-alchemy'].url | default: '/Workshops/Body-Alchemy' }}">Body Alchemy</a>
+        <a class="iahe-side-indent" href="{{ collections['fascial-integration-workshops-schonfeld'].url | default: '/Workshops/Fascial-Integration-Workshops-Schonfeld' }}">Fascial Integration</a>
+        <a class="iahe-side-indent" href="{{ collections['the-feldenkrais-method'].url | default: '/Workshops/The-Feldenkrais-Method' }}">The Feldenkrais Method</a>
+        <a class="iahe-side-indent" href="{{ collections['neuromuscular-therapy'].url | default: '/Workshops/Neuromuscular-Therapy' }}">Neuromuscular Therapy</a>
+        <a class="iahe-side-indent" href="{{ collections['stecco-fascial-manipulation'].url | default: '/Workshops/Stecco-Fascial-Manipulation' }}">Stecco Fascial Manipulation</a>
+        <a class="iahe-side-indent" href="{{ collections['zero-balancing-workshops-smith'].url | default: '/Workshops/Zero-Balancing-Workshops-Smith' }}">Zero Balancing</a>
+      {% elsif active_nav == 'iahp' %}
+        <a class="iahe-side-group" href="/IAHP">IAHP</a>
+        <a class="iahe-side-indent" href="/IAHP/IAHP-Medallion-Membership">IAHP Medallion Membership</a>
+        <a class="iahe-side-indent" href="/IAHP/IAHP-Auto-Renew-Annual-Medallion-Membership">IAHP Auto Renew Annual Medallion Membership</a>
+        <a class="iahe-side-indent" href="/IAHP/IAHP-Four-Year-Medallion-Membership">IAHP Four-Year Medallion Membership</a>
+      {% elsif active_nav == 'patient-info' %}
+        <a class="iahe-side-group" href="/Patient-Info">Patient Info</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support_31">Cancer Therapy Support</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support_32">Cancer Therapy Support</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-35">Cancer Therapy Support</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-35_2">Cancer Therapy Support</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">Comprehensive Therapy Program CTP 05.02-06.27 SEL</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB">Cancer Therapy Support CTSP 05.10.27 PB</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach">Comprehensive Therapy Program 06.03-07.27 Palm Beach</a>
+        <a class="iahe-side-indent" href="/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB">Cancer Therapy Support CTSP 06.14.27 PB</a>
+        <a class="iahe-side-indent" href="/Patient-Info/DATIP-07.05-08.27-FREEP">DATIP 07.05-08.27 FREEP</a>
+        <a class="iahe-side-indent" href="/Patient-Info/DATIP-07.19-22.27-FREEP">DATIP 07.19-22.27 FREEP</a>
+      {% elsif active_nav == 'distributors' %}
+        <a class="iahe-side-group" href="/Distributors">Distributors</a>
+        <a class="iahe-side-indent" href="/Distributors/Healthcare-Professionals">Healthcare Professionals</a>
+        <a class="iahe-side-indent" href="/Distributors/General-Public">General Public</a>
+      {% else %}
+        <a class="iahe-side-group" href="{{ all_products_url }}">Product List</a>
+        <a class="iahe-side-indent" href="{{ collections['all-products'].url | default: '/Product-List/All-Products' }}">All Products</a>
+        <a class="iahe-side-indent" href="{{ collections['new-releases'].url | default: '/Product-List/New-Releases' }}">New Releases</a>
+        <a class="iahe-side-indent" href="{{ collections['audio-and-visual'].url | default: '/Product-List/Audio-and-Visual' }}">Audio and Visual</a>
+        <a class="iahe-side-indent" href="{{ collections['online-videos'].url | default: '/Product-List/Online-Videos' }}">Audio and Visual - Online Videos</a>
+        <a class="iahe-side-indent" href="{{ collections['books'].url | default: '/Product-List/Books' }}">Books</a>
+        <a class="iahe-side-indent" href="{{ collections['ebooks'].url | default: '/Product-List/EBooks' }}">EBooks</a>
+        <a class="iahe-side-indent" href="{{ collections['textbooks'].url | default: '/Product-List/Textbooks' }}">Textbooks</a>
+        <a class="iahe-side-indent" href="{{ collections['starter-packages-and-kits'].url | default: '/Product-List/Starter-Packages-and-Kits' }}">Starter Kits and Package Sets</a>
+        <a class="iahe-side-indent" href="{{ collections['anatomical-models'].url | default: '/Product-List/Anatomical-Models' }}">Anatomical Models</a>
+        <a class="iahe-side-indent" href="{{ collections['charts-and-posters'].url | default: '/Product-List/Charts-and-Posters' }}">Charts and Posters</a>
+        <a class="iahe-side-indent" href="{{ collections['consumer-information-brochures'].url | default: '/Product-List/Consumer-Information-brochures' }}">Consumer Information/Brochures</a>
+        <a class="iahe-side-indent" href="{{ collections['health-and-wellness'].url | default: '/Product-List/Health-and-Wellness' }}">Health and Wellness</a>
+        <a class="iahe-side-indent" href="{{ collections['trifold-reference-charts'].url | default: '/Product-List/Trifold-Reference-Charts' }}">Trifold Reference Charts</a>
+        <a class="iahe-side-indent" href="{{ collections['learning-tools'].url | default: '/Product-List/Learning-Tools' }}">Learning Tools</a>
+        <a class="iahe-side-indent" href="{{ collections['craniosacral-therapy-products'].url | default: '/Product-List/CranioSacral-Therapy-Products' }}">CranioSacral Therapy Products</a>
+        <a class="iahe-side-indent" href="{{ collections['visceral-manipulation-products'].url | default: '/Product-List/Visceral-Manipulation-Products' }}">Visceral Manipulation Products</a>
+        <a class="iahe-side-indent" href="{{ collections['neural-manipulation-products'].url | default: '/Product-List/Neural-Manipulation-Products' }}">Neural Manipulation Products</a>
+        <a class="iahe-side-indent" href="{{ collections['new-manual-articular-approach-products'].url | default: '/Product-List/New-Manual-Articular-Approach-Products' }}">New Manual Articular Approach Products</a>
+        <a class="iahe-side-indent" href="{{ collections['lymph-balancing-products'].url | default: '/Product-List/Lymph-Balancing-Products' }}">Fascia and Lymph Products</a>
+        <a class="iahe-side-indent" href="{{ collections['sale-items'].url | default: '/Product-List/SALE-Items' }}">*SALE ITEMS</a>
+        <a class="iahe-side-indent" href="{{ collections['viewing-online-videos-only'].url | default: '/Product-List/Viewing-Online-Videos-Only' }}">Viewing Online Videos</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</aside>
