@@ -379,7 +379,7 @@ app.get(['/Product-List', '/Product-List/:handle', '/categories/:handle', '/cate
       norm.includes('intl-seminars');
     const pageNum = parseInt(req.query.page, 10) || 1;
     const category = buildCategory(handle, isWorkshop, pageNum);
-    await renderPage(req, res, isWorkshop ? 'category.workshop' : 'category', {
+    await renderPage(req, res, 'category', {
       category,
       page_title: category.name,
     });
@@ -393,10 +393,10 @@ app.get(['/collections/:handle', '/collections/:handle/:id'], async (req, res, n
   try {
     const handle = req.params.handle;
     const norm = handle.toLowerCase();
-    const isWorkshop = norm === 'workshops' || norm.includes('seminar') || norm.includes('workshop');
+    const isWorkshop = norm === 'workshops' || norm === 'workshops-list' || norm === 'workshop-list' || norm.includes('seminar') || norm.includes('workshop');
     const pageNum = parseInt(req.query.page, 10) || 1;
     const collection = buildCollection(handle, pageNum);
-    await renderPage(req, res, isWorkshop ? 'category.workshop' : 'collection', {
+    await renderPage(req, res, 'collection', {
       collection,
       category: isWorkshop ? buildCategory(handle, true, pageNum) : undefined,
       page_title: collection.title,
@@ -437,7 +437,7 @@ app.get(
       }
       const pageNum = parseInt(req.query.page, 10) || 1;
       const category = buildCategory(handle, true, pageNum);
-      await renderPage(req, res, 'category.workshop', {
+      await renderPage(req, res, 'category', {
         category,
         page_title: category.name,
       });
@@ -451,14 +451,14 @@ app.get('/Workshops/:sub/:item', async (req, res, next) => {
   try {
     const product = findProductByHandleOrId(req.params.item, false);
     if (product) {
-      return renderPage(req, res, 'product.workshop', {
+      return renderPage(req, res, 'product', {
         product,
         page_title: product.title,
       });
     }
     const pageNum = parseInt(req.query.page, 10) || 1;
     const category = buildCategory(req.params.item, true, pageNum);
-    await renderPage(req, res, 'category.workshop', {
+    await renderPage(req, res, 'category', {
       category,
       page_title: category.name,
     });
@@ -519,10 +519,7 @@ app.get('/products/:handle', async (req, res, next) => {
     if (!product) {
       return renderPage(req, res, '404', { page_title: 'Product Not Found', statusCode: 404 });
     }
-    const isWorkshopProd =
-      product.category?.url?.startsWith('/Workshops') ||
-      product.ancestor_categories?.some((a) => String(a.handle || '').toLowerCase() === 'workshops');
-    await renderPage(req, res, isWorkshopProd ? 'product.workshop' : 'product', {
+    await renderPage(req, res, 'product', {
       product,
       page_title: product.title,
     });

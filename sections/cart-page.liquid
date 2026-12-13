@@ -1,6 +1,6 @@
-<script src={{ "status-message-737031601788875.js" | asset_url }} defer></script>
-<script type="module" src={{ "cart-items-345180654840628.js" | asset_url }} defer></script>
-<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
+<script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "cart-items-345180654840628.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
 {% liquid
   assign save_for_later_enabled = false
   if store.customer_portal.enabled and store.preferences.is_save_for_later_enabled
@@ -8,7 +8,7 @@
   endif
 %}
 {% if save_for_later_enabled %}
-<script type="module" src={{ "save-for-later-112468145749864.js" | asset_url }} defer></script>
+<script type="module" src="{{ "save-for-later-112468145749864.js" | asset_url }}" defer></script>
 {% endif %}
 
 <script defer>

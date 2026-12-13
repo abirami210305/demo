@@ -125,7 +125,10 @@
         "desktop_bottom_margin": 5,
         "mobile_top_margin": 0,
         "mobile_bottom_margin": 3,
-        "banner_height": "half"
+        "banner_height": {
+          "display_name": "Half",
+          "value": "half"
+        }
       }
     },
     "tag-blog-list": {

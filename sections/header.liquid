@@ -8,7 +8,7 @@
     assign menu_list = menu.menu_items
     assign page_information = page_info
     assign search_url = page_information.origin
-    assign route_url = routes.predictive_search_url
+    assign route_url = storefrontRootUrl | append: '/search'
     assign mega_menu_image = section_settings.mega_menu_image
     assign mega_menu_url = section_settings.mega_menu_url
     assign section_id = section.id

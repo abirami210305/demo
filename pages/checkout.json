@@ -4,7 +4,7 @@
     "main": {
       "type": "checkout",
       "settings": {
-        "desktop_horizontal_margin": "5"
+        "desktop_horizontal_margin": 5
       }
     }
   },

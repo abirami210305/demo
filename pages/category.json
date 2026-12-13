@@ -4,8 +4,6 @@
     "main": {
       "type": "product-list",
       "settings": {
-        "page_type": "category",
-        "isCategoryPage": true,
         "layout_type": {
           "display_name": "Drawer",
           "value": "drawer"

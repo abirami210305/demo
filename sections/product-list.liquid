@@ -12,12 +12,12 @@
 .iahe-classic-products [data-zc-product] product-quick-view{display:none}
 @media(max-width:560px){.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:82px;min-width:82px;height:94px!important;max-height:94px}}
 </style>
-<script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
-<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
-<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
-<script type="module" src={{ "product-filter-26034401910997.js" | asset_url }} defer></script>
-<script src={{ "filter-sidebar-982708186447555.js" | asset_url }} defer></script>
-<script type="module" src={{ "product-sort-483186785350283.js" | asset_url }} defer></script>
+<script src="{{ "expand-options-794563328731624.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "product-filter-26034401910997.js" | asset_url }}" defer></script>
+<script src="{{ "filter-sidebar-982708186447555.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "product-sort-483186785350283.js" | asset_url }}" defer></script>
 {% liquid
   assign portal_enabled = store.customer_portal.enabled
   assign wishlist_enabled = false
@@ -30,10 +30,10 @@
   endif
 %}
 {% if quotes_enabled %}
-<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+<script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
 {% endif %}
 {% if wishlist_enabled %}
-<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url }} defer></script>
+<script type="module" src="{{ "product-wishlist-846116174922664.js" | asset_url }}" defer></script>
 {% endif %}
 
 {% liquid
@@ -103,16 +103,22 @@
     assign sidebar_mode = 'workshops'
     assign hero_title = 'Workshops'
   endif
-  capture breadcrumb_workshops_url
-    render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/workshops'
-  endcapture
-  assign breadcrumb_workshops_url = breadcrumb_workshops_url | strip
-
-  capture breadcrumb_product_list_url
-    render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products'
-  endcapture
-  assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip
 %}
+
+{% capture breadcrumb_workshops_url %}
+  {% render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/categories/workshops' %}
+{% endcapture %}
+{% assign breadcrumb_workshops_url = breadcrumb_workshops_url | strip %}
+
+{% capture breadcrumb_product_list_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip %}
+
+{% capture schedule_locator_url %}
+  {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menu.menu_items, fallbackUrl: '/pages/seminar-locator' %}
+{% endcapture %}
+{% assign schedule_locator_url = schedule_locator_url | strip %}
 
 <script class="filterData" data-zc-theme-filter-data>{{ filter_objects | json }}</script>
 <script defer> window.list_page_data = {{ page_type | json }}</script>
@@ -188,7 +194,7 @@
   </div>
 
   <product-filter class="iahe-layout">
-    {% render 'iahe-sidebar', nav_mode: sidebar_mode %}
+    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items %}
 
     <div class="w-full min-w-0">
       {% if is_directory_root == false and filter_objects.size > 0 and product_count > 0 %}
@@ -239,7 +245,7 @@
                         Thank you for your purchase of an online video program. See new access instructions below.
                       </p>
                       <p style="font-size:11.5px;margin:0;line-height:1.4;">
-                        <a href="{{ collections['online-videos'].url | default: '/Product-List/Online-Videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
+                        <a href="{{ categories['online-videos'].url | default: collections['online-videos'].url | default: '/categories/online-videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
                       </p>
                     {% endif %}
                   </div>
@@ -252,11 +258,11 @@
           {% if is_schedule_page %}
             <div class="mb-4 p-3 bg-[#f4f5fa] border border-[#c6c8d8] rounded text-xs flex flex-wrap items-center gap-x-4 gap-y-2">
               <strong style="color:#282954;">Seminar Schedules:</strong>
-              <a href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}" {% if handle_l == 'iahe-seminar-schedule-in-date-order' %}style="font-weight:700;text-decoration:underline;"{% endif %}>IAHE Schedule in Date Order</a>
-              <a href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}" {% if handle_l == 'seminar-schedule-in-canada' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Schedule in Canada</a>
-              <a href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}" {% if handle_l == 'intl-seminars-taught-in-english' %}style="font-weight:700;text-decoration:underline;"{% endif %}>English Outside North America</a>
-              <a href="{{ collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom' }}" {% if handle_l contains 'upledger-institute-international-classroom' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Upledger Classroom (FL)</a>
-              <a href="/Workshops/Seminar-Locator" style="font-weight:600;">Seminar Locator</a>
+              <a href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: collections['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}" {% if handle_l == 'iahe-seminar-schedule-in-date-order' %}style="font-weight:700;text-decoration:underline;"{% endif %}>IAHE Schedule in Date Order</a>
+              <a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}" {% if handle_l == 'seminar-schedule-in-canada' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Schedule in Canada</a>
+              <a href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}" {% if handle_l == 'intl-seminars-taught-in-english' %}style="font-weight:700;text-decoration:underline;"{% endif %}>English Outside North America</a>
+              <a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}" {% if handle_l contains 'upledger-institute-international-classroom' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Upledger Classroom (FL)</a>
+              <a href="{{ schedule_locator_url }}" style="font-weight:600;">Seminar Locator</a>
             </div>
           {% endif %}
 

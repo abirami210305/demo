@@ -24,7 +24,7 @@
         "mobile_store_name_size": 20,
         "desktop_store_name_size": 16,
         "desktop_tag_line_size": 8,
-        "mobile_tag_line_size": 12,
+        "mobile_tag_line_size": 10,
         "mobile_store_logo_size": 35,
         "desktop_store_logo_size": 45,
         "is_show_search": true,

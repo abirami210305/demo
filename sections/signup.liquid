@@ -1,5 +1,5 @@
 {% if store.customer_portal.signup_enabled %}
-    <script src={{ "portal-signup-362325278424268.js" | asset_url }} defer></script>
+    <script src="{{ "portal-signup-362325278424268.js" | asset_url }}" defer></script>
     <script src="{{ store.customer_portal.signup_url }}" defer></script>
 
     {% assign signup_style = "" %}

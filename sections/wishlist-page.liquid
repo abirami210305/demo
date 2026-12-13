@@ -1,9 +1,9 @@
 <script type="module" src="{{ "wishlist-page-293842671437929.js" | asset_url }}" defer></script>
-<script src={{ "shimmer-effect-975818950088452.js" | asset_url }} defer></script>
-<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
-<script src={{ "status-message-737031601788875.js" | asset_url }} defer></script>
+<script src="{{ "shimmer-effect-975818950088452.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
+<script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
 {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
-<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+<script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
 {% endif %}
 
 {% liquid assign organization_id = store.id

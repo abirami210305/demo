@@ -147,6 +147,15 @@
     "button": "Request Quote",
     "loading": "Loading..."
   },
+  "add_to_quote": {
+    "view_quote": "View Quote"
+  },
+  "quote": {
+    "items": "Items",
+    "quantity": "Quantity",
+    "remove": "Remove",
+    "checkout": "Submit Quote Request"
+  },
   "delivery": {
     "check": "Check",
     "delivery_availability": "Please enter PIN code to check delivery time & Pay on Delivery Availability",
@@ -202,7 +211,9 @@
     "card_chips": "Blog",
     "learn_more_btn": "Learn More",
     "latest_blogs": "Latest Blog Posts",
-    "comments": "Comments"
+    "comments": "Comments",
+    "breadcrumb_home": "Home",
+    "breadcrumb_blogs": "Blogs"
   },
   "blog_layout": {
     "all_categories": "All",

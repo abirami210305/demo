@@ -1,3 +1,4 @@
+{% assign section_settings = section.settings %}
 {% if recommendations and recommendations.size > 0 %}
   {% comment %} Server-rendered via section API \u2014 render actual product cards {% endcomment %}
   <div class="page-max-width w-full mx-auto py-16 md:py-20">
@@ -13,8 +14,8 @@
   </div>
 {% else %}
   {% comment %} Initial page load \u2014 placeholder wrapper. JS fetches and replaces innerHTML. {% endcomment %}
-  <script src={{ "status-message-737031601788875.js" | asset_url }} defer></script>
-  <script type="module" src={{ "recommended-products-426185701488067.js" | asset_url }} defer></script>
+  <script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+  <script type="module" src="{{ "recommended-products-426185701488067.js" | asset_url }}" defer></script>
 
   {% render 'status-message' %}
 
@@ -43,11 +44,21 @@
 {% schema %}
 {
   "name": "Recommended Products",
+  "tag": "section",
+  "class": "section",
   "available_in": {
     "templates": [
       "product"
     ]
   },
+  "settings": [
+    {
+      "type": "text",
+      "id": "recommended_products_title",
+      "label": "Heading Prefix",
+      "default": ""
+    }
+  ],
   "presets": [
     {
       "name": "t:sections.recommended_products.presets.default.name"

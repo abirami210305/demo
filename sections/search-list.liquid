@@ -1,9 +1,9 @@
-<script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
-<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
-<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
-<script src={{ 'search-list-430986619719989.js' | asset_url }} defer></script>
+<script src="{{ "expand-options-794563328731624.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
+<script src="{{ 'search-list-430986619719989.js' | asset_url }}" defer></script>
 {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
-<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+<script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
 {% endif %}
 <script defer> window.list_page_data = {{ page_type | json }}</script>
 

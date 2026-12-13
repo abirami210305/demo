@@ -1,8 +1,8 @@
-<script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
-<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
-<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
-<script type="module" src={{ "product-filter-26034401910997.js" | asset_url  }} defer></script>
-<script src={{ "filter-sidebar-982708186447555.js" | asset_url  }} defer></script>
+<script src="{{ "expand-options-794563328731624.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "product-filter-26034401910997.js" | asset_url  }}" defer></script>
+<script src="{{ "filter-sidebar-982708186447555.js" | asset_url  }}" defer></script>
 {% liquid
   assign portal_enabled = store.customer_portal.enabled
   assign wishlist_enabled = false
@@ -15,10 +15,10 @@
   endif
 %}
 {% if quotes_enabled %}
-<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+<script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
 {% endif %}
 {% if wishlist_enabled %}
-<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url}} defer></script>
+<script type="module" src="{{ "product-wishlist-846116174922664.js" | asset_url}}" defer></script>
 {% endif %}
 
 <script class="filterData" data-zc-theme-filter-data>{{ category.filters | json }}</script>

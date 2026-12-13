@@ -33,17 +33,34 @@
   elsif page_handle_l contains 'distributors-'
     assign is_distributors_sub = true
   endif
+%}
 
-  capture breadcrumb_workshops_url
-    render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/workshops'
-  endcapture
-  assign breadcrumb_workshops_url = breadcrumb_workshops_url | strip
+{% capture breadcrumb_workshops_url %}
+  {% render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/categories/workshops' %}
+{% endcapture %}
+{% assign breadcrumb_workshops_url = breadcrumb_workshops_url | strip %}
 
-  capture breadcrumb_product_list_url
-    render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products'
-  endcapture
-  assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip
+{% capture breadcrumb_product_list_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip %}
 
+{% capture iahp_page_url %}
+  {% render 'iahe-resolve-url', target: 'iahp', menubarlist: menu.menu_items, fallbackUrl: '/page/iahp' %}
+{% endcapture %}
+{% assign iahp_page_url = iahp_page_url | strip %}
+
+{% capture patient_info_page_url %}
+  {% render 'iahe-resolve-url', target: 'patient-info', menubarlist: menu.menu_items, fallbackUrl: '/page/patient-info' %}
+{% endcapture %}
+{% assign patient_info_page_url = patient_info_page_url | strip %}
+
+{% capture distributors_page_url %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/page/distributors' %}
+{% endcapture %}
+{% assign distributors_page_url = distributors_page_url | strip %}
+
+{% liquid
   assign hero_title = page.title | default: 'Information'
   assign sidebar_mode = 'product-list'
   if is_workshops_root
@@ -67,7 +84,7 @@
   endif
 %}
 
-<div class="iahe-shell">
+<div id="section-{{ section.id }}" class="iahe-shell" data-zc-theme-section>
   <div class="iahe-hero">
     <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="{{ hero_title | escape }}" loading="eager">
     <div class="iahe-hero-overlay">
@@ -82,32 +99,32 @@
       {% elsif is_locator %}
         <a href="{{ breadcrumb_workshops_url }}">Workshops</a> &gt;
       {% elsif is_iahp %}
-        <a href="/IAHP">IAHP</a> &gt;
+        <a href="{{ iahp_page_url }}">IAHP</a> &gt;
       {% elsif is_patient_root %}
-        <a href="/Patient-Info">Patient Info</a> &gt;
+        <a href="{{ patient_info_page_url }}">Patient Info</a> &gt;
       {% elsif is_patient_sub %}
-        <a href="/Patient-Info">Patient Info</a> &gt; <span>{{ page.title | escape }}</span>
+        <a href="{{ patient_info_page_url }}">Patient Info</a> &gt; <span>{{ page.title | escape }}</span>
       {% elsif is_distributors_root %}
-        <a href="/Distributors">Distributors</a> &gt;
+        <a href="{{ distributors_page_url }}">Distributors</a> &gt;
       {% elsif is_distributors_sub %}
-        <a href="/Distributors">Distributors</a> &gt; <span>{{ page.title | escape }}</span>
+        <a href="{{ distributors_page_url }}">Distributors</a> &gt; <span>{{ page.title | escape }}</span>
       {% else %}
         <a href="/">Home</a> &gt; <span>{{ page.title | escape }}</span>
       {% endif %}
     </div>
     {% if is_patient_sub %}
-      <a href="/Patient-Info">&larr; Back to Patient Info</a>
+      <a href="{{ patient_info_page_url }}">&larr; Back to Patient Info</a>
     {% elsif is_distributors_sub %}
-      <a href="/Distributors">&larr; Back to Distributors</a>
+      <a href="{{ distributors_page_url }}">&larr; Back to Distributors</a>
     {% elsif page_handle_l == 'core-paks' %}
       <a href="{{ breadcrumb_workshops_url }}">&larr; Back to Workshops</a>
     {% endif %}
   </div>
 
   <div class="iahe-layout">
-    {% render 'iahe-sidebar', nav_mode: sidebar_mode %}
+    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items %}
 
-    <main>
+    <div class="iahe-main">
       {% if is_workshops_root %}
         {% render 'iahe-workshops-directory', subcategories: page.subcategories, menubarlist: menu.menu_items %}
       {% elsif is_locator %}
@@ -153,10 +170,10 @@
                   <div style="font-size:13px;color:#444;line-height:1.6;">
                     <p style="margin:0 0 8px;">Browse complete schedules by region:</p>
                     <ul style="margin:0;padding-left:18px;">
-                      <li><a href="{{ collections['iahe-seminar-schedule-in-date-order'].url | default: '/Workshops/IAHE-Seminar-Schedule-in-Date-Order' }}">IAHE Seminar Schedule in Date Order</a></li>
-                      <li><a href="{{ collections['seminar-schedule-in-canada'].url | default: '/Workshops/Seminar-Schedule-in-Canada' }}">Seminar Schedule in Canada</a></li>
-                      <li><a href="{{ collections['intl-seminars-taught-in-english'].url | default: '/Workshops/Intl-Seminars-Taught-in-English' }}">Seminars in English outside of North America</a></li>
-                      <li><a href="{{ collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom' }}">Seminars at Upledger Institute International</a></li>
+                      <li><a href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: collections['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}">IAHE Seminar Schedule in Date Order</a></li>
+                      <li><a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Seminar Schedule in Canada</a></li>
+                      <li><a href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Seminars in English outside of North America</a></li>
+                      <li><a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Seminars at Upledger Institute International</a></li>
                     </ul>
                   </div>
                 </div>
@@ -168,37 +185,37 @@
               <div id="iahe-locator-list" style="margin-top:18px;border-top:1px solid #dee2e6;padding-top:14px;">
                 <div class="iahe-item-row" data-region="FL">
                   <div>
-                    <h3><a href="/Workshops/CranioSacral-Therapy-1-CS1/CS1-12.17-20.26-ORL">CranioSacral Therapy 1 (CS1) — Orlando, FL</a></h3>
+                    <h3><a href="{{ products['cs1-12-17-20-26-orl'].url | default: '/products/cs1-12-17-20-26-orl' }}">CranioSacral Therapy 1 (CS1) — Orlando, FL</a></h3>
                     <p><strong>Dates:</strong> December 17-20, 2026 &nbsp;|&nbsp; <strong>Location:</strong> Orlando, Florida &nbsp;|&nbsp; <strong>Credits:</strong> 24 Contact Hours</p>
-                    <a class="iahe-details-btn" href="/Workshops/CranioSacral-Therapy-1-CS1/CS1-12.17-20.26-ORL">Details &amp; Register</a>
+                    <a class="iahe-details-btn" href="{{ products['cs1-12-17-20-26-orl'].url | default: '/products/cs1-12-17-20-26-orl' }}">Details &amp; Register</a>
                   </div>
                 </div>
                 <div class="iahe-item-row" data-region="INTL">
                   <div>
-                    <h3><a href="/Workshops/Abdomen-1-VM1/VM1-12.12-13-19-20.26-SEOUL">Visceral Manipulation: Abdomen 1 (VM1) — Seoul, South Korea</a></h3>
+                    <h3><a href="{{ products['vm1-12-12-13-19-20-26-seoul'].url | default: '/products/vm1-12-12-13-19-20-26-seoul' }}">Visceral Manipulation: Abdomen 1 (VM1) — Seoul, South Korea</a></h3>
                     <p><strong>Dates:</strong> December 12-13 &amp; 19-20, 2026 &nbsp;|&nbsp; <strong>Location:</strong> Seoul, South Korea &nbsp;|&nbsp; <strong>Registration:</strong> Satellite / Sponsor Registration</p>
-                    <a class="iahe-details-btn" href="/Workshops/Abdomen-1-VM1/VM1-12.12-13-19-20.26-SEOUL">Details</a>
+                    <a class="iahe-details-btn" href="{{ products['vm1-12-12-13-19-20-26-seoul'].url | default: '/products/vm1-12-12-13-19-20-26-seoul' }}">Details</a>
                   </div>
                 </div>
                 <div class="iahe-item-row" data-region="FL">
                   <div>
-                    <h3><a href="/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom">Upledger Institute Classroom Intensive Programs — Palm Beach Gardens, FL</a></h3>
+                    <h3><a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Upledger Institute Classroom Intensive Programs — Palm Beach Gardens, FL</a></h3>
                     <p>Upcoming CranioSacral Therapy, SomatoEmotional Release, and Clinical Intensive schedules at UII Classroom.</p>
-                    <a class="iahe-details-btn" href="/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom">View Schedule</a>
+                    <a class="iahe-details-btn" href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">View Schedule</a>
                   </div>
                 </div>
                 <div class="iahe-item-row" data-region="CA">
                   <div>
-                    <h3><a href="/Workshops/Seminar-Schedule-in-Canada">Canadian Regional Workshops — Complete Schedule in Canada</a></h3>
+                    <h3><a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Canadian Regional Workshops — Complete Schedule in Canada</a></h3>
                     <p>Barral Visceral Manipulation, Upledger CranioSacral Therapy, and allied seminars scheduled across Canada.</p>
-                    <a class="iahe-details-btn" href="/Workshops/Seminar-Schedule-in-Canada">View Canada Schedule</a>
+                    <a class="iahe-details-btn" href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">View Canada Schedule</a>
                   </div>
                 </div>
                 <div class="iahe-item-row" data-region="IN">
                   <div>
-                    <h3><a href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">Comprehensive Therapy Program (CTP) — Selma, Indiana</a></h3>
+                    <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Comprehensive Therapy Program (CTP) — Selma, Indiana</a></h3>
                     <p><strong>Dates:</strong> May 2-6, 2027 &nbsp;|&nbsp; <strong>Location:</strong> Selma, Indiana</p>
-                    <a class="iahe-details-btn" href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">Details</a>
+                    <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Details</a>
                   </div>
                 </div>
               </div>
@@ -244,27 +261,27 @@
           <div class="iahe-panel-body">
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/IAHP/IAHP-Medallion-Membership">IAHP Annual Medallion Membership</a></h3>
+                <h3><a href="{{ products['iahp-annual-medallion-membership'].url | default: '/products/iahp-annual-medallion-membership' }}">IAHP Annual Medallion Membership</a></h3>
                 <p>One-year Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="/IAHP/IAHP-Medallion-Membership">Details</a>
+                <a class="iahe-details-btn" href="{{ products['iahp-annual-medallion-membership'].url | default: '/products/iahp-annual-medallion-membership' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Annual Medallion Membership">
             </div>
 
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/IAHP/IAHP-Auto-Renew-Annual-Medallion-Membership">IAHP Auto Renew Annual Medallion Membership</a></h3>
+                <h3><a href="{{ products['iahp-auto-renew-annual-medallion-membership'].url | default: '/products/iahp-auto-renew-annual-medallion-membership' }}">IAHP Auto Renew Annual Medallion Membership</a></h3>
                 <p>One-year automatically-renewing Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="/IAHP/IAHP-Auto-Renew-Annual-Medallion-Membership">Details</a>
+                <a class="iahe-details-btn" href="{{ products['iahp-auto-renew-annual-medallion-membership'].url | default: '/products/iahp-auto-renew-annual-medallion-membership' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Auto Renew Annual Medallion Membership">
             </div>
 
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/IAHP/IAHP-Four-Year-Medallion-Membership">IAHP Four-Year Medallion Membership</a></h3>
+                <h3><a href="{{ products['iahp-four-year-medallion-membership'].url | default: '/products/iahp-four-year-medallion-membership' }}">IAHP Four-Year Medallion Membership</a></h3>
                 <p>Four-year Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="/IAHP/IAHP-Four-Year-Medallion-Membership">Details</a>
+                <a class="iahe-details-btn" href="{{ products['iahp-four-year-medallion-membership'].url | default: '/products/iahp-four-year-medallion-membership' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Four-Year Medallion Membership">
             </div>
@@ -283,21 +300,21 @@
               <a class="iahe-btn-info" href="https://www.iahp.com/pages/search/index.php" target="_blank" rel="noopener">Find A Therapist Near You</a>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;">
-              <a href="/Workshops/CranioSacral-Therapy-Introductory-Programs">CranioSacral Self-Help Seminars; ShareCare</a>
-              <a href="/Workshops/Seminars-Scheduled-at-Upledger-Institute-International-Classroom">Upledger Institute International Palm Beach Gardens Classroom Programs</a>
+              <a href="{{ categories['craniosacral-therapy-introductory-programs'].url | default: collections['craniosacral-therapy-introductory-programs'].url | default: '/categories/craniosacral-therapy-introductory-programs' }}">CranioSacral Self-Help Seminars; ShareCare</a>
+              <a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Upledger Institute International Palm Beach Gardens Classroom Programs</a>
               <a href="https://www.upledger.com/courses" target="_blank" rel="noopener">What is CranioSacral Therapy?</a>
               <a href="https://www.discovervm.com/" target="_blank" rel="noopener">What is Visceral Manipulation?</a>
               <a href="https://www.barralinstitute.com/course/nm" target="_blank" rel="noopener">What is Neural Manipulation?</a>
               <a href="https://www.barralinstitute.com/course/nmaa" target="_blank" rel="noopener">What is New Manual Articular Approach?</a>
               <a href="https://www.barralinstitute.com/course/mab" target="_blank" rel="noopener">What is Manual Approach to the Brain?</a>
               <a href="https://www.upledger.com/clinical/dolphin-therapy" target="_blank" rel="noopener">What are Dolphin Assisted Therapy Programs?</a>
-              <a href="/Workshops/Barral-Practitioner-Listing-for-IPPS">Barral Practitioner Listing for IPPS</a>
+              <a href="{{ categories['barral-practitioner-listing-for-ipps'].url | default: collections['barral-practitioner-listing-for-ipps'].url | default: '/categories/barral-practitioner-listing-for-ipps' }}">Barral Practitioner Listing for IPPS</a>
             </div>
           </div>
 
           <div style="border:1px solid #282954;border-radius:4px;padding:10px;background:#fff;text-align:center;">
             <img src="{{ 'iahe-patient-brochure.jpg' | asset_url }}" alt="Clinical Intensive Treatment Programs Brochure" style="width:100%;max-width:170px;height:auto;display:block;margin:0 auto 10px;">
-            <a class="iahe-btn-success" href="/Product-List/Consumer-Information-brochures">View Details</a>
+            <a class="iahe-btn-success" href="{{ categories['consumer-information-brochures'].url | default: collections['consumer-information-brochures'].url | default: '/categories/consumer-information-brochures' }}">View Details</a>
           </div>
         </div>
 
@@ -306,75 +323,75 @@
           <div class="iahe-panel-body">
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support_31">CTSP January 11, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-31'].url | default: '/pages/cancer-therapy-support-31' }}">CTSP January 11, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support_31">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-31'].url | default: '/pages/cancer-therapy-support-31' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support_32">CTSP February 8, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-32'].url | default: '/pages/cancer-therapy-support-32' }}">CTSP February 8, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support_32">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-32'].url | default: '/pages/cancer-therapy-support-32' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support-35">CTSP March 8, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-35'].url | default: '/pages/cancer-therapy-support-35' }}">CTSP March 8, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support-35">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35'].url | default: '/pages/cancer-therapy-support-35' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support-35_2">CTSP April 12, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-35-2'].url | default: '/pages/cancer-therapy-support-35-2' }}">CTSP April 12, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support-35_2">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35-2'].url | default: '/pages/cancer-therapy-support-35-2' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">CTP May 2-6, 2027 Selma, Indiana</a></h3>
+                <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">CTP May 2-6, 2027 Selma, Indiana</a></h3>
                 <p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-ctp.jpg' | asset_url }}" alt="CTP May 2-6, 2027 Selma, Indiana">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB">CTSP May 10, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-05-10-27-pb' }}">CTSP May 10, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-05-10-27-pb' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach">CTP June 3-7, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/pages/comprehensive-therapy-program-06-03-07-27-palm-beach' }}">CTP June 3-7, 2027 Palm Beach, Florida</a></h3>
                 <p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/pages/comprehensive-therapy-program-06-03-07-27-palm-beach' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-ctp.jpg' | asset_url }}" alt="CTP June 3-7, 2027 Palm Beach, Florida">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB">CTSP June 14, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-06-14-27-pb' }}">CTSP June 14, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-06-14-27-pb' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/DATIP-07.05-08.27-FREEP">DATIP July 5-8, 2027 Freeport, Bahamas</a></h3>
+                <h3><a href="{{ pages['datip-07-05-08-27-freep'].url | default: '/pages/datip-07-05-08-27-freep' }}">DATIP July 5-8, 2027 Freeport, Bahamas</a></h3>
                 <p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p>
-                <a class="iahe-details-btn" href="/Patient-Info/DATIP-07.05-08.27-FREEP">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['datip-07-05-08-27-freep'].url | default: '/pages/datip-07-05-08-27-freep' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-datip.jpg' | asset_url }}" alt="DATIP July 5-8, 2027 Freeport, Bahamas">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="/Patient-Info/DATIP-07.19-22.27-FREEP">DATIP July 19-22, 2027 Freeport, Bahamas</a></h3>
+                <h3><a href="{{ pages['datip-07-19-22-27-freep'].url | default: '/pages/datip-07-19-22-27-freep' }}">DATIP July 19-22, 2027 Freeport, Bahamas</a></h3>
                 <p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p>
-                <a class="iahe-details-btn" href="/Patient-Info/DATIP-07.19-22.27-FREEP">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['datip-07-19-22-27-freep'].url | default: '/pages/datip-07-19-22-27-freep' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-datip.jpg' | asset_url }}" alt="DATIP July 19-22, 2027 Freeport, Bahamas">
             </div>
@@ -404,7 +421,7 @@
             <div class="iahe-card-grid-2">
               <div class="iahe-subcard">
                 <div>
-                  <h3><a href="/Distributors/Healthcare-Professionals">Healthcare Professionals</a></h3>
+                  <h3><a href="{{ pages['distributors-healthcare'].url | default: '/pages/distributors-healthcare' }}">Healthcare Professionals</a></h3>
                   <p style="font-size:13px;color:#333;margin:0;">Products for Healthcare Professionals</p>
                 </div>
                 <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-pro.jpg' | asset_url }}" alt="Healthcare Professionals">
@@ -412,7 +429,7 @@
 
               <div class="iahe-subcard">
                 <div>
-                  <h3><a href="/Distributors/General-Public">General Public</a></h3>
+                  <h3><a href="{{ pages['distributors-public'].url | default: '/pages/distributors-public' }}">General Public</a></h3>
                   <p style="font-size:13px;color:#333;margin:0;">Products for the General Public</p>
                 </div>
                 <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-public.jpg' | asset_url }}" alt="General Public">
@@ -429,7 +446,7 @@
           </div>
         </div>
       {% endif %}
-    </main>
+    </div>
   </div>
 </div>
 
@@ -442,6 +459,8 @@
 {% schema %}
 {
   "name": "Page",
+  "tag": "section",
+  "class": "section",
   "available_in": {
     "templates": [
       "page"

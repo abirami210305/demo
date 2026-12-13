@@ -4,38 +4,38 @@
       Home (house icon) | Workshops (2) | Products (2) | IAHP | Patient Info | IAHE Network (6) | Account (5)
   - Optional ("zoho_menu"): renders ALL Zoho Online Store > Menu items across up to 4 levels with no 10-item cap and unclipped nested flyouts.
 {% endcomment %}
+{% assign nav_source = navigationSource | default: 'iahe_original' %}
+{% capture all_products_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menubarlist, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign all_products_url = all_products_url | strip %}
+
+{% capture workshops_url %}
+  {% render 'iahe-resolve-url', target: 'workshops', menubarlist: menubarlist, fallbackUrl: '/categories/workshops' %}
+{% endcapture %}
+{% assign workshops_url = workshops_url | strip %}
+
+{% capture seminar_locator_url %}
+  {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menubarlist, fallbackUrl: '/page/seminar-locator' %}
+{% endcapture %}
+{% assign seminar_locator_url = seminar_locator_url | strip %}
+
+{% capture iahp_url %}
+  {% render 'iahe-resolve-url', target: 'iahp', menubarlist: menubarlist, fallbackUrl: '/page/iahp' %}
+{% endcapture %}
+{% assign iahp_url = iahp_url | strip %}
+
+{% capture patient_info_url %}
+  {% render 'iahe-resolve-url', target: 'patient-info', menubarlist: menubarlist, fallbackUrl: '/page/patient-info' %}
+{% endcapture %}
+{% assign patient_info_url = patient_info_url | strip %}
+
+{% capture distributors_url %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/page/distributors' %}
+{% endcapture %}
+{% assign distributors_url = distributors_url | strip %}
+
 {% liquid
-  assign nav_source = navigationSource | default: 'iahe_original'
-  capture all_products_url
-    render 'iahe-resolve-url', target: 'all-products', customCategory: sectionSettings.product_list_category, customUrl: sectionSettings.product_list_url, menubarlist: menubarlist, fallbackUrl: '/collections/all-products'
-  endcapture
-  assign all_products_url = all_products_url | strip
-
-  capture workshops_url
-    render 'iahe-resolve-url', target: 'workshops', customCategory: sectionSettings.workshops_category, customUrl: sectionSettings.workshops_page_url, menubarlist: menubarlist, fallbackUrl: '/workshops'
-  endcapture
-  assign workshops_url = workshops_url | strip
-
-  capture seminar_locator_url
-    render 'iahe-resolve-url', target: 'seminar-locator', customUrl: sectionSettings.seminar_locator_url, menubarlist: menubarlist, fallbackUrl: '/seminar-locator'
-  endcapture
-  assign seminar_locator_url = seminar_locator_url | strip
-
-  capture iahp_url
-    render 'iahe-resolve-url', target: 'iahp', customUrl: sectionSettings.iahp_url, menubarlist: menubarlist, fallbackUrl: '/iahp'
-  endcapture
-  assign iahp_url = iahp_url | strip
-
-  capture patient_info_url
-    render 'iahe-resolve-url', target: 'patient-info', customUrl: sectionSettings.patient_info_url, menubarlist: menubarlist, fallbackUrl: '/patient-info'
-  endcapture
-  assign patient_info_url = patient_info_url | strip
-
-  capture distributors_url
-    render 'iahe-resolve-url', target: 'distributors', customUrl: sectionSettings.distributors_url, menubarlist: menubarlist, fallbackUrl: '/distributors'
-  endcapture
-  assign distributors_url = distributors_url | strip
-
   assign use_zoho_menu = false
   if nav_source == 'zoho_menu' and menubarlist != blank and menubarlist.size > 0
     assign use_zoho_menu = true

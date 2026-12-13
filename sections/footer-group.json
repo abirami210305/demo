@@ -37,7 +37,9 @@
               "display_name": "Show Image",
               "value": "image"
             },
-            "logo_img": "footer-logo-216324768552277.webp",
+            "logo_img": {
+              "url": "footer-logo-216324768552277.webp"
+            },
             "alignment": {
               "display_name": "Left",
               "value": "left"

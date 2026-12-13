@@ -19,7 +19,7 @@
         <div class="flex flex-col py-10 px-6 text-left lg:w-150 justify-center absolute lg:static inset-0 items-start">
             <p class="text-5xl md:text-7xl font-medium text-yellow-950">{{ section_settings.blog_heading }}</p>
             <p class="my-6 text-sm leading-7 font-normal font-montserrat">{{ section_settings.blog_descp }}</p>
-            <a href="{{ section_settings.blog_landing_pg_url | downcase }}" class="inline-flex items-center justify-center text-yellow-950 border border-yellow-800 rounded-3xl font-semibold text-sm py-4 w-40">
+            <a href="{{ section_settings.blog_banner_landing_pg_url.url | default: '/blogs' | downcase }}" class="inline-flex items-center justify-center text-yellow-950 border border-yellow-800 rounded-3xl font-semibold text-sm py-4 w-40">
                 {{ section_settings.blog_btn_text }}
             </a>
         </div>
@@ -35,6 +35,8 @@
 {% schema %}
 {
   "name": "t:sections.banner.name",
+  "tag": "section",
+  "class": "section",
   "settings": [
     {
       "type": "header",

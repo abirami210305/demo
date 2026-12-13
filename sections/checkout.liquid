@@ -1,10 +1,10 @@
 {% if content_for_checkout != blank %}
   {{ content_for_checkout }}
 {% else %}
-<script type="module" src={{ "checkout-address-511738196999326.js" | asset_url }} defer></script>
-<script type="module" src={{ "checkout-dispatch-651779020225691.js" | asset_url }} defer></script>
-<script type="module" src={{ "checkout-payment-254842455599388.js" | asset_url }} defer></script>
-<script type="module" src={{ "checkout-quote-request-645510227725004.js" | asset_url }} defer></script>
+<script type="module" src="{{ "checkout-address-511738196999326.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "checkout-dispatch-651779020225691.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "checkout-payment-254842455599388.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "checkout-quote-request-645510227725004.js" | asset_url }}" defer></script>
 <script defer>window.checkout_data = {{ checkout | json }}</script>
 
 {% liquid assign checkoutDetails =  checkout

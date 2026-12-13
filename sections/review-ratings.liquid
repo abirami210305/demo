@@ -7,8 +7,8 @@
 %}
 
 {% if reviews_enabled %}
-<script type="module" src={{ "captcha-handler-353212006216180.js" | asset_url }} defer></script>
-<script type="module" src={{ "reviews-ratings-934997696350025.js" | asset_url }} defer></script>
+<script type="module" src="{{ "captcha-handler-353212006216180.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "reviews-ratings-934997696350025.js" | asset_url }}" defer></script>
 
 <reviews-ratings
   data-zc-product-id="{{ product.id }}"

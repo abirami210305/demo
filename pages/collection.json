@@ -4,7 +4,6 @@
     "main": {
       "type": "product-list",
       "settings": {
-        "page_type": "collection",
         "layout_type": {
           "display_name": "Drawer",
           "value": "drawer"

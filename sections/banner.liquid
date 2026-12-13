@@ -23,7 +23,7 @@
 </style>
 
 <div class="w-full">
-    <div class="{% if section_settings.banner_height == 'half' %} h-125 md:h-130 {% else %} max-sm:h-[min(80vh,40rem)] h-[min(100vh,75rem)] {% endif %} relative mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem] md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem]">
+    <div class="{% if section_settings.banner_height.value == 'half' or section_settings.banner_height == 'half' %} h-125 md:h-130 {% else %} max-sm:h-[min(80vh,40rem)] h-[min(100vh,75rem)] {% endif %} relative mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem] md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem]">
         <div class="absolute inset-0 overflow-hidden">
             <picture class="block md:hidden w-full h-full">
                 {% render 'image-resolutions', firstImage: mobile_banner_image %}
@@ -130,6 +130,25 @@
         "value": "left"
       },
       "meta": "desktop"
+    },
+    {
+      "type": "select",
+      "id": "banner_height",
+      "label": "Banner Height",
+      "options": [
+        {
+          "label": "Full",
+          "value": "full"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        }
+      ],
+      "default": {
+        "display_name": "Full",
+        "value": "full"
+      }
     },
     {
       "type": "header",

@@ -7,7 +7,9 @@
         "img": {
           "type": "image",
           "settings": {
-            "error_img": "error-404-153964553565539.webp"
+            "error_img": {
+              "url": "error-404-153964553565539.webp"
+            }
           }
         },
         "heading": {

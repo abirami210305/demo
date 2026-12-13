@@ -952,7 +952,7 @@ function buildCategory(handle, isWorkshop = false, pageNum = 1) {
       description: c.description,
       url: `/Product-List/${c.handle}`,
     }));
-  } else if (norm === 'workshops') {
+  } else if (norm === 'workshops' || norm === 'workshops-list' || norm === 'workshop-list') {
     subcategories = WORKSHOPS_DEF.map((w) => ({
       handle: w.handle,
       name: w.name,
@@ -972,6 +972,8 @@ function buildCategory(handle, isWorkshop = false, pageNum = 1) {
   const detectedWorkshop =
     isWorkshop ||
     norm === 'workshops' ||
+    norm === 'workshops-list' ||
+    norm === 'workshop-list' ||
     WORKSHOPS_DEF.some((w) => w.handle.toLowerCase() === norm) ||
     WORKSHOP_SUBS_DEF.some((w) => w.handle.toLowerCase() === norm);
 
@@ -1050,6 +1052,7 @@ function buildCollection(handle, pageNum = 1) {
 const STATIC_PAGES = {
   workshops: {
     handle: 'workshops',
+    url: '/Workshops',
     title: 'Workshops',
     content:
       '<p>International Alliance of Healthcare Educators (IAHE) curriculum developer workshops, continuing education, and certification sequences.</p>',
@@ -1057,6 +1060,7 @@ const STATIC_PAGES = {
   },
   'workshops-list': {
     handle: 'workshops-list',
+    url: '/workshops-list',
     title: 'Workshops List',
     content:
       '<p>Complete directory of IAHE continuing-education workshops, seminars, and curriculum programs.</p>',
@@ -1064,51 +1068,119 @@ const STATIC_PAGES = {
   },
   'patient-info': {
     handle: 'patient-info',
+    url: '/Patient-Info',
     title: 'Patient Info',
     content:
       '<p>The International Alliance of Healthcare Educators (IAHE) offers specialized patient therapy and intensive programs.</p>',
   },
   iahp: {
     handle: 'iahp',
+    url: '/IAHP',
     title: 'International Association of Healthcare Practitioners (IAHP)',
     content:
       '<p>Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>',
   },
   'iahp-medallion-membership': {
     handle: 'iahp-medallion-membership',
+    url: '/IAHP/IAHP-Medallion-Membership',
     title: 'IAHP Medallion Membership',
     content:
       '<p>IAHP Medallion Membership provides practitioners with directory visibility and member benefits.</p><ul><li><a href="/products/iahp-annual-medallion-membership">IAHP Annual Medallion Membership — $140.00</a></li><li><a href="/products/iahp-auto-renew-annual-medallion-membership">IAHP Auto Renew Annual Medallion Membership — $130.00</a></li><li><a href="/products/iahp-four-year-medallion-membership">IAHP Four-Year Medallion Membership — $450.00</a></li></ul>',
   },
   distributors: {
     handle: 'distributors',
+    url: '/Distributors',
     title: 'Healthcare Product Distributors',
     content:
       '<p>Join us in enhancing the health and education of your customers!</p>',
   },
   'distributors-healthcare': {
     handle: 'distributors-healthcare',
+    url: '/Distributors/Healthcare-Professionals',
     title: 'Distributors — Healthcare Professionals',
     content:
       '<p>Authorized distributor ordering information for qualified healthcare professionals. Contact IAHE at <a href="tel:+18006224334">800-622-4334</a> or <a href="mailto:distributor@iahe.com">distributor@iahe.com</a>.</p>',
   },
   'distributors-public': {
     handle: 'distributors-public',
+    url: '/Distributors/General-Public',
     title: 'Distributors — General Public',
     content:
       '<p>Resources and retail distributors serving the general public. Browse our <a href="/Product-List/Consumer-Information-brochures">Consumer Information / Brochures</a> or call <a href="tel:+18003119204">1-800-311-9204</a>.</p>',
   },
   'seminar-locator': {
     handle: 'seminar-locator',
+    url: '/Workshops/Seminar-Locator',
     title: 'Seminar Locator',
     content:
       '<p>Browse upcoming IAHE seminars by schedule view or institute curriculum.</p>',
   },
   'core-paks': {
     handle: 'core-paks',
+    url: '/core-paks',
     title: 'Core-Paks',
     content:
       '<p>IAHE Core-Pak programs allow participants to enroll in core curriculum sequences (CS1–SER2 or VM1–VM4 / NM1–NM4) with monthly interest-free installments and bundled study resources.</p><ul><li><a href="/Product-List/Starter-Packages-and-Kits">Starter Kits and Package Sets</a></li><li><a href="/Workshops/Upledger-CST-Courses">Upledger CranioSacral Therapy Core Curriculum</a></li><li><a href="/Workshops/Barral-Institute">Barral Institute Core Curriculum</a></li><li><a href="/Product-List/All-Products">All Products</a></li></ul>',
+  },
+  'cancer-therapy-support-31': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support_31',
+    title: 'CTSP January 11, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP January 11, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'cancer-therapy-support-32': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support_32',
+    title: 'CTSP February 8, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP February 8, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'cancer-therapy-support-35': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support-35',
+    title: 'CTSP March 8, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP March 8, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'cancer-therapy-support-35-2': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support-35_2',
+    title: 'CTSP April 12, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP April 12, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'comprehensive-therapy-program-ctp-2026': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026',
+    title: 'CTP May 2-6, 2027 Selma, Indiana',
+    content: '<p><strong>CTP May 2-6, 2027 Selma, Indiana</strong></p><p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'cancer-therapy-support-ctsp-05-10-27-pb': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB',
+    title: 'CTSP May 10, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP May 10, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'comprehensive-therapy-program-06-03-07-27-palm-beach': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach',
+    title: 'CTP June 3-7, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTP June 3-7, 2027 Palm Beach, Florida</strong></p><p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'cancer-therapy-support-ctsp-06-14-27-pb': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB',
+    title: 'CTSP June 14, 2027 Palm Beach, Florida',
+    content: '<p><strong>CTSP June 14, 2027 Palm Beach, Florida</strong></p><p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'datip-07-05-08-27-freep': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/DATIP-07.05-08.27-FREEP',
+    title: 'DATIP July 5-8, 2027 Freeport, Bahamas',
+    content: '<p><strong>DATIP July 5-8, 2027 Freeport, Bahamas</strong></p><p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
+  },
+  'datip-07-19-22-27-freep': {
+    handle: 'patient-info-detail',
+    url: '/Patient-Info/DATIP-07.19-22.27-FREEP',
+    title: 'DATIP July 19-22, 2027 Freeport, Bahamas',
+    content: '<p><strong>DATIP July 19-22, 2027 Freeport, Bahamas</strong></p><p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p><p>For patient scheduling, eligibility, and foundation scholarship details, please contact IAHE Patient Services at <a href="tel:+18003119204">1-800-311-9204</a> or <a href="mailto:iahe@iahe.com">iahe@iahe.com</a>.</p>',
   },
 };
 
@@ -1117,11 +1189,36 @@ function getBaseStoreContext() {
     'featured-products': buildCollection('featured-products'),
     'all-products': buildCollection('all-products'),
     workshops: buildCollection('workshops'),
+    'workshops-list': buildCollection('workshops'),
+    'workshop-list': buildCollection('workshops'),
+    'product-list': buildCollection('all-products'),
   };
+
+  const categories = {
+    workshops: buildCategory('Workshops', true, 1),
+    'workshops-list': buildCategory('workshops-list', true, 1),
+    'workshop-list': buildCategory('workshop-list', true, 1),
+    'product-list': buildCategory('Product-List', false, 1),
+    'all-products': buildCategory('All-Products', false, 1),
+  };
+  categories.workshops.url = '/Workshops';
+  categories['workshops-list'].url = '/Workshops';
+  categories['workshop-list'].url = '/Workshops';
+  categories['product-list'].url = '/Product-List';
+  categories['all-products'].url = '/Product-List/All-Products';
 
   for (const cat of ALL_CATEGORIES) {
     const key = cat.handle.toLowerCase();
+    const isWs =
+      WORKSHOPS_DEF.some((w) => w.handle.toLowerCase() === key) ||
+      WORKSHOP_SUBS_DEF.some((w) => w.handle.toLowerCase() === key);
     collections[key] = buildCollection(cat.handle);
+    categories[key] = buildCategory(cat.handle, isWs, 1);
+  }
+
+  const products = {};
+  for (const p of PRODUCTS) {
+    products[p.handle] = p;
   }
 
   return {
@@ -1224,6 +1321,9 @@ function getBaseStoreContext() {
     storefrontRootUrl: '',
     page_description: 'International Alliance of Healthcare Educators product fulfillment and seminar registration.',
     collections,
+    categories,
+    pages: STATIC_PAGES,
+    products,
   };
 }
 

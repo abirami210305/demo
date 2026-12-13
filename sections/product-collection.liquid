@@ -1,6 +1,6 @@
-<script src={{ "product-scroll-effect-584114232939264.js" | asset_url }} defer></script>
-<script type="module" src={{"add-to-cart-754294724053178.js" | asset_url}} defer></script>
-<script src={{"quantity-counter-750955858487466.js" | asset_url}} defer></script>
+<script src="{{ "product-scroll-effect-584114232939264.js" | asset_url }}" defer></script>
+<script type="module" src="{{"add-to-cart-754294724053178.js" | asset_url}}" defer></script>
+<script src="{{"quantity-counter-750955858487466.js" | asset_url}}" defer></script>
 {% liquid
   assign portal_enabled = store.customer_portal.enabled
   assign wishlist_enabled = false
@@ -13,10 +13,10 @@
   endif
 %}
 {% if quotes_enabled %}
-<script type="module" src={{"request-quote-81873618054835.js" | asset_url}} defer></script>
+<script type="module" src="{{"request-quote-81873618054835.js" | asset_url}}" defer></script>
 {% endif %}
 {% if wishlist_enabled %}
-<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url }} defer></script>
+<script type="module" src="{{ "product-wishlist-846116174922664.js" | asset_url }}" defer></script>
 {% endif %}
 
 

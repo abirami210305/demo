@@ -21,7 +21,7 @@
 </style>
 
 <div class="w-full">
-    <div class="{% if section_settings.banner_height == 'half' %} h-125 md:h-130 {% else %} h-screen {% endif %} relative mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem] md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem]">
+    <div class="{% if section_settings.banner_height.value == 'half' or section_settings.banner_height == 'half' %} h-125 md:h-130 {% else %} h-screen {% endif %} relative mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem] md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem]">
         <div class="absolute inset-0 overflow-hidden">
             <picture class="block md:hidden w-full h-full">
                 {% render 'image-resolutions', firstImage: mobile_shop_banner_image %}
@@ -107,6 +107,25 @@
       "default": {
         "display_name": "t:sections.product_banner.settings.desktop_content_alignment.default",
         "value": "left"
+      }
+    },
+    {
+      "type": "select",
+      "id": "banner_height",
+      "label": "Banner Height",
+      "options": [
+        {
+          "label": "Full",
+          "value": "full"
+        },
+        {
+          "label": "Half",
+          "value": "half"
+        }
+      ],
+      "default": {
+        "display_name": "Half",
+        "value": "half"
       }
     },
     {
@@ -229,7 +248,10 @@
           "display_name": "t:sections.product_banner.settings.desktop_content_alignment.option__1.label",
           "value": "left"
         },
-        "banner_height": "half",
+        "banner_height": {
+          "display_name": "Half",
+          "value": "half"
+        },
         "desktop_top_margin": 5,
         "desktop_bottom_margin": 5,
         "mobile_top_margin": 3,
@@ -374,7 +396,10 @@
           "display_name": "t:sections.product_banner.settings.desktop_content_alignment.option__2.label",
           "value": "center"
         },
-        "banner_height": "half",
+        "banner_height": {
+          "display_name": "Half",
+          "value": "half"
+        },
         "desktop_top_margin": 5,
         "desktop_bottom_margin": 5,
         "mobile_top_margin": 3,
@@ -519,7 +544,10 @@
           "display_name": "t:sections.product_banner.settings.desktop_content_alignment.option__3.label",
           "value": "right"
         },
-        "banner_height": "half",
+        "banner_height": {
+          "display_name": "Half",
+          "value": "half"
+        },
         "desktop_top_margin": 5,
         "desktop_bottom_margin": 5,
         "mobile_top_margin": 3,

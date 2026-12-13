@@ -4,7 +4,7 @@
     "main": {
       "type": "orders",
       "settings": {
-        "mobile_padding_size": 6,
+        "mobile_padding_size": 5,
         "desktop_padding_size": 6
       },
       "blocks": {

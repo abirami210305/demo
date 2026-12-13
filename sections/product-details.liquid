@@ -1,10 +1,10 @@
-<script src={{"status-message-737031601788875.js" | asset_url}} defer></script>
-<script type="module" src={{"add-to-cart-754294724053178.js" | asset_url}} defer></script>
-<script src={{"quantity-counter-750955858487466.js" | asset_url}} defer></script>
-<script src={{"shimmer-effect-975818950088452.js" | asset_url}} defer></script>
-<script src={{"product-images-625107232447030.js" | asset_url}} defer></script>
-<script src={{"variant-radios-413818916608331.js" | asset_url}} defer></script>
-<script src={{"expand-options-794563328731624.js" | asset_url}} defer></script>
+<script src="{{"status-message-737031601788875.js" | asset_url}}" defer></script>
+<script type="module" src="{{"add-to-cart-754294724053178.js" | asset_url}}" defer></script>
+<script src="{{"quantity-counter-750955858487466.js" | asset_url}}" defer></script>
+<script src="{{"shimmer-effect-975818950088452.js" | asset_url}}" defer></script>
+<script src="{{"product-images-625107232447030.js" | asset_url}}" defer></script>
+<script src="{{"variant-radios-413818916608331.js" | asset_url}}" defer></script>
+<script src="{{"expand-options-794563328731624.js" | asset_url}}" defer></script>
 {% liquid
   assign portal_enabled = store.customer_portal.enabled
   assign wishlist_enabled = false
@@ -17,12 +17,12 @@
   endif
 %}
 {% if wishlist_enabled %}
-<script type="module" src={{"product-wishlist-846116174922664.js" | asset_url}} defer></script>
+<script type="module" src="{{"product-wishlist-846116174922664.js" | asset_url}}" defer></script>
 {% endif %}
 {% if quotes_enabled %}
-<script type="module" src={{"request-quote-81873618054835.js" | asset_url}} defer></script>
+<script type="module" src="{{"request-quote-81873618054835.js" | asset_url}}" defer></script>
 {% endif %}
-<script type="module" src={{"product-coupons-129884093745296.js" | asset_url}} defer></script>
+<script type="module" src="{{"product-coupons-129884093745296.js" | asset_url}}" defer></script>
 <script src="{{ 'custom-fields-760170318385828.js' | asset_url }}" defer></script>
 <script src="{{ 'custom-fields-accordion-226937374862796.js' | asset_url }}" defer></script>
 
@@ -107,14 +107,20 @@
 
   assign effective_mode = template_mode
   if effective_mode == 'standard'
-    assign cat_h = product.category.handle | downcase
-    if cat_h == 'workshops' or cat_h contains 'seminar' or cat_h contains 'workshop' or cat_h contains 'barral' or cat_h contains 'upledger' or cat_h contains 'abdomen-' or cat_h contains 'craniosacral-therapy-' or cat_h contains 'somatoemotional-release' or cat_h contains 'manual-approach-to-the-brain'
+    assign cat_h = product.category.handle | default: '' | downcase
+    if cat_h == 'workshops' or cat_h contains 'seminar' or cat_h contains 'workshop' or cat_h contains 'barral' or cat_h contains 'upledger' or cat_h contains 'abdomen-' or cat_h contains 'thorax-' or cat_h contains 'craniosacral-therapy-' or cat_h contains 'somatoemotional-release' or cat_h contains 'manual-approach-to-the-brain'
       assign effective_mode = 'workshop'
+    elsif cat_h == 'online-videos' or cat_h == 'viewing-online-videos-only' or cat_h == 'audio-and-visual'
+      assign effective_mode = 'video'
     else
       for anc in product.ancestor_categories
-        assign anc_h = anc.handle | downcase
+        assign anc_h = anc.handle | default: '' | downcase
         if anc_h == 'workshops' or anc_h contains 'seminar' or anc_h == 'barral-institute' or anc_h == 'upledger-cst-courses'
           assign effective_mode = 'workshop'
+        elsif anc_h == 'online-videos' or anc_h == 'viewing-online-videos-only' or anc_h == 'audio-and-visual'
+          if effective_mode == 'standard'
+            assign effective_mode = 'video'
+          endif
         endif
       endfor
     endif
@@ -135,17 +141,17 @@
     assign pdp_hero_title = 'IAHP'
     assign pdp_nav_mode = 'iahp'
   endif
-
-  capture pdp_workshops_url
-    render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/workshops'
-  endcapture
-  assign pdp_workshops_url = pdp_workshops_url | strip
-
-  capture pdp_product_list_url
-    render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products'
-  endcapture
-  assign pdp_product_list_url = pdp_product_list_url | strip
 %}
+
+{% capture pdp_workshops_url %}
+  {% render 'iahe-resolve-url', target: 'workshops', menubarlist: menu.menu_items, fallbackUrl: '/categories/workshops' %}
+{% endcapture %}
+{% assign pdp_workshops_url = pdp_workshops_url | strip %}
+
+{% capture pdp_product_list_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign pdp_product_list_url = pdp_product_list_url | strip %}
 
 {% render 'status-message' ,isQuickView: false %}
 
@@ -178,7 +184,7 @@
       {% endif %}
       {% if product.category != blank and product.category.name != blank %}
         <span>&gt;</span>
-        <a href="{{ product.category.url | default: '/Product-List' }}">{{ product.category.name | escape }}</a>
+        <a href="{{ product.category.url | default: pdp_product_list_url }}">{{ product.category.name | escape }}</a>
       {% endif %}
       <span>&gt;</span>
       <span class="font-semibold text-gray-700 break-words">{{ product.title | escape }}</span>
@@ -199,7 +205,7 @@
   </div>
 
   <div class="iahe-layout pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]">
-    {% render 'iahe-sidebar', nav_mode: pdp_nav_mode %}
+    {% render 'iahe-sidebar', nav_mode: pdp_nav_mode, menubarlist: menu.menu_items %}
 
     <div class="iahe-panel w-full min-w-0">
       <div class="iahe-panel-header">

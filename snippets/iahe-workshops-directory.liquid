@@ -2,17 +2,15 @@
   Shared IAHE Workshops Directory Snippet matching Screenshot 1 exactly
   Receives: subcategories (array), menubarlist (optional)
 {% endcomment %}
-{% liquid
-  capture seminar_locator_url
-    render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menubarlist, fallbackUrl: '/seminar-locator'
-  endcapture
-  assign seminar_locator_url = seminar_locator_url | strip
+{% capture seminar_locator_url %}
+  {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menubarlist, fallbackUrl: '/page/seminar-locator' %}
+{% endcapture %}
+{% assign seminar_locator_url = seminar_locator_url | strip %}
 
-  capture core_paks_url
-    render 'iahe-resolve-url', target: 'core-paks', menubarlist: menubarlist, fallbackUrl: '/core-paks'
-  endcapture
-  assign core_paks_url = core_paks_url | strip
-%}
+{% capture core_paks_url %}
+  {% render 'iahe-resolve-url', target: 'core-paks', menubarlist: menubarlist, fallbackUrl: '/page/core-paks' %}
+{% endcapture %}
+{% assign core_paks_url = core_paks_url | strip %}
 <div class="iahe-workshops-intro">
   <div>
     <p style="margin:0 0 10px;">
@@ -58,12 +56,12 @@
     <div class="iahe-card-stack">
       {% if subcategories != blank and subcategories.size > 0 %}
         {% assign render_subs = subcategories %}
-      {% else %}
+      {% elsif categories['workshops'].subcategories != blank and categories['workshops'].subcategories.size > 0 %}
+        {% assign render_subs = categories['workshops'].subcategories %}
+      {% elsif collections['workshops'].subcategories != blank and collections['workshops'].subcategories.size > 0 %}
         {% assign render_subs = collections['workshops'].subcategories %}
-      {% endif %}
-
-      {% if render_subs == blank or render_subs.size == 0 %}
-        {% assign render_subs = shop.workshops_list | default: '' %}
+      {% else %}
+        {% assign render_subs = blank %}
       {% endif %}
 
       {% if render_subs != blank and render_subs.size > 0 %}
@@ -92,12 +90,11 @@
             elsif sub_h contains 'zero-balancing'
               assign logo_src = 'iahe-zerobalancing-logo.jpg' | asset_url
             endif
-
-            capture sub_resolved_url
-              render 'iahe-resolve-url', target: sub.handle, customUrl: sub.url, menubarlist: menubarlist, fallbackUrl: sub.url
-            endcapture
-            assign sub_resolved_url = sub_resolved_url | strip
           %}
+          {% capture sub_resolved_url %}
+            {% render 'iahe-resolve-url', target: sub.handle, customUrl: sub.url, menubarlist: menubarlist, fallbackUrl: sub.url %}
+          {% endcapture %}
+          {% assign sub_resolved_url = sub_resolved_url | strip %}
           <div class="iahe-subcard">
             <div style="flex:1;min-width:0;">
               <h2><a href="{{ sub_resolved_url }}">{{ sub.name | escape }}</a></h2>
@@ -118,12 +115,11 @@
           {% assign w_desc = parts[1] %}
           {% assign w_logo = parts[2] %}
           {% assign w_handle = parts[3] %}
-          {% liquid
-            capture w_url
-              render 'iahe-resolve-url', target: w_handle, menubarlist: menubarlist, fallbackUrl: '/Workshops/' | append: w_handle
-            endcapture
-            assign w_url = w_url | strip
-          %}
+          {% assign w_fallback = '/categories/' | append: w_handle %}
+          {% capture w_url %}
+            {% render 'iahe-resolve-url', target: w_handle, menubarlist: menubarlist, fallbackUrl: w_fallback %}
+          {% endcapture %}
+          {% assign w_url = w_url | strip %}
           <div class="iahe-subcard">
             <div style="flex:1;min-width:0;">
               <h2><a href="{{ w_url }}">{{ w_title | escape }}</a></h2>
