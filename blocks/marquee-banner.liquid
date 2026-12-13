@@ -1,0 +1,109 @@
+{% render 'marquee-banner', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.marquee_banner.name",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:blocks.marquee_banner.settings.background_color.label",
+      "default": "#7C5637"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:blocks.marquee_banner.settings.text_color.label",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_separator",
+      "label": "t:blocks.marquee_banner.settings.show_separator.label",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "t:blocks.marquee_banner.settings.separator_color.label",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "marquee_direction",
+      "label": "t:blocks.marquee_banner.settings.marquee_direction.label",
+      "default": {
+        "display_name": "t:blocks.marquee_banner.settings.marquee_direction.options.left.label",
+        "value": "left"
+      },
+      "options": [
+        {
+          "label": "t:blocks.marquee_banner.settings.marquee_direction.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:blocks.marquee_banner.settings.marquee_direction.options.right.label",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "marquee_duration",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "s",
+      "label": "t:blocks.marquee_banner.settings.marquee_duration.label",
+      "default": 25
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__marquee-text",
+      "name": "t:blocks.marquee_text.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.marquee_banner.presets.default.name",
+      "settings": {
+        "background_color": "#7C5637",
+        "text_color": "#FFFFFF",
+        "show_separator": true,
+        "separator_color": "#FFFFFF",
+        "marquee_direction": {
+          "display_name": "t:blocks.marquee_banner.settings.marquee_direction.options.left.label",
+          "value": "left"
+        },
+        "marquee_duration": 25
+      },
+      "blocks": {
+        "text-1": {
+          "type": "zc_theme__marquee-text",
+          "settings": {
+            "content": "t:blocks.marquee_banner.presets.default.text_1"
+          }
+        },
+        "text-2": {
+          "type": "zc_theme__marquee-text",
+          "settings": {
+            "content": "t:blocks.marquee_banner.presets.default.text_2"
+          }
+        },
+        "text-3": {
+          "type": "zc_theme__marquee-text",
+          "settings": {
+            "content": "t:blocks.marquee_banner.presets.default.text_3"
+          }
+        }
+      },
+      "block_order": [
+        "text-1",
+        "text-2",
+        "text-3"
+      ]
+    }
+  ]
+}
+{% endschema %}

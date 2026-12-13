@@ -1,0 +1,125 @@
+{% render 'icon-with-text', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.icon_with_text.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:blocks.icon_with_text.settings.show_heading.label",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.icon_with_text.settings.heading.label",
+      "default": "t:blocks.icon_with_text.settings.heading.default",
+      "visible_if": "{{ block.settings.show_heading == true }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "t:blocks.icon_with_text.settings.heading_color.label",
+      "default": "#4F3622",
+      "visible_if": "{{ block.settings.show_heading == true }}"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "t:blocks.icon_with_text.settings.title_color.label",
+      "default": "#4F3622"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:blocks.icon_with_text.settings.text_color.label",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "icon_ring_color",
+      "label": "t:blocks.icon_with_text.settings.icon_ring_color.label",
+      "default": "#7C5637"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:blocks.icon_with_text.settings.background_color.label",
+      "default": "#FFFAF3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__icon-with-text-item",
+      "name": "t:blocks.icon_with_text_item.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.icon_with_text.presets.default.name",
+      "settings": {
+        "show_heading": false,
+        "heading": "Why shop Twice",
+        "heading_color": "#4F3622",
+        "title_color": "#4F3622",
+        "text_color": "#333333",
+        "icon_ring_color": "#7C5637",
+        "background_color": "#FFFAF3"
+      },
+      "blocks": {
+        "item-1": {
+          "type": "zc_theme__icon-with-text-item",
+          "settings": {
+            "icon": {
+              "url": "category-card-1-230660584401071.webp",
+              "enable_customisation": true
+            },
+            "title": "Free Shipping",
+            "text": "<p>Complimentary shipping on every order, worldwide.</p>"
+          }
+        },
+        "item-2": {
+          "type": "zc_theme__icon-with-text-item",
+          "settings": {
+            "icon": {
+              "url": "category-card-2-813375079728251.webp",
+              "enable_customisation": true
+            },
+            "title": "Easy Returns",
+            "text": "<p>Hassle-free returns and exchanges within 30 days.</p>"
+          }
+        },
+        "item-3": {
+          "type": "zc_theme__icon-with-text-item",
+          "settings": {
+            "icon": {
+              "url": "category-card-3-529610207597602.webp",
+              "enable_customisation": true
+            },
+            "title": "Global Delivery",
+            "text": "<p>We deliver your orders to doorsteps around the world.</p>"
+          }
+        },
+        "item-4": {
+          "type": "zc_theme__icon-with-text-item",
+          "settings": {
+            "icon": {
+              "url": "category-card-4-703853117073418.webp",
+              "enable_customisation": true
+            },
+            "title": "Premium Quality",
+            "text": "<p>Thoughtfully crafted pieces made with lasting materials.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "item-1",
+        "item-2",
+        "item-3",
+        "item-4"
+      ]
+    }
+  ]
+}
+{% endschema %}

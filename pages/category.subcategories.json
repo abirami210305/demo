@@ -1,0 +1,37 @@
+{
+  "layout": "theme",
+  "sections": {
+    "main": {
+      "type": "product-list",
+      "settings": {
+        "page_type": "category",
+        "isCategoryPage": true,
+        "layout_type": {
+          "display_name": "Left Alignment",
+          "value": "left-alignment"
+        },
+        "template_style": {
+          "display_name": "Subcategories Directory Focus",
+          "value": "subcategories_only"
+        },
+        "top_padding": 0,
+        "bottom_padding": 0,
+        "desktop_heading_size": {
+          "display_name": "Medium",
+          "value": "text-2xl"
+        },
+        "mobile_heading_size": {
+          "display_name": "Small",
+          "value": "text-lg"
+        },
+        "select_text_color": {
+          "display_name": "Heading text color",
+          "value": "heading-text-color"
+        }
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

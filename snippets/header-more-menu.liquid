@@ -1,0 +1,179 @@
+<div data-zc-theme-more-menu-overlay class="hidden fixed inset-0 bg-transparent z-[55]"></div>
+
+<div id="moreMenuPanel" data-zc-theme-more-menu-panel class="hidden fixed inset-x-0 bottom-4 z-[70] pointer-events-none"
+    style="top: calc(var(--header-height, 6rem) + 1rem);"
+    role="dialog" aria-modal="false" aria-label="Account menu">
+    <div class="mx-auto w-[90%] page-max-width h-full flex justify-end">
+        <div class="pointer-events-auto relative h-full w-full max-w-sm bg-white shadow-lg rounded-3xl border border-[#EEEEEE] overflow-hidden flex flex-col">
+
+            <div data-zc-theme-main-view class="flex-1 flex flex-col overflow-y-auto hide-scrollbar">
+
+                    {% assign divider_count = 0 %}
+
+                    {% if organization.customer_portal.enabled %}
+                        <div data-zc-theme-before-sign-in class="hidden items-center justify-between px-5 py-4 body-text-color">
+                            <div class="flex items-center gap-3 text-sm font-medium min-w-0">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-full shrink-0 bg-gray-100">
+                                    {% render "icon-profile-photo" %}
+                                </span>
+                                <span class="flex items-center gap-2 whitespace-nowrap">
+                                    <a href="/signin" class="hover:underline">{{ "header.sign_in" | t }}</a>
+                                    {% if organization.customer_portal.signup_enabled %}
+                                        <span class="opacity-60">|</span>
+                                        <a href="/signup" class="hover:underline">{{ "header.sign_up" | t }}</a>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <a href="/signin" aria-label="{{ 'header.sign_in' | t }}" class="body-text-color">
+                                {% render "icon-greater-than" %}
+                            </a>
+                        </div>
+
+                        <button type="button" data-zc-theme-after-sign-in data-zc-theme-open-profile-view
+                            class="hidden w-full items-center justify-between px-5 py-4 hover:bg-gray-50 text-left body-text-color"
+                            aria-label="Open account details">
+                            <span class="flex items-center gap-3 text-sm font-medium">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-gray-100">
+                                    {% render "icon-profile-photo" %}
+                                </span>
+                                <span>{{ 'accounts.common.greeting' | t }} <span data-zc-theme-user-greeting></span></span>
+                            </span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </button>
+
+                        <div class="border-b border-[#EEEEEE]"></div>
+                        {% assign divider_count = divider_count | plus: 1 %}
+                    {% endif %}
+
+                    <button type="button" data-zc-theme-open-currency-view
+                        class="flex w-full cursor-pointer items-center justify-between px-5 py-4 hover:bg-gray-50 text-left body-text-color"
+                        aria-label="Change currency">
+                        <span class="flex items-center gap-2 text-sm">
+                            <span data-zc-theme-currency-label>{{ "header.select_currency" | t | default: "Select currency" }}</span>
+                        </span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </button>
+
+                    {% if organization.phone != "" and organization.phone != null %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <a href="tel:{{ organization.phone | escape }}"
+                            class="flex items-center gap-3 px-5 py-4 hover:bg-gray-50 text-sm body-text-color">
+                            <span class="flex items-center">{% render "icon-phone" %}</span>
+                            <span>{{ organization.phone | escape }}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if organization.email != "" and organization.email != null %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <a href="mailto:{{ organization.email | escape }}"
+                            class="flex items-center gap-3 px-5 py-4 hover:bg-gray-50 text-sm body-text-color">
+                            <span class="flex items-center">{% render "icon-mail" %}</span>
+                            <span>{{ organization.email | escape }}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if organization.social_profiles.size > 0 %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <div class="px-5 py-4">
+                            <div class="flex flex-row gap-4 flex-wrap items-center body-text-color [&_svg]:w-5 [&_svg]:h-5">
+                                {% for socialMedia in organization.social_profiles %}
+                                    {% render "footer-social-media", socialMedia: socialMedia %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+            <currency-converter>
+                <div data-zc-theme-currency-view class="hidden absolute inset-0 bg-white flex-col overflow-hidden z-10 rounded-3xl pointer-events-none">
+                    <div class="flex items-center gap-3 px-5 py-4">
+                        <button type="button" data-zc-theme-currency-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                            {% render "icon-chevron-left" %}
+                        </button>
+                        <h2 class="text-base font-semibold body-text-color">{{ "header.currency" | t | default: "Currency" }}</h2>
+                    </div>
+                    <div class="border-b border-[#EEEEEE]"></div>
+
+                    <ul data-zc-theme-currency-list class="flex-1 overflow-y-auto hide-scrollbar" role="radiogroup" aria-label="Currency options">
+                        <li class="px-5 py-4 text-sm body-text-color" data-zc-theme-currency-empty>{{ "header.loading" | t | default: "Loading…" }}</li>
+                    </ul>
+
+                    <div class="p-5 border-t border-[#EEEEEE]">
+                        <button type="button" data-zc-theme-currency-apply
+                            class="btn-primary btn-primary-color btn-primary-hover w-full flex items-center justify-between px-6 py-4 text-sm font-semibold tracking-wide disabled:cursor-not-allowed">
+                            <span>{{ "header.apply" | t | default: "APPLY" }}</span>
+                            {% render "icon-arrow-right-long" %}
+                        </button>
+                    </div>
+                </div>
+                <select data-zc-theme-currency-trigger class="hidden" aria-hidden="true" tabindex="-1"></select>
+            </currency-converter>
+
+            {% if organization.customer_portal.enabled %}
+                <div data-zc-theme-profile-view class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-10 rounded-3xl">
+                    <div class="flex items-center gap-3 px-5 py-4">
+                        <button type="button" data-zc-theme-profile-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                            {% render "icon-chevron-left" %}
+                        </button>
+                        <span class="flex items-center justify-center w-11 h-11 rounded-full shrink-0 bg-gray-100">
+                            {% render "icon-profile-photo" %}
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                            <span class="text-base font-semibold truncate body-text-color">{{ 'accounts.common.greeting' | t }} <span data-zc-theme-desktop-user-name></span></span>
+                        </div>
+                    </div>
+                    <div class="border-b border-[#EEEEEE]"></div>
+
+                    <a href="/account/profile" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_profile" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a href="/account/orders" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_orders" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a href="/account/addresses" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_addresses" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    {% if organization.preferences.is_wishlist_enabled and quotes_enabled %}
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/wishlists" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                            <span class="text-sm font-medium">{{ "header.my_wishlist" | t }}</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                    {% endif %}
+                    {% if quotes_enabled %}
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/account/quotes" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                            <span class="text-sm font-medium">{{ 'accounts.common.my_quotes' | t }}</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                    {% endif %}
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a data-zc-theme-signout-url href="#" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.sign_out" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+<script type="module" src="{{ "wishlist-page-293842671437929.js" | asset_url }}" defer></script>
+<script src={{ "shimmer-effect-975818950088452.js" | asset_url }} defer></script>
+<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
+<script src={{ "status-message-737031601788875.js" | asset_url }} defer></script>
+{% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
+<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+{% endif %}
+
+{% liquid assign organization_id = store.id
+    assign is_cart_popup = true 
+    assign is_wishlist_page = true
+%}
+
+{% render "status-message", isQuickView: false %}
+
+<div data-zc-theme-page-loader class="hidden fixed inset-0 flex items-center justify-center bg-gray-300 bg-opacity-60 z-10">
+    <div class="flex items-center">
+        <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
+        {% render "icon-page-loader" %}
+    </div>
+</div>
+
+<wishlist-page class="block w-[90%] mx-auto page-max-width pb-12" style="padding-top: calc(var(--header-height, 6rem) + 2.5rem);">
+    <div class="flex flex-col gap-0 md:gap-6 lg:gap-12">
+        <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 md:gap-5">
+            <p class="text-2xl md:text-3xl primary-font">{{ 'accounts.account_wishlist.title' | t }}</p>
+            <div class="flex flex-col md:mx-0 border border-solid border-color relative w-full md:w-[20%]">
+                <div class="px-2 py-2">
+                    <div class="flex items-center w-full">
+                        <div class="flex items-center relative z-10 w-full gap-2">
+                            <span class="shrink-0" aria-hidden="true">{% render 'icon-search' %}</span>
+                            <input class="hidden w-full" name="organization_id" type="text" value="{{ organization_id }}">
+                            <input data-zc-theme-search-input name="q"  data-zc-theme-url="{{ searchUrl }}" type="search" class="bg-none z-10 focus:outline-none my-1 text-black text-sm w-full [appearance:textfield] [&::-webkit-search-cancel-button]:hidden" placeholder="{{ 'header.search' | t }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="w-full h-auto mt-5 md:mt-0">
+            <div data-zc-theme-product-list>
+                {% if wishlists.size == 0 %}
+                    <p class="filter-label text-lg font-medium capitalize cursor-pointer text-center m-[50px]">
+                       {{ 'accounts.account_wishlist.no_products_found' | t }}
+                    </p>
+                {% else %}
+                    <product-wishlist class="grid grid-cols-2 grid-spacing items-stretch md:grid-cols-3 lg:grid-cols-4">
+                        {% for wishlist in wishlists %}
+
+                            {% liquid
+                                assign product_id = wishlist.id
+                                assign featured_image = wishlist.cover_media
+                                assign product_image = wishlist.cover_media.url
+                                assign media_image = wishlist.media | first
+                                if media_image != blank
+                                    assign featured_image = media_image
+                                    assign product_image = media_image.url
+                                endif
+                                if product_image == blank or product_image == '?' or product_image == ''
+                                    assign product_image = "no-image-648470868736026.webp" | asset_url
+                                endif
+                            %}
+
+                            <div data-zc-theme-product-card data-zc-theme-wishlist-product data-zc-product data-zc-variant-id={{ wishlist.id }} class="flex h-full min-h-0 flex-col trigger-div product-card card">
+                            <div class="w-full relative group overflow-hidden aspect-square">
+                                {% assign product_url = wishlist.url %}
+                                {% if wishlist.id %}
+                                    {% assign product_url = product_url | append: "?variant=" | append: wishlist.id %}
+                                {% endif %}
+                               <a href="{{ product_url }}" class="block h-full w-full">
+                                    <shimmer-effect class="relative md:trigger-div overflow-hidden block h-full w-full">
+                                        <div class="img-loader hidden" data-zc-theme-img-loader></div>
+                                        <picture class="block h-full w-full">
+                                            {% render 'image-resolutions', firstImage: featured_image %}
+                                            <img alt="{{ wishlist.title | escape }}" src="{{ product_image }}"
+                                                class="h-full w-full object-cover object-center duration-700 group-hover:scale-125 relative z-0">
+                                        </picture>
+                                    </shimmer-effect>
+                                </a>
+                            </div>
+                            <div class="p-2 md:p-4 flex flex-1 flex-col gap-2 min-w-0">
+                                {% liquid
+                                  assign wishlist_prefs = wishlist.channel_preferences | default: wishlist.initial_variant.channel_preferences
+                                  assign hide_price = wishlist_prefs.hide_price
+                                  assign hide_add_to_cart = wishlist_prefs.hide_add_to_cart
+                                %}
+                                <p class="text-sm lg:text-base tracking-wide font-medium line-clamp-2">{{ wishlist.title }}</p>
+                                {% unless hide_price %}
+                                <div class="flex flex-wrap items-center gap-1 min-w-0">
+                                    <span class="text-sm sm:text-md font-semibold">
+                                        {{ wishlist.price_formatted }}
+                                    </span>
+                                    {% if wishlist.label_price > 0 %}
+                                    <span class="text-[#797979] sm:text-sm text-xs">
+                                        <s>{{ wishlist.label_price_formatted }}</s>
+                                    </span>
+                                    <span class="text-red-500 sm:text-sm text-xs">
+                                        {{ wishlist.discount_percentage }}% {{ 'product_details.discount_off' | t  }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% endunless %}
+                                <div class="mt-auto flex w-full min-w-0 flex-col gap-2">
+                                    <div class="flex items-stretch gap-2 min-w-0">
+                                    {% unless hide_add_to_cart %}
+                                    <div class="min-w-0 flex-1 [&>add-to-cart]:block [&>add-to-cart]:w-full [&_.btn-medium-width]:min-h-11 [&_.btn-medium-width]:min-w-0 [&_button]:max-md:gap-1 [&_button]:max-md:py-2 [&_button]:max-md:text-xs">
+                                    {% render "add-to-cart", isCartPopup: is_cart_popup, variantId: product_id, organizationId: organization_id, 
+                                            perProduct: wishlist, isWishlistPage: is_wishlist_page %}
+                                    </div>
+                                    {% endunless %}
+                                    <button type="button" class="delete-btn shrink-0 flex items-center justify-center cursor-pointer btn-secondary p-2 rounded-md" data-zc-theme-delete-btn aria-label="{{ 'cart.remove' | t }}">
+                                        {% render "icon-delete" %}
+                                    </button>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                        {% endfor %}
+                    </product-wishlist>
+                    <p data-zc-theme-wishlist-search-empty class="hidden filter-label text-lg font-medium text-center m-[50px]">
+                       {{ 'accounts.account_wishlist.no_search_results' | t }}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</wishlist-page>

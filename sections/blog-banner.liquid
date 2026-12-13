@@ -1,0 +1,97 @@
+{% liquid assign section_settings = section.settings
+  assign blog_banner_image_obj = section_settings.blog_img_url
+  assign blog_banner_image_url = section_settings.blog_img_url.url | default: section_settings.blog_img_url
+  if blog_banner_image_url == blank or blog_banner_image_url == '?'
+    assign blog_banner_image_url = staticAssetsUrl | append: '/' | append: section_settings.blog_img_url
+  endif
+%}
+
+<div class="w-full max-w-[100rem] mx-auto" data-zc-theme-scroll-to-fade-in>
+    <div class="relative flex flex-col lg:flex-row lg:gap-20">
+        <div class="relative w-full h-125 lg:w-178 lg:h-202 overflow-hidden">
+            <picture class="relative block h-full">
+              {% render 'image-resolutions', firstImage: blog_banner_image_obj %}
+              <img src="{{ blog_banner_image_url }}" alt="{{ "common.alt_image" | t }}"
+                loading="lazy"
+                class="absolute inset-0 w-full h-auto min-h-full max-h-none object-cover object-center opacity-40 lg:opacity-100">
+            </picture>
+        </div>
+        <div class="flex flex-col py-10 px-6 text-left lg:w-150 justify-center absolute lg:static inset-0 items-start">
+            <p class="text-5xl md:text-7xl font-medium text-yellow-950">{{ section_settings.blog_heading }}</p>
+            <p class="my-6 text-sm leading-7 font-normal font-montserrat">{{ section_settings.blog_descp }}</p>
+            <a href="{{ section_settings.blog_landing_pg_url | downcase }}" class="inline-flex items-center justify-center text-yellow-950 border border-yellow-800 rounded-3xl font-semibold text-sm py-4 w-40">
+                {{ section_settings.blog_btn_text }}
+            </a>
+        </div>
+    </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.banner.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.blog-banner.title"
+    },
+    {
+      "type": "image_picker",
+      "id": "blog_img_url",
+      "label": "t:sections.blog-banner.settings.blog_img_url.label",
+      "default": {
+        "url": "blog_banner-194604925337779.webp",
+        "enable_customisation": true
+      }
+    },
+    {
+      "type": "text",
+      "id": "blog_heading",
+      "default": "t:sections.blog-banner.settings.blog_heading.default",
+      "label": "t:sections.blog-banner.settings.blog_heading.label"
+    },
+    {
+      "type": "richtext",
+      "id": "blog_descp",
+      "default": "t:sections.blog-banner.settings.blog_descp.default",
+      "label": "t:sections.blog-banner.settings.blog_descp.label"
+    },
+    {
+      "type": "richtext",
+      "id": "blog_btn_text",
+      "default": "t:sections.blog-banner.settings.blog_btn_text.default",
+      "label": "t:sections.blog-banner.settings.blog_btn_text.label"
+    },
+    {
+      "type": "url",
+      "id": "blog_banner_landing_pg_url",
+      "default": {
+        "display_name": "t:sections.blog-banner.settings.blog_banner_landing_pg_url.default",
+        "handle": ""
+      },
+      "label": "t:sections.blog-banner.settings.blog_banner_landing_pg_url.label"
+    }
+  ],
+  "available_in": {
+    "templates": [
+      "blog",
+      "blogs"
+    ]
+  },
+  "presets": [
+    {
+      "name": "t:sections.banner.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

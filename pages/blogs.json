@@ -1,0 +1,153 @@
+{
+  "layout": "theme",
+  "sections": {
+    "banner": {
+      "type": "banner",
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Glow with Aura",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Alternate Body text color",
+              "value": "alt-text-color"
+            },
+            "desktop_text_size": 96,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "sub-heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Your Guide to Radiant Beauty",
+            "select_font_family": {
+              "display_name": "Secondary",
+              "value": "secondary"
+            },
+            "select_text_color": {
+              "display_name": "Alternate Body text color",
+              "value": "alt-text-color"
+            },
+            "desktop_text_size": 20,
+            "mobile_text_size": 18,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        }
+      },
+      "block_order": ["heading", "sub-heading"],
+      "settings": {
+        "desktop_banner_img": {
+          "url": "banner03-132595901587373.webp",
+          "enable_customisation": true
+        },
+        "mobile_banner_img": {
+          "url": "banner03-132595901587373.webp",
+          "enable_customisation": true
+        },
+        "desktop_content_alignment": {
+          "display_name": "Left",
+          "value": "left"
+        },
+        "desktop_top_margin": 0,
+        "desktop_bottom_margin": 5,
+        "mobile_top_margin": 0,
+        "mobile_bottom_margin": 3,
+        "banner_height": "half"
+      }
+    },
+    "tag-blog-list": {
+      "type": "blog-layout",
+      "settings": {
+        "top_padding": 0,
+        "bottom_padding": 0
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "title": "Blogs",
+            "title_alignment": {
+              "display_name": "Left",
+              "value": "left"
+            }
+          }
+        }
+      },
+      "block_order": ["heading"]
+    }
+  },
+  "order": ["banner", "tag-blog-list"]
+}

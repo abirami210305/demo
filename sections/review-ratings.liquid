@@ -1,0 +1,72 @@
+{% liquid
+  assign section_settings = section.settings
+  assign reviews_enabled = false
+  if store.preferences.is_product_reviews_enabled == true
+    assign reviews_enabled = true
+  endif
+%}
+
+{% if reviews_enabled %}
+<script type="module" src={{ "captcha-handler-353212006216180.js" | asset_url }} defer></script>
+<script type="module" src={{ "reviews-ratings-934997696350025.js" | asset_url }} defer></script>
+
+<reviews-ratings
+  data-zc-product-id="{{ product.id }}"
+  data-zc-theme-review-section
+  data-zc-reviews-load-error="{{ 'reviews_ratings.load_error_msg' | t | escape }}"
+  data-zc-reviews-empty="{{ 'reviews_ratings.no_reviews_message' | t | escape }}"
+>
+    <div class="w-[90%] mx-auto page-max-width py-16 md:py-20">
+        <div class="relative">
+            <div class="flex flex-col">
+                <p class="primary-font text-5xl lg:text-6xl pt-4 pb-4 md:pb-0 font-medium heading-text-color break-all">{{ section_settings.title }}</p>
+            </div>
+            <div data-zc-theme-reviews-list>
+                <div class="flex justify-center py-10">
+                    <span class="animate-spin h-8 w-8">
+                        {% render "icon-spinner" %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</reviews-ratings>
+{% endif %}
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.product_details.blocks.review_and_ratings.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "product"
+    ]
+  },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "default": "t:sections.product_details.blocks.review_and_ratings.settings.title.default",
+      "label": "t:sections.product_details.blocks.review_and_ratings.settings.title.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.review_ratings.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

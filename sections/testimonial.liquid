@@ -1,0 +1,1412 @@
+{% liquid assign section_settings = section.settings
+    assign section_blocks = section.blocks
+%}
+
+<div class="flex justify-center page-max-width mx-auto w-[90%] pt-[{{ section_settings.mobile_top_padding }}rem] pb-[{{ section_settings.mobile_bottom_padding }}rem] md:pt-[{{ section_settings.desktop_top_padding }}rem] md:pb-[{{ section_settings.desktop_bottom_padding }}rem]">
+  <div class="w-full {% if section_settings.testimonial_scrollbar.value == 'right' or section_settings.testimonial_scrollbar.value == 'bottom' %} md:py-20 lg:flex {% endif %}">
+    <div class="text-center md:text-left mb-8 {% if section_settings.testimonial_scrollbar.value == 'right' %} lg:w-[30%] flex flex-col justify-center {% elsif section_settings.testimonial_scrollbar.value == 'bottom' %} md:ml-8 lg:w-[40%] flex flex-col justify-center {% endif %}">
+      {% render_blocks %}
+    </div>
+
+    <div class="{% if section_settings.testimonial_scrollbar.value == 'right' %} lg:w-[70%] {% elsif section_settings.testimonial_scrollbar.value == 'bottom' %} mx-6 lg:mr-20 lg:w-[60%] max-md:mb-8 {% endif %}">
+      <div class="custom-scrollbar flex grid-spacing {% if section_settings.testimonial_scrollbar.value == 'top' %} overflow-x-scroll overflow-y-hidden border-b-[1px] scroll-top snap-x snap-mandatory scroll-smooth md:pb-10 pb-8 {% elsif section_settings.testimonial_scrollbar.value == 'right' %} pr-2 md:pr-0 md:ml-8 lg:ml-2 flex-col overflow-y-scroll overflow-x-hidden snap-y snap-mandatory scroll-smooth border-r-[1px] h-[600px] {% elsif section_settings.testimonial_scrollbar.value == 'bottom' %} overflow-x-scroll overflow-y-hidden border-b-[1px] snap-x snap-mandatory scroll-smooth md:pb-10 pb-8 {% endif %} border-color snap-mandatory">
+        {% for blocks in section_blocks %}
+          {% case blocks.type %}
+            {% when 'testimonial-card' %}
+              {% assign per_block = blocks %}
+              {% render "testimonial-card", testimonialBlock: per_block, sectionSettings: section_settings%}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "t:sections.testimonial.name",
+  "tag": "section",
+  "class": "section",
+  "category": "Testimonial",
+  "available_in": {
+    "templates": [
+      "index",
+      "blogs",
+      "blog"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.testimonial.title.layout"
+    },
+    {
+      "type": "select",
+      "id": "testimonial_scrollbar",
+      "options": [
+        {
+          "label": "t:sections.testimonial.settings.testimonial_scrollbar.option__1.label",
+          "value": "top"
+        },
+        {
+          "label": "t:sections.testimonial.settings.testimonial_scrollbar.option__2.label",
+          "value": "right"
+        },
+        {
+          "label": "t:sections.testimonial.settings.testimonial_scrollbar.option__3.label",
+          "value": "bottom"
+        }
+      ],
+      "label": "t:sections.testimonial.settings.testimonial_scrollbar.label",
+      "default": {
+        "display_name": "t:sections.testimonial.settings.testimonial_scrollbar.default",
+        "value": "top"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.testimonial.section_alignment_title",
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_top_padding",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.testimonial.settings.section_padding.top_padding.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bottom_padding",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.testimonial.settings.section_padding.bottom_padding.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.testimonial.section_alignment_title",
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_top_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.testimonial.settings.section_padding.top_padding.label",
+      "default": 5,
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_bottom_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.testimonial.settings.section_padding.bottom_padding.label",
+      "default": 5,
+      "meta": "desktop"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    },
+    {
+      "type": "zc_theme__media",
+      "name": "t:blocks.media.name"
+    },
+    {
+      "type": "zc_theme__accordion",
+      "name": "t:blocks.accordion.name"
+    },
+    {
+      "type": "zc_theme__media-with-text",
+      "name": "t:blocks.media_with_text.name"
+    },
+    {
+      "type": "zc_theme__icon-with-text",
+      "name": "t:blocks.icon_with_text.name"
+    },
+    {
+      "type": "zc_theme__content-tabs",
+      "name": "t:blocks.content_tabs.name"
+    },
+    {
+      "type": "zc_theme__split-content-carousel",
+      "name": "t:blocks.split_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__overlay-content-carousel",
+      "name": "t:blocks.overlay_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__marquee-banner",
+      "name": "t:blocks.marquee_banner.name"
+    },
+    {
+      "type": "zc_theme__product-widget-carousel",
+      "name": "t:blocks.product_widget_carousel.name"
+    },
+    {
+      "type": "testimonial-card",
+      "name": "t:sections.testimonial.blocks.testimonial-card.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.testimonial.title.layout"
+        },
+        {
+          "type": "select",
+          "id": "content_alignment",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.content_alignment.option__1.label",
+              "value": "right"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.content_alignment.option__2.label",
+              "value": "left"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.content_alignment.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.content_alignment.default",
+            "value": "right"
+          }
+        },
+        {
+          "type": "select",
+          "id": "rounded_corners",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.option__1.label",
+              "value": "rounded-none"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.option__2.label",
+              "value": "rounded-md"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.option__3.label",
+              "value": "rounded-xl"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.option__4.label",
+              "value": "rounded-3xl"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.rounded_corners.default",
+            "value": "rounded-none"
+          }
+        },
+        {
+          "type": "header",
+          "content": "t:sections.testimonial.title.product"
+        },
+        {
+          "type": "image_picker",
+          "id": "product_img_url",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.product_img_url.label",
+          "default": {
+            "url": "testimonial_img-110845483050336.webp"
+          }
+        },
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.show_image.label",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "t:sections.testimonial.title.customer"
+        },
+        {
+          "type": "image_picker",
+          "id": "customer_img_url",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_img_url.label",
+          "default": {
+            "url": "customer-564662993336532.webp"
+          }
+        },
+        {
+          "type": "richtext",
+          "id": "customer_name",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name.label",
+          "default": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name.default"
+        },
+        {
+          "type": "select",
+          "id": "desktop_customer_name_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_customer_name_size.options.option__1.label",
+              "value": "text-lg"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_customer_name_size.options.option__2.label",
+              "value": "text-xl"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_customer_name_size.options.option__3.label",
+              "value": "text-2xl"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_customer_name_size.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_customer_name_size.default",
+            "value": "text-xl"
+          },
+          "meta": "desktop"
+        },
+        {
+          "type": "select",
+          "id": "mobile_customer_name_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_customer_name_size.options.option__1.label",
+              "value": "text-lg"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_customer_name_size.options.option__2.label",
+              "value": "text-xl"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_customer_name_size.options.option__3.label",
+              "value": "text-2xl"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_customer_name_size.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_customer_name_size.default",
+            "value": "text-xl"
+          },
+          "meta": "mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_customer_name",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.show_customer_name.label",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "t:sections.testimonial.title.review"
+        },
+        {
+          "type": "richtext",
+          "id": "review_title",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_title.label",
+          "default": "t:sections.testimonial.blocks.testimonial-card.settings.review_title.default"
+        },
+        {
+          "type": "select",
+          "id": "desktop_title_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_title_size.options.option__1.label",
+              "value": "text-lg"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_title_size.options.option__2.label",
+              "value": "text-xl"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_title_size.options.option__3.label",
+              "value": "text-2xl"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_title_size.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_title_size.default",
+            "value": "text-2xl"
+          },
+          "meta": "desktop"
+        },
+        {
+          "type": "select",
+          "id": "mobile_title_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_title_size.options.option__1.label",
+              "value": "text-lg"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_title_size.options.option__2.label",
+              "value": "text-xl"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_title_size.options.option__3.label",
+              "value": "text-2xl"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_title_size.label",
+          "default": {
+            "display_name": "sections.testimonial.blocks.testimonial-card.settings.mobile_title_size.default",
+            "value": "text-2xl"
+          },
+          "meta": "mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_title",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.show_title.label",
+          "default": true
+        },
+        {
+          "type": "richtext",
+          "id": "customer_review",
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_review.label",
+          "default": "t:sections.testimonial.blocks.testimonial-card.settings.customer_review.default"
+        },
+        {
+          "type": "select",
+          "id": "desktop_review_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_review_size.options.option__1.label",
+              "value": "text-sm"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_review_size.options.option__2.label",
+              "value": "text-base"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_review_size.options.option__3.label",
+              "value": "text-lg"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_review_size.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.desktop_review_size.default",
+            "value": "text-sm"
+          },
+          "meta": "desktop"
+        },
+        {
+          "type": "select",
+          "id": "mobile_review_size",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_review_size.options.option__1.label",
+              "value": "text-sm"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_review_size.options.option__2.label",
+              "value": "text-base"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_review_size.options.option__3.label",
+              "value": "text-lg"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_review_size.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.mobile_review_size.default",
+            "value": "text-sm"
+          },
+          "meta": "mobile"
+        },
+        {
+          "type": "range",
+          "id": "review_rating",
+          "step": 0.1,
+          "min": 0,
+          "max": 5,
+          "default": 4,
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_rating.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.testimonial.title.color_title"
+        },
+        {
+          "type": "select",
+          "id": "review_title_color",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_title_color.option__1.label",
+              "value": "heading-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_title_color.option__2.label",
+              "value": "body-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_title_color.option__3.label",
+              "value": "alt-text-color"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_title_color.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.review_title_color.default",
+            "value": "heading-text-color"
+          }
+        },
+        {
+          "type": "select",
+          "id": "review_content_color",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_content_color.option__1.label",
+              "value": "heading-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_content_color.option__2.label",
+              "value": "body-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_content_color.option__3.label",
+              "value": "alt-text-color"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.review_content_color.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.review_content_color.default",
+            "value": "body-text-color"
+          }
+        },
+        {
+          "type": "select",
+          "id": "customer_name_color",
+          "options": [
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name_color.option__1.label",
+              "value": "heading-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name_color.option__2.label",
+              "value": "body-text-color"
+            },
+            {
+              "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name_color.option__3.label",
+              "value": "alt-text-color"
+            }
+          ],
+          "label": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name_color.label",
+          "default": {
+            "display_name": "t:sections.testimonial.blocks.testimonial-card.settings.customer_name_color.default",
+            "value": "body-text-color"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.testimonial.presets.top.name",
+      "settings": {
+        "testimonial_scrollbar": {
+          "display_name": "t:sections.testimonial.settings.testimonial_scrollbar.option__1.label",
+          "value": "top"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Experience",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "sub-heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "The Glow with Aura",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 36,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "testimonial-1": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "John Doe",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-2": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Instant Radiance Booster",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Layla",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-3": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Sarah",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "sub-heading",
+        "testimonial-1",
+        "testimonial-2",
+        "testimonial-3"
+      ]
+    },
+    {
+      "name": "t:sections.testimonial.presets.right.name",
+      "settings": {
+        "testimonial_scrollbar": {
+          "display_name": "t:sections.testimonial.settings.testimonial_scrollbar.option__2.label",
+          "value": "right"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Experience",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "sub-heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "The Glow with Aura",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 36,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "testimonial-1": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "John Doe",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-2": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Instant Radiance Booster",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Layla",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-3": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Sarah",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "sub-heading",
+        "testimonial-1",
+        "testimonial-2",
+        "testimonial-3"
+      ]
+    },
+    {
+      "name": "t:sections.testimonial.presets.bottom.name",
+      "settings": {
+        "testimonial_scrollbar": {
+          "display_name": "t:sections.testimonial.settings.testimonial_scrollbar.option__3.label",
+          "value": "bottom"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Experience",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "sub-heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "The Glow with Aura",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 36,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "testimonial-1": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "John Doe",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-2": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Instant Radiance Booster",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Layla",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "rounded-none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        },
+        "testimonial-3": {
+          "type": "testimonial-card",
+          "settings": {
+            "product_img_url": "testimonial_img-110845483050336.webp",
+            "review_title": "Glowing Skin, All Day!",
+            "desktop_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "mobile_title_size": {
+              "display_name": "Large",
+              "value": "text-2xl"
+            },
+            "customer_name": "Sarah",
+            "desktop_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "mobile_customer_name_size": {
+              "display_name": "Medium",
+              "value": "text-xl"
+            },
+            "customer_img_url": "customer-564662993336532.webp",
+            "customer_review": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!",
+            "review_title_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "customer_name_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "review_content_color": {
+              "display_name": "Body text color",
+              "value": "body-text-color"
+            },
+            "desktop_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "mobile_review_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "content_alignment": {
+              "display_name": "Right",
+              "value": "right"
+            },
+            "rounded_corners": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "show_image": true,
+            "show_title": true,
+            "show_customer_name": true,
+            "review_rating": 4
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "sub-heading",
+        "testimonial-1",
+        "testimonial-2",
+        "testimonial-3"
+      ]
+    }
+  ]
+}
+{% endschema %}

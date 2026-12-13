@@ -1,0 +1,104 @@
+{% liquid
+  assign cf_border_radius = block.settings.dropdown_border_radius | default: 8
+  assign cf_sorted_options = field.values | sort: 'order'
+%}
+
+{% unless cf_is_editable %}
+  <div
+    data-zc-customfield-container="{{ cf_field_type }}-display"
+    data-zc-custom-field-display-id="{{ field.customfield_id }}"
+  >
+    <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+      <p class="{{ cf_field_label_class }}">{{ field.label | escape }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" data-zc-customfield-display-value>
+      {% for option in cf_sorted_options %}
+        {% unless option.is_active == false %}
+          {% liquid
+            assign option_name = option.name | default: option
+            assign option_color_code = option.color_code | default: '' | strip
+            assign option_color_hex = ''
+            if option_color_code != blank and option_color_code != '?' and option_color_code != 'null' and option_color_code != 'nil'
+              if option_color_code contains '#'
+                assign option_color_hex = option_color_code
+              elsif option_color_code.size == 3 or option_color_code.size == 6 or option_color_code.size == 8
+                assign option_color_hex = '#' | append: option_color_code
+              endif
+            endif
+          %}
+          <span class="inline-flex items-center gap-2 {{ cf_field_label_class }}">
+            {% if option_color_hex != blank %}
+              <span
+                class="inline-block size-3.5 shrink-0 rounded-[3px] border border-solid border-[color:var(--border-color,#e5e5e5)]"
+                style="background-color: {{ option_color_hex }};"
+                aria-hidden="true"
+              ></span>
+            {% endif %}
+            <span>{{ option_name | escape }}</span>
+          </span>
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+
+    <div data-zc-customfield-container="{{ cf_field_type }}">
+      {% if cf_show_block_label %}
+        <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+          <p class="{{ cf_field_label_class }}">
+            {{ field.label | escape }}
+            {% if cf_mandatory %}<span class="text-error-color" aria-hidden="true"> *</span>{% endif %}
+          </p>
+        </div>
+      {% endif %}
+      <div class="relative">
+        <select
+          id="{{ cf_variant_input_id }}"
+          aria-label="{{ field.label | escape }}"
+          data-zc-default-value="{{ field.value | escape }}"
+          data-zc-field-type="{{ field.data_type | escape }}"
+          data-zc-label="{{ field.label | escape }}"
+          data-zc-custom-field-id="{{ field.customfield_id }}"
+          {% if cf_mandatory %}data-zc-validate="required"{% endif %}
+          class="w-full appearance-none border border-color bg-white px-3 py-2 text-sm focus:border-primary-color focus:outline-none"
+          style="border-radius: {{ cf_border_radius }}px;"
+        >
+          <option value="">{{ 'product_custom_fields.dropdown.select_option' | t }}</option>
+{% for option in cf_sorted_options %}
+            {% unless option.is_active == false %}
+              {% liquid
+                assign option_name = option.name | default: option
+                assign is_option_selected = false
+                if field.value != blank and field.value == option_name
+                  assign is_option_selected = true
+                endif
+                assign option_color_code = option.color_code | default: '' | strip
+                assign option_color_hex = ''
+                if option_color_code != blank and option_color_code != '?' and option_color_code != 'null' and option_color_code != 'nil'
+                  if option_color_code contains '#'
+                    assign option_color_hex = option_color_code
+                  elsif option_color_code.size == 3 or option_color_code.size == 6 or option_color_code.size == 8
+                    assign option_color_hex = '#' | append: option_color_code
+                  endif
+                endif
+              %}
+            <option
+              value="{{ option_name | escape }}"
+              {% if is_option_selected %}selected{% endif %}
+              {% if option_color_hex != blank %}style="background-color: {{ option_color_hex }};"{% endif %}
+            >
+              {{ option_name | escape }}
+            </option>
+            {% endunless %}
+          {% endfor %}
+        </select>
+        
+      </div>
+      {% if cf_mandatory %}
+          <p class="mt-1 hidden text-xs text-error-color" data-zc-field-error="{{ cf_variant_input_id }}" role="alert">
+            {{ 'product_custom_fields.cannot_be_empty' | t }}
+          </p>
+        {% endif %}
+    </div>
+{% endunless %}

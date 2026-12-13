@@ -1,0 +1,73 @@
+{% render 'icon-with-text-item', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.icon_with_text_item.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "t:blocks.icon_with_text_item.settings.icon.label",
+      "default": {
+        "url": "category-card-1-230660584401071.webp",
+        "enable_customisation": true
+      }
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:blocks.icon_with_text_item.settings.title.label",
+      "default": "t:blocks.icon_with_text_item.settings.title.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:blocks.icon_with_text_item.settings.text.label",
+      "default": "<p>Complimentary shipping on every order, worldwide.</p>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    },
+    {
+      "type": "zc_theme__media-with-text",
+      "name": "t:blocks.media_with_text.name"
+    },
+    {
+      "type": "zc_theme__marquee-banner",
+      "name": "t:blocks.marquee_banner.name"
+    },
+    {
+      "type": "zc_theme__content-tabs",
+      "name": "t:blocks.content_tabs.name"
+    },
+    {
+      "type": "zc_theme__accordion",
+      "name": "t:blocks.accordion.name"
+    },
+    {
+      "type": "zc_theme__icon-with-text",
+      "name": "t:blocks.icon_with_text.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.icon_with_text_item.presets.default.name",
+      "settings": {
+        "icon": {
+          "url": "category-card-1-230660584401071.webp",
+          "enable_customisation": true
+        },
+        "title": "Free Shipping",
+        "text": "<p>Complimentary shipping on every order, worldwide.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

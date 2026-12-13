@@ -1,0 +1,186 @@
+<script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
+<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
+<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
+<script src={{ 'search-list-430986619719989.js' | asset_url }} defer></script>
+{% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
+<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+{% endif %}
+<script defer> window.list_page_data = {{ page_type | json }}</script>
+
+
+{% liquid assign section_settings = section.settings
+    assign page_type = search
+    assign desktop_heading_size= section_settings.desktop_heading_size.value
+    assign mobile_heading_size= section_settings.mobile_heading_size.value
+    assign text_color = section_settings.select_text_color.value
+%}
+
+<search-list>
+    <div class="w-[90%] mx-auto page-max-width pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]">
+        <p data-zc-theme-search-text class="mt-10 {% if page_type.products.size == 0 %} border-b border-color {% endif %} pb-5 {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+        </p>
+        <div class="flex flex-col gap-0 md:gap-6 lg:gap-12 md:flex-row">
+            <div class="w-full h-auto md:px-0 md:py-5">
+                <div data-zc-theme-product-list>
+                    {% if page_type.products.size == 0 %}
+                        <p class="filter-label font-medium capitalize cursor-pointer text-center m-[50px] {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+                            {{ "product_list.no_products" | t }}
+                        </p>
+                    {% else %}
+                        <div class="grid grid-cols-2 md:grid-cols-4 grid-spacing mt-8">
+                            {% for perProduct in page_type.products %}
+                                {% render "product-card", perProduct: perProduct %}
+                            {% endfor %}
+                        </div>
+                        {% assign pagination_node = page_type.page_context %}
+                        {% render "pagination", paginationNode : pagination_node %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</search-list>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.search_list.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "search"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.search_list.title.title"
+    },
+    {
+      "type": "select",
+      "id": "desktop_heading_size",
+      "options": [
+        {
+          "label": "t:sections.search_list.settings.desktop_heading_size.option__1.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.desktop_heading_size.option__2.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.desktop_heading_size.option__3.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.desktop_heading_size.option__4.label",
+          "value": "text-4xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.desktop_heading_size.option__5.label",
+          "value": "text-5xl"
+        }
+      ],
+      "label": "t:sections.search_list.settings.desktop_heading_size.label",
+      "default": {
+        "display_name": "t:sections.search_list.settings.desktop_heading_size.default",
+        "value": "text-xl"
+      }
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_size",
+      "options": [
+        {
+          "label": "t:sections.search_list.settings.mobile_heading_size.option__1.label",
+          "value": "text-lg"
+        },
+        {
+          "label": "t:sections.search_list.settings.mobile_heading_size.option__2.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.mobile_heading_size.option__3.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.mobile_heading_size.option__4.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.search_list.settings.mobile_heading_size.option__5.label",
+          "value": "text-4xl"
+        }
+      ],
+      "label": "t:sections.search_list.settings.mobile_heading_size.label",
+      "default": {
+        "display_name": "t:sections.search_list.settings.mobile_heading_size.default",
+        "value": "text-lg"
+      }
+    },
+    {
+      "type": "select",
+      "id": "select_text_color",
+      "options": [
+        {
+          "label": "t:sections.search_list.settings.select_text_color.option__1.label",
+          "value": "heading-text-color"
+        },
+        {
+          "label": "t:sections.search_list.settings.select_text_color.option__2.label",
+          "value": "body-text-color"
+        },
+        {
+          "label": "t:sections.search_list.settings.select_text_color.option__3.label",
+          "value": "alt-text-color"
+        }
+      ],
+      "label": "t:sections.search_list.settings.select_text_color.label",
+      "default": {
+        "display_name": "t:sections.search_list.settings.select_text_color.default",
+        "value": "body-text-color"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.search_list.title.padding_title"
+    },
+    {
+      "type": "range",
+      "id": "top_padding",
+      "min": 0,
+      "max": 7,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.search_list.settings.top_padding.label",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding",
+      "min": 0,
+      "max": 7,
+      "unit": "rem",
+      "step": 1,
+      "label": "t:sections.search_list.settings.bottom_padding.label",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.search_list.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,149 @@
+{% liquid assign section_settings = section.settings
+  assign image_object = blog.image | default: blog.banner | default: blog.featuredImage | default: blog.featured_image
+  assign image_url = blog.image.url
+  if image_url == blank or image_url == null
+    assign image_url = blog.banner.url | default: blog.featuredImage.url | default: blog.featured_image.url
+  endif
+  if image_url == blank or image_url == '?' or image_url == null
+    assign image_url = 'no-image-648470868736026.webp' | asset_url
+    assign image_object = image_url
+  endif
+%}
+
+{% assign list_of_blogs = blogs %}
+    {% if blogs.blogs %}
+      {% assign list_of_blogs = blogs.blogs %}
+    {% endif %}
+
+<div class="w-full md:mb-[160px]">
+  <div class="md:max-w-[90rem] md:mx-auto">
+    <div class="md:grid md:grid-cols-[70%] justify-center md:gap-2 px-6 md:px-10">
+      <div class="flex flex-col relative top-32">
+        {% if blog.tags or blog.title or blog.content %}
+          <div class="flex flex-col overflow-hidden">
+            <nav class="flex flex-wrap items-center gap-2 text-sm mb-4 md:mb-6 heading-text-color" aria-label="Breadcrumb">
+              <a href="/" class="hover:underline">{{ 'blog.breadcrumb_home' | t | default: 'Home' }}</a>
+              <span aria-hidden="true">&nbsp;&gt;&nbsp;</span>
+              <a href="/blogs" class="hover:underline">{{ 'blog.breadcrumb_blogs' | t | default: 'Blogs' }}</a>
+              <span aria-hidden="true">&nbsp;&gt;&nbsp;</span>
+              <span class="font-semibold">{{ blog.title }}</span>
+            </nav>
+
+            {% if image_url != "" and image_url != "?" and image_url != null %}
+              <div class="w-full block">
+                <picture class="w-full block">
+                  {% assign blog_detail_image = image_object %}
+                  {% render 'image-resolutions', firstImage: blog_detail_image %}
+                  <img src="{{ image_url }}" alt="{{ blog.title | escape }}" height="513" loading="eager" class="h-[513px] w-auto min-w-full object-cover object-center rounded-3xl block">
+                </picture>
+              </div>
+            {% endif %}
+
+            {% if blog.tags.size > 0 %}
+              <div class="flex flex-row flex-wrap items-center gap-[10px] mt-4 md:mt-6">
+                {% for tag in blog.tags %}
+                  <a href="/blogs/tags/{{tag.handle}}" class="h-[32px] rounded-2xl border border-[#D9D9D9] py-2 px-4 flex items-center justify-center opacity-100 text-sm box-border bg-[#EBEBEB] text-[#7C5637] uppercase">
+                    {{ tag.name }}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <h1 class="primary-font heading-text-color text-3xl md:text-5xl lg:text-7xl font-bold md:font-normal mt-4">
+              {{ blog.title }}
+            </h1>
+
+            <div class="text-lg leading-relaxed my-4 w-full lg:mr-3">
+              <div class="my-2 text-base prose max-w-none">
+                {{ blog.content }}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      {% comment %} <div class="hidden md:block py-4 md:px-4 sticky top-40 self-start">
+        <div class="mb-4">
+          <h1 class="font-semibold md:text-lg lg:text-[22px]">{{ 'blog.latest_blogs'| t }}</h1>
+        </div>
+        {% for per_blog in list_of_blogs limit:6 %}
+            <div class="w-full flex flex-col gap-2 mt-6 overflow-hidden">
+              <div class="font-normal text-left overflow-hidden">
+                <a href="/blog/{{per_blog.handle}}" class="flex flex-col">
+                  <p class="text-black text-sm lg:text-lg font-medium overflow-hidden whitespace-nowrap text-ellipsis">
+                    {{ per_blog.title }}
+                  </p>
+                </a>
+              </div>
+              <div class="text-xs lg:text-sm font-thin text-left line-clamp-3">
+                {{ per_blog.content | strip_html }}
+                {% comment %} strip_html removes the tags and reder it as plain text/paragraph, blog.content have tags {% endcomment %}
+              </div>
+            </div>
+        {% endfor %}
+      </div> {% endcomment %}
+    </div>
+  </div>
+</div>
+
+{% comment %} {% assign list_of_blogs = blogs %}
+{% assign current_blog_id = blog.id %}
+  {% if blogs.blogs %}
+    {% assign list_of_blogs = blogs.blogs %}
+  {% endif %}
+
+  <div class="md:px-4 lg:px-0 md:max-w-[100rem] md:mx-auto w-full">
+    {% for perblock in section.blocks %}
+      {% assign block_settings = perblock.settings %}
+      {% case perblock.type %}
+          {% when 'blog-list' %}
+            <h1 class="px-4 md:px-14 py-8 font-medium text-2xl md:text-4xl lg:text-6xl" {{ perblock.zcommerce_attributes }}>
+              {{ block_settings.blog_list_title }}</h1>        
+      {% endcase %}
+  {% endfor %}
+    <div class="pb-10 px-4">
+      {% assign is_home_page = false %}
+      {% assign is_blog_flex_layout = false %}
+      {% render "blog-list", blogList: list_of_blogs, currentBlogId: current_blog_id, isBlogFlexLayout: is_blog_flex_layout, isHomePage: is_home_page %}
+    </div>
+  </div> {% endcomment %}
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.blog.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "blog"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.blog.title"
+    },
+    {
+      "type": "text",
+      "id": "tag_title",
+      "label": "t:sections.blog.settings.tag_title.label",
+      "default": "t:sections.blog.settings.tag_title.default"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.blog.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,8 @@
+IAHE Classic Zoho Commerce Theme
+
+Built from the supplied Zoho Commerce theme package.
+- Original IAHE navigation hierarchy: Workshops > Workshops List / Seminar Locator; Products > All Products / Distributors; IAHP; Patient Info; IAHE Network; Account.
+- Homepage uses the original Welcome copy, Cart Summary, Seminar Schedule, Navigation links and Featured Products collection.
+- Featured Products reads the Zoho collection handle: featured-products (up to 10 records). Assign the required products to this collection in Zoho Commerce.
+- Native Zoho category, product, workshop and video templates/assets are retained to preserve storefront functionality.
+- Live Zoho upload/runtime validation must be completed in the target store; archive validation cannot certify server-side route/catalog configuration.

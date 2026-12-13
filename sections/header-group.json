@@ -1,0 +1,79 @@
+{
+  "name": "Header",
+  "type": "header",
+  "sections": {
+    "header_announcement_bar": {
+      "type": "header-announcement-bar",
+      "settings": {
+        "section_width": {
+          "display_name": "Full Width",
+          "value": "full"
+        },
+        "padding_top": 12,
+        "padding_bottom": 12,
+        "autoplay_speed": 2
+      },
+      "blocks": {
+        "announcement_1": {
+          "type": "announcement",
+          "settings": {
+            "announcement_text": "Experiencing issues? 1-800-311-9204 or 1-561-622-4334 ext 2 | iahe@iahe.com",
+            "cta_text": "Register / Login",
+            "cta_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        }
+      },
+      "block_order": [
+        "announcement_1"
+      ]
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu_type": {
+          "display_name": "Drill Down",
+          "value": "1"
+        },
+        "menu_gap": {
+          "display_name": "Medium",
+          "value": "medium"
+        },
+        "mobile_layout_details": {
+          "display_name": "Show Logo",
+          "value": "logo"
+        },
+        "mobile_store_name_size": 20,
+        "desktop_store_name_size": 16,
+        "desktop_tag_line_size": 8,
+        "mobile_tag_line_size": 12,
+        "mobile_store_logo_size": 35,
+        "desktop_store_logo_size": 45,
+        "is_show_search": true,
+        "initial_collection": {
+          "display_name": "All Products",
+          "handle": "all-products"
+        },
+        "initial_list_heading": "Trending Now",
+        "menu_desktop_horizontal_padding": 0,
+        "menu_desktop_vertical_padding": 0,
+        "menu_mobile_horizontal_padding": 4,
+        "menu_mobile_vertical_padding": 0,
+        "mega_menu_image": {
+          "url": "mega_menu_image-783351313228697.webp",
+          "enable_customisation": true
+        },
+        "mega_menu_url": {
+          "display_name": "Explore more",
+          "handle": "/"
+        }
+      }
+    }
+  },
+  "order": [
+    "header_announcement_bar",
+    "header"
+  ]
+}

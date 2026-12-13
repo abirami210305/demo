@@ -1,0 +1,29 @@
+{% liquid
+  assign block_settings = block.settings
+  assign tab_title = block_settings.title
+  assign tab_content = block_settings.content.value | default: block_settings.content
+  assign tab_index = tab_index | default: 0
+  assign is_active = false
+  if tab_index == 0
+    assign is_active = true
+  endif
+  assign tab_id = 'contentTab' | append: block.id
+  assign panel_id = 'contentPanel' | append: block.id
+%}
+
+{% if tab_title != blank %}
+  <button
+    type="button"
+    id="{{ tab_id }}"
+    class="content-tabs-tab relative m-0 cursor-pointer border-0 bg-transparent px-0 pb-3 pt-0 text-left text-[13px] font-medium uppercase leading-5 tracking-[0.04em] transition-colors md:text-base md:leading-6{% if is_active %} is-active{% endif %}"
+    role="tab"
+    aria-controls="{{ panel_id }}"
+    aria-selected="{% if is_active %}true{% else %}false{% endif %}"
+    tabindex="{% if is_active %}0{% else %}-1{% endif %}"
+    data-zc-theme-content-tab
+    data-zc-theme-content-tab-index="{{ tab_index }}"
+    {{ block.zcommerce_attributes }}
+  >
+    {{ tab_title | escape }}
+  </button>
+{% endif %}

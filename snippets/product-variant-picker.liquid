@@ -1,0 +1,53 @@
+<variant-radios class="flex flex-col w-full{%if isVariantPopup %} py-0 {% else %} py-3 {% endif %}" data-section="{{ section.id }}"
+  data-variantplacement="{{variantplacement}}" data-zc-theme-url="{{ product.url }}" data-zc-theme-product-quick-view={{ product_quick_view }}
+  {% if update_url == false %}
+    data-update-url="false"
+  {% endif %}
+  {{ block.shopify_attributes }}>
+
+  {% for option in product.options %}
+    {% assign variant_option = '' %}
+    <div data-zc-theme-variant tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ option.name }}"
+        class="cursor-pointer border border-color p-2 my-2 block w-full shadow-sm relative rounded-full pr-4">
+      <input type="hidden" value="{% if option.selected_value %}{{option.selected_value}}{% else %}{{option.name}}{% endif %}">
+      <div class="flex justify-between items-center">
+        <div data-zc-theme-selected-variant class="flex flex-row gap-3 items-center">
+          {% if option.selected_value != "" and option.type == 1 %}
+            {% assign variant_option = option.selected_value %}
+            {% assign color_parts = option.selected_value | split: '#' %}
+            {% assign color_name = color_parts[0] %}
+            {% assign color_code = '#' | append: color_parts[1] %}
+
+            <div class="h-5 w-5 rounded-full" style="background-color: {{ color_code }}"></div>
+            <span class="font-extralight">{{ color_name | capitalize }}</span>
+
+          {% elsif option.selected_value != "" and option.type == 0 %}
+            {% assign variant_option = option.selected_value %}
+            <span class="font-extralight">{{ option.selected_value }}</span>
+          {% else %}
+            {% assign variant_option = option.name %}
+            <span class="font-extralight">{{ "product_details.select" | t }} {{ option.name }}</span>
+          {% endif %}
+        </div>
+        {% render "icon-arrowdown" %}
+      </div>
+
+      <div data-zc-theme-options-list class="hidden absolute z-10 w-full top-12 right-0">
+        <ul class="w-full border border-color bg-white shadow-lg max-h-60 overflow-y-scroll rounded-xl" role="listbox" aria-label="{{ option.name }} options">
+          {% for value in option.values %}
+            <li data-zc-theme-variant-option tabindex="0" role="option" aria-label="{{ value.name }}"
+                class="p-2 hover:bg-slate-200 focus:bg-slate-200 focus:outline-none flex flex-row gap-3 items-center h-[3rem]">
+              {% if option.type == 1 %}
+                <div class="h-5 w-5 rounded-full" style="background-color: {{ value.data }}"></div>
+              {% endif %}
+              <span class="font-extralight" data-zc-theme-color-code="{% if option.type == 1 %}{{ value.data }}{% endif %}">{{ value.name }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endfor %}
+
+  <script data-zc-theme-product-variants-json type="application/json">{{product.variants | json}}</script>
+  <script data-zc-theme-currency-json type="application/json">{{currency | json}}</script>
+</variant-radios>

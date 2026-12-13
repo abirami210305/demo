@@ -1,0 +1,5 @@
+{% comment %}
+  Footer social link — delegates to social-media for consistent icon sizing.
+{% endcomment %}
+{% assign social_media_context = 'sidebar' %}
+{% render 'social-media', socialMedia: socialMedia, context: social_media_context %}

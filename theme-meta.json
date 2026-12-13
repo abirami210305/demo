@@ -1,0 +1,8 @@
+{
+  "theme_name": "iahe_classic_theme",
+  "theme_version": "2.0.4",
+  "thumbnail_images": {
+    "desktop_image": "thumbnail_images/desktop.png",
+    "mobile_image": "thumbnail_images/mobile.png"
+  }
+}

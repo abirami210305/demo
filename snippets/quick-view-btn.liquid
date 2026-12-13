@@ -1,0 +1,16 @@
+<script src={{ "variant-radios-413818916608331.js" | asset_url }} defer></script>
+<script src={{ "status-message-737031601788875.js" | asset_url }} defer></script>
+
+<div class="qv-trigger-wrapper hidden md:block">
+    <button type="button"
+        data-zc-theme-quick-view-button
+        data-zc-product-id="{{ productId }}"
+        aria-label="{{ 'product-collection.quick_view_btn' | t }}{% if perProduct %} {{ perProduct.title | escape }}{% endif %}"
+        class="qv-trigger-btn flex flex-row flex-nowrap gap-3 items-center justify-center w-full p-3 rounded-2xl btn-primary btn-primary-color btn-primary-hover btn-medium-width">
+        <span>{{ "product-collection.quick_view_btn" | t }}</span>
+    </button>
+</div>
+<div class="hidden modal fixed top-0 left-0 right-0 bottom-0 bg-black bg-opacity-80 z-50 flex items-end justify-center" data-zc-theme-modal>
+    <div class="relative bg-white w-full mx-auto page-max-width max-h-[80vh] h-fit bottom-0 overflow-scroll" data-zc-theme-quick-view>
+    </div>
+</div>

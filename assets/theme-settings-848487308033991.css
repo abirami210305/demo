@@ -1,0 +1,333 @@
+html, body {
+  font-family: var(--secondary-font), serif;
+  background-color: var(--background-color);
+  color: var(--body-text-color);
+}
+
+.announcement-bar .text-neutral-color {
+  color: #B3B3B3;
+}
+
+img,
+img.object-cover,
+img.object-contain {
+  object-fit: var(--media-object-fit, cover);
+}
+
+input::placeholder {
+  color: color-mix(in srgb, var(--body-text-color) 50%, transparent);
+}
+
+
+input {
+  background : transparent;
+}
+
+input:focus {
+  border-color: var(--border-color);
+}
+
+textarea, select {
+  background : transparent;
+}
+
+textarea:focus {
+  border-color: var(--border-color);
+}
+
+.heading-text-color {
+  color: var(--heading-text-color);
+}
+
+.body-text-color {
+  color: var(--body-text-color);
+}
+
+.alt-text-color {
+  color: var(--alt-text-color);
+}
+
+.bg-color {
+  background-color: var(--background-color);
+}
+
+.primary-font {
+  font-family: var(--primary-font), serif;
+}
+
+.secondary-font {
+  font-family: var(--secondary-font), sans-serif;
+}
+
+
+.btn-primary {
+  border: 0;
+  cursor: pointer;
+  border-radius: var(--btn-radius-outset);
+  position: relative;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--btn-radius-outset);
+  box-shadow: var(--btn-horizontal-offset) var(--btn-vertical-offset) var(--btn-shadow-blur)
+    var(--btn-shadow-color);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: var(--btn-border-width);
+  right: var(--btn-border-width);
+  bottom: var(--btn-border-width);
+  left: var(--btn-border-width);
+  z-index: 1;
+  border-radius: var(--btn-border-radius);
+  box-shadow: 0 0 0 var(--btn-border-width) var(--btn-primary-color);
+}
+
+.btn-primary-color {
+  color: var(--btn-primary-text-color);
+  background-color: var(--btn-primary-color);
+}
+
+.btn-primary-hover:hover {
+    background-color: var(--btn-primary-hover-color);
+    color: var(--btn-primary-hover-text-color);
+} 
+
+.btn-secondary {
+    border-radius: var(--btn-border-radius);
+    border-style: solid;
+    border-width: var(--btn-border-thickness);
+    box-shadow: var(--btn-horizontal-offset) var(--btn-vertical-offset) var(--btn-shadow-blur)
+                var(--btn-shadow-color);
+}
+
+.btn-secondary-color {
+  color: var(--btn-secondary-text-color);
+  border-color: var(--btn-border-color);
+  border-style: solid;
+}
+
+.btn-secondary-hover:hover {
+  background-color: var(--btn-secondary-hover-color);
+  color: var(--btn-secondary-hover-text-color);
+}
+
+.btn-medium-width {
+  min-width: calc(12rem + var(--btn-border-width) * 2);
+  min-height: calc(3.5rem + var(--btn-border-width) * 2);
+}
+
+.btn-full-width {
+  width: 100%;
+}
+
+.subscribe-input-container {
+  border-radius: calc(var(--btn-border-radius) + var(--btn-border-thickness));
+}
+
+.subscribe-input {
+  border-radius: calc(var(--btn-border-radius) + var(--btn-border-thickness));
+}
+
+.border-color {
+  border-color: var(--border-color);
+}
+
+.orders-tab-hover:hover {
+  border-color: var(--border-color);
+}
+
+/* For subscribe border (large screens border) */
+@media (min-width: 1024px) {
+  .lg-border-color {
+    border-color: var(--border-color);
+  }
+}
+
+
+
+.product-card {
+  --border-radius: var(--product-card-border-radius);
+  --border-thickness: var(--product-card-border-thickness);
+  --border-color: var(--product-card-border-color);
+  --shadow-color: var(--product-card-shadow-color);
+  --shadow-blur: var(--product-card-shadow-blur);
+  --horizontal-offset: var(--product-card-horizontal-offset);
+  --vertical-offset: var(--product-card-vertical-offset);
+  background-color: var(--product-card-color);
+}
+
+.blog-card {
+  --border-radius: var(--blog-card-border-radius);
+  --border-thickness: var(--blog-card-border-thickness);
+  --border-color: var(--blog-card-border-color);
+  --shadow-color: var(--blog-card-shadow-color);
+  --shadow-blur: var(--blog-card-shadow-blur);
+  --horizontal-offset: var(--blog-card-horizontal-offset);
+  --vertical-offset: var(--blog-card-vertical-offset);
+  background-color: var(--blog-card-color);
+}
+
+.content-container {
+  --border-radius: var(--content-container-border-radius);
+  --border-thickness: var(--content-container-border-thickness);
+  --border-color: var(--content-container-border-color);
+  --shadow-color: var(--content-container-shadow-color);
+  --shadow-blur: var(--content-container-shadow-blur);
+  --horizontal-offset: var(--content-container-horizontal-offset);
+  --vertical-offset: var(--content-container-vertical-offset);
+  background-color: var(--content-container-color);
+}
+
+.category-card {
+  --border-radius: var(--category-card-border-radius);
+  --border-thickness: var(--category-card-border-thickness);
+  --border-color: var(--category-card-border-color);
+  --shadow-color: var(--category-card-shadow-color);
+  --shadow-blur: var(--category-card-shadow-blur);
+  --horizontal-offset: var(--category-card-horizontal-offset);
+  --vertical-offset: var(--category-card-vertical-offset);
+}
+
+.category-card-color {
+  background-color: var(--category-card-color);
+}
+
+.media {
+  --border-radius: var(--media-border-radius);
+  --border-thickness: var(--media-border-thickness);
+  --border-color: var(--media-border-color);
+  --shadow-color: var(--media-shadow-color);
+  --shadow-blur: var(--media-shadow-blur);
+  --horizontal-offset: var(--media-horizontal-offset);
+  --vertical-offset: var(--media-vertical-offset);
+}
+
+
+.card {
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  border: var(--border-thickness) solid var(--border-color);
+  box-shadow: var(--horizontal-offset) var(--vertical-offset) var(--shadow-blur) var(--shadow-color);
+}
+
+.checkout-steps-color::after {
+  color: var(--border-color);
+}
+
+/* Custom scrollbar */
+
+.custom-scrollbar::-webkit-scrollbar {
+  height: 2px;
+  width: 2px;
+  /* Scrollbar height */
+}
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  /* Make transparent background for track */
+}
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  /* Thumb color */
+  border-radius: 3px;
+}
+  
+/* Custom scrollbar */
+
+/* Custom scrollbar only for mobile */
+
+@media (max-width: 768px) {
+  .mobile-custom-scrollbar::-webkit-scrollbar {
+    height: 2px;
+    width: 2px;
+  }
+
+  .mobile-custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .mobile-custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+  }
+}
+
+/* Custom scrollbar only for mobile */
+
+/* Custom scrollbar only for desktop */
+
+@media (min-width: 768px) {
+  .desktop-custom-scrollbar::-webkit-scrollbar {
+    height: 2px;
+    width: 2px;
+  }
+
+  .desktop-custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .desktop-custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+  }
+}
+
+/* Custom scrollbar only for desktop */
+  
+.page-max-width {
+  max-width: calc(var(--page-width) * 1px); /* Multiply with 1 so can able to add px unit */ 
+}
+
+.section + .section {
+  margin-top: var(--spacing-sections-mobile);
+}
+
+@media screen and (min-width: 750px) {
+  .section + .section {
+    margin-top: var(--spacing-sections-desktop);
+  }
+}
+
+.grid-spacing {
+  column-gap: var(--grid-mobile-horizontal-spacing);
+  row-gap: var(--grid-mobile-vertical-spacing);
+}
+
+@media screen and (min-width: 750px) {
+  .grid-spacing {
+    column-gap: var(--grid-desktop-horizontal-spacing);
+    row-gap: var(--grid-desktop-vertical-spacing);
+  }
+}
+
+.social-media-icon--dropdown .social-media-icon__glyph > svg,
+.social-media-icon--dropdown .social-media-icon__glyph > img {
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
+  flex-shrink: 0;
+}
+
+.social-media-icon--sidebar .social-media-icon__glyph {
+  padding: 2px;
+}
+
+.social-media-icon--sidebar .social-media-icon__glyph > svg,
+.social-media-icon--sidebar .social-media-icon__glyph > img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}

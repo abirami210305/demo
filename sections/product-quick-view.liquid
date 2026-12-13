@@ -1,0 +1,171 @@
+
+ <script defer>
+  window.product_data = {{ product | json }};
+</script>
+
+{%liquid assign variant_id = product.initial_variant.id
+    assign product_quick_view = true
+    assign first_image = product.cover_media.url
+    assign first_image_obj = product.cover_media
+    assign is_cart_popup = true
+    assign product_availability = product.initial_variant.available
+    assign quotes_enabled = false
+    if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront
+      assign quotes_enabled = true
+    endif
+    assign channel_prefs = product.initial_variant.channel_preferences
+    assign hide_price = channel_prefs.hide_price
+    assign hide_add_to_cart = channel_prefs.hide_add_to_cart
+    assign show_add_to_quote = false
+    if quotes_enabled
+      if channel_prefs == blank or channel_prefs.show_add_to_quote
+        assign show_add_to_quote = true
+      endif
+    endif
+    assign show_purchase_quantity = true
+    if hide_add_to_cart and show_add_to_quote == false
+      assign show_purchase_quantity = false
+    endif
+%}
+<script defer>
+  window.product_data = {{ product | json }}
+  window.pushSelectListItemToAnalytics();
+</script>
+
+{% if product.initial_variant == null %}
+  {% assign product_availability = product.available %}
+{% endif %}
+
+{% if first_image ==null or first_image == '?' or first_image == ""%}
+  {% assign first_image = "no-image-648470868736026.webp" | asset_url %}
+  {% assign first_image_obj = first_image %}
+{% endif %}
+
+<div class="relative p-8 md:p-20 tracking-wide w-full h-full mx-auto page-max-width" role="dialog" aria-modal="true" aria-labelledby="quick-view-title" aria-describedby="quick-view-desc">
+    <div class="flex flex-col lg:grid lg:grid-cols-2 gap-8">
+        <div class="relative overflow-hidden lg:sticky lg:top-8 self-start">
+            <product-images class="overflow-hidden">
+                <shimmer-effect class="flex flex-col mb-8 lg:my-0 gap-4 lg:gap-3 justify-center {% if product.media.size <= 1 %}items-center{% endif %} lg:flex-row-reverse lg:gap-5">
+                    <div class="lg:my-0 lg:w-75-percent">
+                        <div class="img-loader hidden" data-zc-theme-img-loader></div>
+                        <picture>
+                            {% render "image-resolutions", firstImage: first_image_obj %}
+                            <img data-zc-theme-active-image src="{{ first_image }}" class="h-[20rem] md:h-[40rem] lg:h-full w-auto min-w-full object-cover object-center" alt="{{ product.title | escape }}">
+                        </picture>
+                    </div>
+                    {% if product.media.size > 1 %}
+                    <div class="flex flex-shrink-0 flex-row lg:flex-col gap-3 lg:gap-2 overflow-x-auto lg:overflow-y-auto lg:w-25-percent lg:h-[32rem] hide-scrollbar" data-zc-theme-thumbnails-container aria-label="Product thumbnails">
+                        {% for image in product.media %}
+                            {% if image == null or image == '?' or image == '' %}
+                                {% assign image = "no-image-648470868736026.webp" | asset_url %}
+                            {% endif %}
+                            <div class="img-loader hidden" data-zc-theme-img-loader></div>
+                            <picture class="flex-shrink-0 w-full lg:aspect-[3/4] overflow-hidden">
+                                {% assign thumbnail_image = image %}
+                                {% render "image-resolutions", firstImage: thumbnail_image %}
+                                <img data-zc-theme-product-image fetchpriority="high" src="{{ image | image_url }}" alt="{{ product.title | escape }} - view {{ forloop.index }}"
+                                    tabindex="0" role="button" aria-label="Show image {{ forloop.index }} of {{ product.media.size }}"
+                                    class="thumbnail-image h-full w-auto min-w-full object-cover object-center cursor-pointer">
+                            </picture>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </shimmer-effect>
+            </product-images>
+        </div>
+        <div class="flex flex-col lg:ml-4">
+            {%comment%} Displaying title{% endcomment %}
+            <div class="flex flex-col" id="quick-view-desc">
+                <h2 id="quick-view-title" class="text-[32px] font-light leading-[40px] tracking-[0.64px]">{{ product.title }}</h2>
+                {% comment %} {% if product.description %} {% endcomment %}
+                <p class="text-xs font-light leading-4 mt-4">{{ product.short_description }}</p>
+                {% comment %} {% endif %} {% endcomment %}
+            </div>
+            {% if product.review_count > 0 %}
+            <div class="flex flex-row items-center gap-1 mt-4" role="img" aria-label="{{ product.average_rating }} out of 5 stars, {{ product.review_count }} reviews">
+                <div class="flex gap-5 items-center">
+                    <div class="flex gap-1">
+                        {% for i in (1..5) %}
+                            {% if i <= product.average_rating %}
+                                {% assign fill = "black" %}
+                                {% render "icon-rating-star", fill: fill %}
+                            {% else %}
+                                {% render "icon-rating-star" %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-xs font-medium leading-4 tracking-[0.36px] text-gray-700">
+                        {% if product.review_count >= 100 %}100+{% else %}{{ product.review_count }}{% endif %}
+                        {% if product.review_count == 1 %}{{ "reviews_ratings.customer_review" | t }}{% else %}{{ "reviews_ratings.customer_reviews" | t }}{% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+            {%comment%} Displaying price, label price and discount {% endcomment %}
+            {% liquid
+              assign qv_variant = product.initial_variant
+              assign qv_has_discount = false
+              if qv_variant.label_price > qv_variant.price and qv_variant.label_price > 0
+                assign qv_has_discount = true
+              endif
+              assign qv_discount_pct = 0
+              if qv_has_discount and qv_variant.discount_percentage
+                assign qv_discount_pct = qv_variant.discount_percentage | round
+              elsif qv_has_discount and qv_variant.label_price > 0
+                assign qv_discount_pct = qv_variant.label_price | minus: qv_variant.price | times: 100.0 | divided_by: qv_variant.label_price | round
+              endif
+            %}
+            <div class="border-t-yellow-800 {% if product.options.size < 1 %}my-6{% else %}mt-6{% endif %}{% if hide_price %} hidden{% endif %}" data-zc-theme-pdp-discount-suffix="{{ 'product_details.discount_off' | t | escape }}" data-zc-theme-pdp-price-row{% if hide_price %} aria-hidden="true"{% endif %}>
+                <div class="flex items-center gap-4" aria-live="polite" aria-atomic="true">
+                    <span class="md:{{ section_settings.product_price_size }} text-[32px] font-semibold leading-[40px] tracking-[0.96px]" data-zc-theme-current-price>{{ qv_variant.price_formatted }}</span>
+                    <span class="text-2xl font-light leading-8 tracking-[0.72px] line-through{% unless qv_has_discount %} hidden{% endunless %}" data-zc-theme-label-price {% unless qv_has_discount %}aria-hidden="true"{% endunless %}>
+                        <span data-zc-theme-actual-price>{% if qv_has_discount %}{{ qv_variant.label_price_formatted }}{% endif %}</span>
+                    </span>
+                    <span
+                      class="text-base md:text-2xl font-normal text-[#7C5637]{% unless qv_has_discount and qv_discount_pct > 0 %} hidden{% endunless %}"
+                      data-zc-theme-discount-element
+                      data-zc-discount-suffix="{{ 'product_details.discount_off' | t | escape }}"
+                      {% unless qv_has_discount and qv_discount_pct > 0 %}aria-hidden="true"{% endunless %}
+                    >{% if qv_has_discount and qv_discount_pct > 0 %}{{ qv_discount_pct }}% {{ 'product_details.discount_off' | t }}{% endif %}</span>
+                </div>
+                {% render 'product-price-brackets', product: product, variant: qv_variant %}
+              </div>
+            
+            {% if product.options.size > 0 %}
+                <div class="my-1">
+                    {% render "product-variant-picker", product: product, product_quick_view: product_quick_view, isDesktop: "true" %}
+                </div>
+            {% endif %}
+    
+            <div data-zc-quantity class="py-6 flex flex-col md:flex-row gap-2 md:items-center border-y border-color justify-between">
+                {%comment%} quantity counter and add to cart button {% endcomment %}
+                {% if show_purchase_quantity %}
+                <div {% if product_quick_view %} data-zc-theme-quick-view-counter {% else %} data-zc-product-detail-counter {% endif %} class="md:mr-2{% unless product_availability or show_add_to_quote %} hidden{% endunless %}">
+                      {% render "quantity-counter", productQuickView: product_quick_view %}
+                </div>
+                {% endif %}
+                {% unless hide_add_to_cart %}
+                <div class="w-full">
+                    {% render "add-to-cart", variantId: variant_id, organizationId: organizationId,
+                        perProduct: product, productQuickView: product_quick_view, isCartPopup: is_cart_popup, quotesEnabled: quotes_enabled %}
+                </div>
+                {% endunless %}
+                <a href="{{ storefrontRootUrl }}{{ product.url }}"
+                    class="flex gap-2 justify-center items-center btn-secondary btn-secondary-color btn-secondary-hover text-center w-full cursor-pointer text-sm md:text-base py-5 px-3">
+                    {{ "product-collection.view_details" | t }}
+                </a>
+            </div>
+            {% if show_add_to_quote %}
+              <div class="w-full pt-6">
+                      {% render "request-quote", variantId: variant_id, perProduct: product, productQuickView: product_quick_view, isCartPopup: is_cart_popup, include_status_message: false %}
+              </div>
+            {% endif %}
+        </div>
+    </div>
+    <button type="button" class="absolute top-2 md:top-6 right-4 md:right-8 p-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-2" data-zc-theme-quick-view-close aria-label="{{ "common.close_quick_view" | t }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+            <path d="M29.4277 29.428L10.5716 10.5718" stroke="#150004" stroke-width="1.66667" stroke-linecap="round"/>
+            <path d="M29.4277 10.572L10.5716 29.4282" stroke="#150004" stroke-width="1.66667" stroke-linecap="round"/>
+        </svg>
+    </button>
+</div>

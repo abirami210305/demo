@@ -1,0 +1,79 @@
+{% liquid
+  assign effective_logo_url = organization.logo.url
+  if effective_logo_url == blank or effective_logo_url == '?' or effective_logo_url == null
+    assign effective_logo_url = 'iahe-header-logos.png' | asset_url
+    assign has_store_logo = true
+  else
+    assign has_store_logo = true
+  endif
+
+  assign effective_store_name = organization.name | default: organization.organizationName | default: '' | strip
+  assign effective_tagline = organization.tag_line | default: '' | strip
+
+  assign mobile_layout_details = sectionSettings.mobile_layout_details.value | default: sectionSettings.mobile_layout_details | default: 'logo'
+  assign show_store_name_on_mobile = false
+  if mobile_layout_details == 'orgname' and effective_store_name != blank
+    assign show_store_name_on_mobile = true
+  endif
+%}
+
+<style>
+    .heading-size{
+        font-size: {{ sectionSettings.mobile_store_name_size }}px;
+    }
+    .tag-line-size{
+        font-size: {{ sectionSettings.mobile_tag_line_size }}px;
+    }
+    .logo-height{
+        max-height: {{ sectionSettings.mobile_store_logo_size }}px;
+    }
+
+    @media (min-width: 768px) {
+        .heading-size {
+            font-size: {{ sectionSettings.desktop_store_name_size }}px;
+        }
+        .tag-line-size{
+            font-size: {{ sectionSettings.desktop_tag_line_size }}px;
+        }
+        .logo-height{
+            max-height: {{ sectionSettings.desktop_store_logo_size }}px;
+        }
+    }
+</style>
+
+<div class="flex items-center">
+    {% if has_store_logo %}
+        <a href="/" class="flex items-center shrink-0" aria-label="International Alliance of Healthcare Educators">
+            <img
+                src="{{ effective_logo_url }}"
+                class="iahe-header-lockup h-10 sm:h-12 md:h-14 w-auto max-w-[330px] md:max-w-[410px] object-contain object-left"
+                alt="International Alliance of Healthcare Educators"
+                height="56"
+                loading="eager"
+            >
+        </a>
+        {% if effective_store_name != blank or effective_tagline != blank %}
+            <div class="hidden md:flex md:flex-col md:min-w-0">
+                {% if effective_store_name != blank %}
+                    <a href="/home" class="heading-size flex md:justify-start">{{ effective_store_name | escape }}</a>
+                {% endif %}
+                {% if effective_tagline != blank %}
+                    <p class="tag-line-size">{{ effective_tagline | escape }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% elsif effective_store_name != blank or effective_tagline != blank %}
+        <div class="flex min-w-0 flex-col">
+            {% if effective_store_name != blank %}
+                <a href="/home" class="heading-size flex justify-center md:justify-start" aria-label="{{ 'common.home' | t }}">{{ effective_store_name | escape }}</a>
+            {% endif %}
+            {% if effective_tagline != blank %}
+                <p class="tag-line-size">{{ effective_tagline | escape }}</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <a href="/home" class="flex items-center" aria-label="{{ 'common.home' | t }}">
+            <p class="text-lg">{{ "common.home" | t }}</p>
+        </a>
+    {% endif %}
+</div>

@@ -1,0 +1,96 @@
+{% case quote_request.status_formatted %}
+  {% when "Pending" %}
+    {% liquid
+        assign status_bg_color = "bg-[#F6810D]"
+    %}
+  {% when "Converted to Quote" %}
+    {% liquid
+        assign status_bg_color = "bg-[#2198FF]"
+    %}
+  {% when "Rejected" %}
+    {% liquid
+        assign status_bg_color = "bg-[#FF0000]"
+    %}
+{% endcase %}
+
+<div class="page-max-width w-[90%] mx-auto">
+    
+    <div>
+        <div class="flex justify-between items-center py-6 md:py-8 flex-wrap">
+            <div class="flex gap-6 items-center">
+            <a href="/account/quotes">
+                {%  render 'icon-back-btn' %}
+            </a>
+            <h1 class="text-xl md:text-[40px] md:leading-[48px] font-medium heading-text-color primary-font">{{ 'accounts.quotes.quote_request_details_title' | t }}</h1>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="flex flex-col gap-4">
+                    <div class="flex flex-row gap-6 items-center flex-wrap">
+                        <h2 class="font-semibold text-xl md:text-2xl">#{{ quote_request.quote_request_number }}</h2>
+                        <span class="{{ status_bg_color }} text-sm md:text-base font-medium text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-white"></span>
+                            {{ quote_request.status_formatted }}
+                        </span>
+                    </div>
+                    <div class="text-sm md:text-base">{{ 'accounts.quotes.placed_on' | t }} : <span class="font-semibold">{{ quote_request.date_formatted }}</span></div>
+                </div>
+            </div>
+            {% if quote_request.estimates.size > 0 %}
+                <a href="/account/quotes/{{ quote_request.estimates[0].estimate_id }}" class="inline-flex items-center justify-center px-4 py-2 md:px-8 md:py-4 rounded-[32px] btn-primary-color btn-primary-hover text-sm md:text-base font-medium">
+                    {{ 'accounts.quotes.quote_details_button' | t }}
+                </a>
+            {% endif %}
+        </div>
+
+
+        <div class="p-4 md:p-8 border border-color bg-white my-6 md:my-8">
+            <h3 class="font-bold text-lg md:text-xl pb-2">{{ 'accounts.quotes.product_items' | t }}</h3>
+            <div>
+                {% for quoteItem in quote_request.line_items %}
+                    <div class="flex items-center justify-between first:border-t-0 border-t border-color pt-6 pb-6 last:pb-0 flex-wrap gap-2">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-6"> 
+                                <div class="flex w-28 h-32 md:w-36 md:h-40 rounded-lg overflow-hidden border border-slate-200">
+                                    {% assign item_image = quoteItem.image.url %}
+                                    {% if item_image == '?' or item_image == '' or item_image == null %}
+                                        {% assign item_image = "no-image-648470868736026.webp" | asset_url %}
+                                    {% endif %}
+                                    {% assign quote_item_image_alt = quoteItem.image.alt | default: quoteItem.name %}
+                                    <a href="{{ quoteItem.product_url }}" target="_blank" class="block w-full h-full">
+                                        <picture class="block w-full h-full">
+                                            {% if quoteItem.image.resolutions != blank %}
+                                                {% render 'image-resolutions', firstImage: quoteItem.image %}
+                                            {% endif %}
+                                            <img src="{{ item_image }}" alt="{{ quote_item_image_alt | escape }}" height="80" loading="lazy" class="h-full w-auto min-w-full object-cover object-center">
+                                        </picture>
+                                    </a>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <a href="{{ quoteItem.product_url }}" target="_blank" class="font-semibold text-sm md:text-base">{{ quoteItem.name }}</a>
+                                    <div class="py-1.5 px-3 md:py-2 md:px-4 rounded-[32px] bg-[#EDEDED] border border-[#D9D9D9] flex items-center justify-center w-fit">
+                                        <p class="text-sm md:text-base font-medium">{{ 'accounts.common.quantity' | t }} : {{ quoteItem.quantity | floor }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        
+        <div class="border border-color p-4 md:p-8 bg-white mb-40">
+            <h3 class="font-bold text-lg md:text-xl mb-4">{{ 'accounts.account_order_details.shipping_address' | t }}</h3>
+            <p class="text-sm md:text-base font-semibold mb-2">{{ quote_request.shipping_address.attention }}</p>
+            <p class="text-sm md:text-base mb-2">{{ quote_request.shipping_address.address }},<br>{{ quote_request.shipping_address.city }},
+            <br>{{ quote_request.shipping_address.state }} - {{ quote_request.shipping_address.zip }},<br>{{ quote_request.shipping_address.country }}.</p>
+            <p class="text-sm md:text-base">{{ quote_request.shipping_address.phone }}</p>
+            <p class="text-sm md:text-base">{{ quote_request.customer.email }}</p>
+        </div>
+
+    </div>
+    
+</div>

@@ -1,0 +1,14 @@
+{
+  "layout": "theme",
+  "sections": {
+    "iahe-shop-home": {
+      "type": "iahe-shop-home",
+      "settings": {
+        "heading": "Welcome"
+      }
+    }
+  },
+  "order": [
+    "iahe-shop-home"
+  ]
+}

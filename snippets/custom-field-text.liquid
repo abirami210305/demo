@@ -1,0 +1,87 @@
+{% liquid
+  assign cf_text_placeholder = block.settings.text_placeholder | default: '' | strip
+  assign cf_border_radius = block.settings.text_border_radius | default: 8
+  assign cf_input_type = 'text'
+
+  if cf_field_type == 'email'
+    assign cf_input_type = 'email'
+    assign cf_text_placeholder = 'product_custom_fields.email.placeholder' | t
+  elsif cf_field_type == 'url'
+    assign cf_input_type = 'url'
+  endif
+%}
+
+{% unless cf_is_editable %}
+  <div
+    data-zc-customfield-container="{{ cf_field_type }}-display"
+    data-zc-custom-field-display-id="{{ field.customfield_id }}"
+  >
+    {% if cf_show_block_label %}
+      <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+        <p class="{{ cf_field_label_class }}">{{ field.label | escape }}</p>
+      </div>
+    {% endif %}
+    {% if cf_field_type == 'multiselect' %}
+      <div class="flex flex-wrap gap-2">
+        {% for val in field.value %}
+          <span class="rounded-full bg-page-bg px-3 py-1 text-sm font-semibold" data-zc-customfield-display-value>
+            {{ val | escape }}
+          </span>
+        {% endfor %}
+      </div>
+    {% elsif cf_field_type == 'url' %}
+      <span class="{{ cf_field_label_class }} whitespace-pre-wrap" data-zc-customfield-display-value>
+        <a href="{{ field.value | escape }}" class="text-link-color underline">
+          {{ field.hyper_text | default: field.value | escape }}
+        </a>
+      </span>
+    {% else %}
+      <span class="{{ cf_field_label_class }}" data-zc-customfield-display-value>
+        {{ field.value | escape }}
+      </span>
+    {% endif %}
+  </div>
+{% else %}
+  <div data-zc-customfield-container="{{ cf_field_type }}">
+    <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+      <p class="{{ cf_field_label_class }}">
+        {{ field.label | escape }}
+        {% if cf_mandatory %}<span class="text-error-color" aria-hidden="true"> *</span>{% endif %}
+      </p>
+      {% if field.help_text != blank %}
+        <div class="group relative ml-1 inline-flex items-center">
+          <span class="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-neutral-color text-xs" aria-hidden="true">?</span>
+          <span class="absolute left-6 top-0 z-10 hidden w-48 rounded bg-black p-2 text-xs text-white shadow-lg group-hover:block">{{ field.help_text | escape }}</span>
+        </div>
+      {% endif %}
+    </div>
+    <div
+      class="flex items-center border border-color px-3 transition-colors focus-within:border-primary-color"
+      style="border-radius: {{ cf_border_radius }}px;"
+    >
+      {% if cf_field_type == 'amount' %}
+        <span class="pr-2 text-sm">{{ currency.symbol | escape }}</span>
+      {% elsif cf_field_type == 'percent' %}
+        <span class="pr-2 text-sm">%</span>
+      {% endif %}
+      <input
+        id="{{ cf_field_input_id }}"
+        aria-label="{{ field.label | escape }}"
+        type="{{ cf_input_type }}"
+        {% if cf_text_placeholder != blank %}placeholder="{{ cf_text_placeholder | escape }}"{% endif %}
+        data-zc-default-value="{{ field.value | escape }}"
+        data-zc-field-type="{{ field.data_type | escape }}"
+        data-zc-label="{{ field.label | escape }}"
+        data-zc-custom-field-id="{{ field.customfield_id }}"
+        {% if cf_mandatory %}data-zc-validate="required"{% endif %}
+        value="{{ field.value | escape }}"
+        class="flex-1 bg-transparent py-2 text-sm outline-none"
+      />
+    </div>
+    {% if cf_mandatory %}
+      <p class="mt-1 hidden text-xs text-error-color" data-zc-field-error="{{ cf_field_input_id }}" role="alert">
+        {{ 'product_custom_fields.cannot_be_empty' | t }}
+      </p>
+    {% endif %}
+  </div>
+{% endunless %}

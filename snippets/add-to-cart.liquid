@@ -1,0 +1,36 @@
+{% liquid assign availableProduct = perProduct.initial_variant.available 
+    assign isQuickView = true
+    assign quotes_data_enabled = false
+    if store.customer_portal.enabled
+      assign quotes_data_enabled = quotesEnabled | default: org_meta.channel_preferences.is_quotes_enabled_in_storefront
+    endif
+%}
+
+{% if perProduct.initial_variant == null %}
+  {% assign availableProduct = perProduct.available %}
+{% endif %}
+
+{% unless isWishlistPage %}
+  {% assign isWishlistPage = false %}
+{% endunless %}
+
+{% render 'status-message',isQuickView: isQuickView %}
+<add-to-cart>
+  <script type="application/json" data-zc-product-json>{{ perProduct | json }}</script>
+  <form data-zc-theme-product-form data-zc-theme-product-quick-view="{{ productQuickView }}" data-zc-theme-wish-list="{{ isWishlistPage }}" data-zc-quotes-enabled="{{ quotes_data_enabled }}">
+    <input class="hidden" name="variant_id" type="text" value="{{variantId}}">
+      <button type="submit" {% if productQuickView %} data-zc-theme-quick-view-cart {% else %}data-zc-add-to-cart {% endif %} 
+        data-zc-available="{{ availableProduct }}" class="btn-primary btn-primary-color btn-medium-width btn-primary-hover flex gap-4 btn-wrapper-lg text-sm md:text-base px-3 items-center justify-center w-full {% if productQuickView %} py-5 {% elsif isCartPopup %} py-3 {% else %} py-4 {% endif %}{% unless availableProduct %}hidden{% endunless %}">
+        <span data-zc-theme-btn-text>{{ 'add_to_cart.add_to_cart' | t }}</span>
+        <span class="hidden" data-zc-theme-spinner>
+          {% comment %} {% render "icon-spinner" %} {% endcomment %}
+          <p>Loading...</p>
+        </span>
+      </button>
+      <button type="submit" {% if productQuickView %}data-zc-theme-quick-view-out-of-stock{% else %}data-zc-out-of-stock {% endif %} disabled
+        class="flex gap-4 btn-medium-width btn-wrapper-lg text-sm md:text-base px-3 items-center justify-center w-full disabled:cursor-not-allowed btn-primary btn-primary-color opacity-50 {% if productQuickView %} py-5 {% elsif isCartPopup %} py-3 {% else %} py-4 {% endif %} {% if availableProduct %}hidden{% endif %}">
+        {{ 'add_to_cart.out_of_stock' | t }}
+      </button>
+  </form>
+  <div data-zc-cart-popup class="absolute h[23rem] w-64 bg-slate-100 z-50 right-4 top-8"></div>
+</add-to-cart>

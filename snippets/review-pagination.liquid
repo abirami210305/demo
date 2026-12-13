@@ -1,0 +1,71 @@
+{% liquid assign total_pages = paginationNode.total_pages
+    assign current_page = paginationNode.current_page
+    assign per_page = paginationNode.per_page
+    assign page_param = paginationNode.page_param
+%}
+
+<pagination-bar>
+  <div class="py-8 md:py-10">
+    {% if current_page > 0 and per_page > 0 %}
+      <div class="flex flex-row justify-center items-center lg:flex-wrap {% if total_pages < 0 %}hidden{% endif %}">
+    
+        <button data-zc-theme-previous-page type="button"
+            class="px-2 lg:px-4 py-1 lg:py-2 mx-2 lg:mx-4 rounded-full heading-text-color {% if current_page == 1 %} cursor-not-allowed opacity-40 {% else %} cursor-pointer {% endif %}"
+            data-zc-theme-page="{{ current_page | minus: 1 }}"
+            data-zc-theme-current-page="{{ current_page }}"
+            data-zc-theme-total-pages="{{ total_pages }}"
+            {% if current_page == 1 %}disabled{% endif %}>
+            {{ "pagination.previous_btn" | t }}
+        </button>
+      
+        {% liquid assign length_count = 1
+          assign is_extra_dots_added = true
+          assign sub_total = total_pages | minus: 3
+          assign min_pages = 6
+        %}
+
+        {% if total_pages > min_pages %}
+          {% assign range_of_pages = total_pages | minus: current_page %}
+        {% else %}
+          {% assign  range_of_pages = total_pages %}
+        {% endif %}
+
+        {% if current_page == 1 %}
+          {% assign starting_page = 1 %}
+        {% elsif range_of_pages > min_pages and total_pages > min_pages %}
+          {% assign starting_page = current_page | minus: 1 %}
+        {% elsif range_of_pages <= min_pages and total_pages > min_pages %}
+          {% assign is_extra_dots_added = false %}
+          {% assign starting_page = total_pages | minus: min_pages | plus: 1 %}        
+        {% else %}
+          {% assign starting_page = 1 %}
+        {% endif %}
+        
+        {% for i in (starting_page..total_pages) %}
+          {% if length_count <= 3 %}
+              {% assign length_count = length_count | plus: 1 %}
+              {% render "review-page-number", pageParam: page_param, perPage: per_page, index: i, currentPage: current_page %}
+          {% elsif i > sub_total %}            
+              {% render "review-page-number", pageParam: page_param, perPage: per_page, index: i, currentPage: current_page %}
+          {% elsif is_extra_dots_added %}
+              {% assign is_extra_dots_added = false %}
+              <div class="w-9 h-9 lg:w-11 lg:h-11 text-4xl flex items-center justify-center cursor-pointer mx-2 heading-text-color">
+                  ...
+              </div>
+          {% endif %}
+        {% endfor %}
+      
+        <button data-zc-theme-next-page type="button"
+            class="px-2 lg:px-4 py-1 lg:py-2 mx-2 lg:mx-4 rounded-full heading-text-color {% if current_page == total_pages %} cursor-not-allowed opacity-40 {% else %} cursor-pointer {% endif %}"
+            data-zc-theme-page="{{ current_page | plus: 1 }}"
+            data-zc-theme-current-page="{{ current_page }}"
+            data-zc-theme-total-pages="{{ total_pages }}"
+            {% if current_page == total_pages %}disabled{% endif %}>
+            {{ "pagination.next_btn" | t }}
+        </button>
+      </div>
+    {% endif %}
+    
+  </div>
+</pagination-bar>
+

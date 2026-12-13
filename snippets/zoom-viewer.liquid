@@ -1,0 +1,41 @@
+<div data-zc-theme-lightbox class="fixed w-[90%] h-[90%] inset-0 bg-white flex items-center justify-center hidden opacity-0 translate-y-full transition-all duration-500 ease-out m-auto">
+    <div class="fixed inset-x-0 top-4 z-50 flex justify-end px-4">
+        <div class="flex space-x-4">
+            <button data-zc-theme-lightbox-close class="w-8 h-8 flex items-center justify-center rounded bg-white shadow font-bold cursor-pointer transform transition-transform duration-300 ease-in-out hover:scale-125" title="Close">
+                {% render 'icon-close' %}
+            </button>
+        </div>
+    </div>
+
+    <div class="flex w-full justify-around h-full items-center relative">
+        
+        <div class="w-[50%] overflow-auto relative flex justify-center">
+            <button data-zc-theme-lightbox-prev class="absolute left-8 top-1/2 transform -translate-y-1/2 bg-white rounded-full p-2 shadow cursor-pointer z-20 hover:bg-gray-200">
+                {% render 'icon-dark-left-arrow' %}
+            </button>
+
+            <img data-zc-theme-lightbox-main-image src="" alt="{{ 'product_details.zoomed_image' | t }}" class="lg:h-[37rem] w-auto min-w-full object-cover object-center transition-transform duration-500 ease-in-out cursor-zoom-in">
+
+            <button data-zc-theme-lightbox-next class="absolute right-8 top-1/2 transform -translate-y-1/2 bg-white rounded-full p-2 shadow cursor-pointer z-20 hover:bg-gray-200">
+                {% render 'icon-dark-right-arrow' %}
+            </button>
+
+             <div class="hidden md:block">
+                <div data-zc-theme-magnifier-window
+                    class="hidden w-[600px] h-[400px] border border-gray-300 overflow-hidden absolute left-full top-[40%] -translate-y-1/2 bg-white z-40 shadow-lg duration-1000 ease-in-out">
+                    <img data-zc-theme-magnifier-image class="absolute w-auto h-auto">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-1" data-zc-theme-lightbox-thumbnails>
+            {% for image in productImages %}
+                <picture class="block">
+                    {% assign thumbnail_image = image %}
+                    {% render 'image-resolutions', firstImage: thumbnail_image %}
+                    <img data-model-thumbnail data-zc-theme-lightbox-thumbnail src="{{ image.url }}" alt="{{ 'product_details.thumbnail_image' | t }}" height="100" loading="lazy" class="h-[100px] w-auto min-w-full object-cover object-center z-10 cursor-pointer">
+                </picture>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+{% render 'split-content-carousel-slide', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.split_content_carousel_slide.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:blocks.split_content_carousel_slide.settings.image.label",
+      "default": {
+        "url": "home_banner-979085840682501.webp",
+        "enable_customisation": true
+      }
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:blocks.split_content_carousel_slide.settings.image_position.label",
+      "default": {
+        "display_name": "t:blocks.split_content_carousel_slide.settings.image_position.options.left.label",
+        "value": "left"
+      },
+      "options": [
+        {
+          "label": "t:blocks.split_content_carousel_slide.settings.image_position.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:blocks.split_content_carousel_slide.settings.image_position.options.right.label",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "content_background",
+      "label": "t:blocks.split_content_carousel_slide.settings.content_background.label",
+      "default": "#FFFAF3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.split_content_carousel_slide.presets.default.name"
+    }
+  ]
+}
+{% endschema %}

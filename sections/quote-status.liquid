@@ -1,0 +1,12 @@
+<script src={{ "quote-status-453019453048963.js" | asset_url }} defer></script>
+
+{% assign quote_status = quote_status %}
+
+<quote-status>
+  <div data-zc-quote-success class="hidden">
+    {% render "quote-confirmation", quoteStatus: quote_request %}
+  </div>
+  <div data-zc-quote-error class="hidden">
+    {% render "quote-failure" %}
+  </div>
+</quote-status>

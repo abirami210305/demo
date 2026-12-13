@@ -1,0 +1,111 @@
+<script src={{ "pagination-649892338803334.js" | asset_url }} defer></script>
+
+{% liquid assign total_pages = paginationNode.total_pages
+    assign current_page = paginationNode.current_page
+    assign per_page = paginationNode.per_page
+    assign page_param = paginationNode.page_param
+%}
+
+<pagination-bar>
+  <div class="flex flex-col-reverse lg:relative gap-7 py-8 md:py-20">
+      <div class="flex flex-row justify-center items-center lg:flex-wrap">
+    
+        <!-- Prev Button -->
+        <button data-zc-theme-previous-page type="button" aria-label="Previous page"
+          class="px-2 lg:px-4 py-1 lg:py-2 mx-2 lg:mx-4 {% if current_page == 1 %} cursor-not-allowed opacity-50 pointer-events-none text-black {% else %} transition btn-secondary-color btn-secondary-hover {% endif %}"
+          data-zc-theme-current-page="{{ current_page }}"
+          data-zc-theme-total-pages="{{ total_pages }}"
+          {% if current_page == 1 %}disabled{% endif %}
+          onclick="window.location.href='?{{ page_param }}={{ current_page | minus: 1 }}&per_page={{ per_page }}'">
+          {% render "icon-left-arrow" %}
+        </button>
+      
+        {% liquid assign total = total_pages
+            assign current = current_page
+            assign page_window = 1
+        %}
+
+        <div class="pagination flex items-center justify-center flex-nowrap min-w-0">
+
+          {% assign max_pages_before_dots = page_window | times: 2 | plus: 2 %}
+          {% if total <= max_pages_before_dots %}
+            {% for i in (1..total) %}
+              {% render "pagination-number", pageParam: page_param, perPage: per_page, index: i, currentPage: current %}
+            {% endfor %}
+          {% else %}
+            {% liquid assign first_page = 1
+                assign last_page = total
+                assign last_visible_page = total | minus: 1 
+            %}
+
+            {% render "pagination-number", pageParam: page_param, perPage: per_page, index: first_page, currentPage: current %}
+
+            {% if current == 1 %}
+              {% liquid assign start_page = 2
+                  assign end_page = 3 %}
+            {% elsif current == total %}
+              {% liquid assign start_page = total | minus: 2
+                  assign end_page = total | minus: 1 %}
+            {% else %}
+              {% liquid assign start_page = current | minus: page_window
+                  assign end_page = current | plus: page_window %}
+            {% endif %}
+
+            {% if start_page < 2 %}
+              {% assign start_page = 2 %}
+            {% endif %}
+            {% if end_page > last_visible_page %}
+              {% assign end_page = last_visible_page %}
+            {% endif %}
+
+            {% if start_page > 2 %}
+              <div class="w-9 h-9 lg:w-11 lg:h-11 text-4xl flex items-center justify-center cursor-pointer mx-2 heading-text-color">
+                ...
+              </div>
+            {% endif %}
+
+            {% for i in (start_page..end_page) %}
+              {% render "pagination-number", pageParam: page_param, perPage: per_page, index: i, currentPage: current %}
+            {% endfor %}
+
+            {% if end_page < last_visible_page %}
+              <div class="w-9 h-9 lg:w-11 lg:h-11 text-4xl flex items-center justify-center cursor-pointer mx-2 heading-text-color">
+                ...
+              </div>
+            {% endif %}
+
+            {% render "pagination-number", pageParam: page_param, perPage: per_page, index: last_page, currentPage: current %}
+          {% endif %}
+        </div>
+
+      
+        <!-- Next Button -->
+        <button data-zc-theme-next-page type="button" aria-label="Next page"
+          class="px-2 lg:px-4 py-1 lg:py-2 mx-2 lg:mx-4 {% if current_page == total_pages %} cursor-not-allowed opacity-50 pointer-events-none text-black {% else %} transition btn-secondary-color btn-secondary-hover {% endif %}"
+          data-zc-theme-current-page="{{ current_page }}"
+          data-zc-theme-total-pages="{{ total_pages }}"
+          {% if current_page == total_pages %}disabled{% endif %}
+          onclick="window.location.href='?{{ page_param }}={{ current_page | plus: 1 }}&per_page={{ per_page }}'">
+          {% render "icon-right-arrow" %}
+        </button>
+      </div>
+    
+    
+    {% comment %} Per page product selection {% endcomment %}
+      <div class="relative lg:absolute lg:right-0 group w-28 md:w-32" data-zc-theme-per-page-container>
+        <button data-zc-theme-per-page-toggle type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pageList"
+          class="flex items-center gap-1 text-xs md:text-sm py-2 md:py-3 border btn-secondary-color w-full justify-center">
+          <span>{{ paginationNode.per_page }} {{ "pagination.per_page" | t }}</span>
+        </button>
+
+        <div id="pageList" data-zc-theme-page-list class="absolute w-28 md:w-32 shadow-lg lg:shadow-none z-50 top-[-8.23rem] md:top-[-9.23rem] hidden group-hover:block">
+          <ul role="listbox" aria-label="Results per page" class="w-full text-center text-xs md:text-sm border-x border-t btn-secondary-color bg-white bg-opacity-90 backdrop-blur-2xl">
+            <li data-zc-theme-pagination-page tabindex="0" role="option" class="cursor-pointer py-2 px-3 border-b btn-secondary-color btn-secondary-hover focus:outline-none focus-visible:bg-slate-100">10</li>
+            <li data-zc-theme-pagination-page tabindex="0" role="option" class="cursor-pointer py-2 px-3 border-b btn-secondary-color btn-secondary-hover focus:outline-none focus-visible:bg-slate-100">20</li>
+            <li data-zc-theme-pagination-page tabindex="0" role="option" class="cursor-pointer py-2 px-3 border-b btn-secondary-color btn-secondary-hover focus:outline-none focus-visible:bg-slate-100">50</li>
+            <li data-zc-theme-pagination-page tabindex="0" role="option" class="cursor-pointer py-2 px-3 btn-secondary-color btn-secondary-hover focus:outline-none focus-visible:bg-slate-100">100</li>
+          </ul>
+        </div>
+      </div>
+  </div>
+</pagination-bar>

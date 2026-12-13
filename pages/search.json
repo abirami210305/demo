@@ -1,0 +1,27 @@
+{
+  "layout": "theme",
+  "sections": {
+    "main": {
+      "type": "search-list",
+      "settings": {
+        "desktop_heading_size": {
+          "display_name": "Small",
+          "value": "text-xl"
+        },
+        "mobile_heading_size": {
+          "display_name": "Small",
+          "value": "text-lg"
+        },
+        "select_text_color": {
+          "display_name": "Heading text color",
+          "value": "heading-text-color"
+        },
+        "top_padding": 0,
+        "bottom_padding": 0
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

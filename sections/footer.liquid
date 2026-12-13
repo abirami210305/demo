@@ -1,0 +1,366 @@
+<app-footer class="mt-auto">
+  <footer class="iahe-original-footer" style="border-top:1px solid #d8dde3;background:#f7f8f9;color:#555;padding:22px max(18px,calc((100% - 1220px)/2));font:12px/1.6 Arial,Helvetica,sans-serif;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:14px;color:#17365d;">International Alliance of Healthcare Educators</strong><br>
+        11211 Prosperity Farms Road, Suite D325<br>
+        Palm Beach Gardens, FL 33410-3487<br>
+        P: 1-561-622-4334 | 1-800-311-9204<br>
+        F: 1-561-622-4771<br>
+        <a href="mailto:info@iahe.com" style="color:#1a568c;">info@iahe.com</a>
+      </div>
+      <div style="text-align:right;">
+        <div>Copyright © International Alliance of Healthcare Educators | All rights reserved</div>
+        <div><a href="https://www.iahe.com/" style="color:#1a568c;">Our Policies</a> &nbsp;|&nbsp; <a href="/account" style="color:#1a568c;">My Account</a></div>
+      </div>
+    </div>
+  </footer>
+</app-footer>
+{% schema %}
+{
+    "name": "t:sections.footer.name",
+    "tag": "section",
+    "class": "section",
+    "available_in": {"templates": ["footer-group"]},
+    "settings": [
+        {
+            "type": "color",
+            "id": "background_color",
+            "label": "t:sections.footer.settings.background_color.label",
+            "default": "#F7F8F9"
+        },
+        {
+            "type": "header",
+            "content": "t:sections.footer.section_alignment_title",
+            "meta": "mobile"
+        },
+        {
+            "type": "range",
+            "id": "mobile_top_margin",
+            "min": 0,
+            "max": 6,
+            "step": 1,
+            "unit": "rem",
+            "label": "t:sections.footer.settings.section_margin.top_margin.label",
+            "default": 3,
+            "meta": "mobile"
+        },
+        {
+            "type": "range",
+            "id": "mobile_bottom_margin",
+            "min": 0,
+            "max": 6,
+            "step": 1,
+            "unit": "rem",
+            "label": "t:sections.footer.settings.section_margin.bottom_margin.label",
+            "default": 3,
+            "meta": "mobile"
+        },
+        {
+            "type": "header",
+            "content": "t:sections.footer.section_alignment_title",
+            "meta": "desktop"
+        },
+        {
+            "type": "range",
+            "id": "desktop_top_margin",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "unit": "rem",
+            "label": "t:sections.footer.settings.section_margin.top_margin.label",
+            "default": 5,
+            "meta": "desktop"
+        },
+        {
+            "type": "range",
+            "id": "desktop_bottom_margin",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "unit": "rem",
+            "label": "t:sections.footer.settings.section_margin.bottom_margin.label",
+            "default": 5,
+            "meta": "desktop"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "image",
+            "name": "t:sections.footer.blocks.image.name",
+            "limit":1,
+            "settings":[
+                {
+                    "type": "header",
+                    "content": "t:sections.footer.name"
+                },
+                {
+                    "type": "select",
+                    "id": "display_priority",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.image.settings.display_priority.options.option__2.label",
+                            "value": "image"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.image.settings.display_priority.options.option__1.label",
+                            "value": "logo"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.image.settings.display_priority.label",
+                    "default": { "display_name": "t:sections.footer.blocks.image.settings.display_priority.default", "value": "image" }
+                },
+                {
+                    "type": "image_picker",
+                    "id": "logo_img",
+                    "label": "t:sections.footer.blocks.image.settings.label",
+                    "default": { "url": "footer-logo-216324768552277.webp" },
+                    "visible_if": "{{ block.settings.display_priority.value == 'image' }}"
+                },
+                {
+                    "type": "select",
+                    "id": "alignment",
+                    "options":[
+                        {
+                            "label": "t:sections.footer.blocks.image.settings.alignment.option__1.label",
+                            "value": "left"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.image.settings.alignment.option__2.label",
+                            "value": "center"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.image.settings.alignment.label",
+                    "default": { "display_name": "t:sections.footer.blocks.image.settings.alignment.default", "value": "left"}
+                },
+                {
+                    "type": "range",
+                    "id": "desktop_logo_width",
+                    "min": 20,
+                    "max": 180,
+                    "default": 180,
+                    "label": "t:sections.footer.blocks.image.settings.desktop_logo_width.label",
+                    "step": 1,
+                    "unit": "px",
+                    "meta": "desktop"
+                },
+                {
+                    "type": "range",
+                    "id": "mobile_logo_width",
+                    "min": 20,
+                    "max": 180,
+                    "default": 180,
+                    "label": "t:sections.footer.blocks.image.settings.mobile_logo_width.label",
+                    "step": 1,
+                    "unit": "px",
+                    "meta": "mobile"
+                }
+            ]
+        },
+        {
+            "type": "description",
+            "name": "t:sections.footer.blocks.description.name",
+            "limit": 2,
+            "settings":[
+                {
+                    "type": "header",
+                    "content": "t:sections.footer.name"
+                },
+                {
+                    "type": "richtext",
+                    "id": "description",
+                    "label": "t:sections.footer.blocks.description.settings.content.label",
+                    "default": "t:sections.footer.blocks.description.settings.content.default"
+                },
+                {
+                    "type": "select",
+                    "id": "select_text_color",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.description.settings.select_text_color.option__1.label",
+                            "value": "heading-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.description.settings.select_text_color.option__2.label",
+                            "value": "body-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.description.settings.select_text_color.option__3.label",
+                            "value": "alt-text-color"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.description.settings.select_text_color.label",
+                    "default": { "display_name": "t:sections.footer.blocks.description.settings.select_text_color.default", "value": "alt-text-color" }
+                },
+                {
+                    "type": "select",
+                    "id": "desktop_banner_description_size",
+                    "options": [
+                      {
+                        "label": "t:sections.footer.blocks.description.settings.desktop_description_size.options.option__1.label",
+                        "value": "text-sm"
+                      },
+                      {
+                        "label": "t:sections.footer.blocks.description.settings.desktop_description_size.options.option__2.label",
+                        "value": "text-base"
+                      }
+                    ],
+                    "label": "t:sections.footer.blocks.description.settings.desktop_description_size.label",
+                    "default": { "display_name": "t:sections.footer.blocks.description.settings.desktop_description_size.default", "value": "text-base"},
+                    "meta": "desktop"
+                },
+                {
+                    "type": "select",
+                    "id": "mobile_banner_description_size",
+                    "options": [
+                      {
+                        "label": "t:sections.footer.blocks.description.settings.mobile_description_size.options.option__1.label",
+                        "value": "text-sm"
+                      },
+                      {
+                        "label": "t:sections.footer.blocks.description.settings.mobile_description_size.options.option__2.label",
+                        "value": "text-base"
+                      }
+                    ],
+                    "label": "t:sections.footer.blocks.description.settings.mobile_description_size.label",
+                    "default": { "display_name": "t:sections.footer.blocks.description.settings.mobile_description_size.default","value": "text-sm"},
+                    "meta": "mobile"
+                }
+            ]
+        },
+        {
+            "type": "footer-contact",
+            "name": "t:sections.footer.blocks.contact.name",
+            "limit": 1,
+            "settings": [
+                {
+                    "type": "header",
+                    "content": "t:sections.footer.name"
+                },
+                {
+                    "type": "text",
+                    "id": "contact_title",
+                    "label": "t:sections.footer.blocks.contact.settings.title.label",
+                    "default": "t:sections.footer.blocks.contact.settings.title.default"
+                },
+                {
+                    "type": "richtext",
+                    "id": "contact_num",
+                    "label": "t:sections.footer.blocks.contact.settings.contact_number.label",
+                    "default": "t:sections.footer.blocks.contact.settings.contact_number.default"
+                },
+                { 
+                    "type": "header",
+                    "content":  "t:sections.footer.title.color"
+                },
+                {
+                    "type": "select",
+                    "id": "select_color",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_color.option__1.label",
+                            "value": "heading-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_color.option__2.label",
+                            "value": "body-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_color.option__3.label",
+                            "value": "alt-text-color"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.contact.settings.select_color.label",
+                    "default": { "display_name": "t:sections.footer.blocks.contact.settings.select_color.default", "value": "alt-text-color" }
+                },   
+                {
+                    "type": "select",
+                    "id": "select_contact_info_color",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_contact_info_color.option__1.label",
+                            "value": "heading-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_contact_info_color.option__2.label",
+                            "value": "body-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.contact.settings.select_contact_info_color.option__3.label",
+                            "value": "alt-text-color"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.contact.settings.select_contact_info_color.label",
+                    "default": { "display_name": "t:sections.footer.blocks.contact.settings.select_contact_info_color.default", "value": "alt-text-color" }
+                }
+            ]
+        },
+        {
+            "type": "footer-menu",
+            "name": "t:sections.footer.blocks.footer_menu.name",
+            "limit": 3,
+            "settings": [
+                {
+                    "type": "header",
+                    "content": "t:sections.footer.name"
+                },
+                {
+                    "type": "menu",
+                    "id": "footer_menu",
+                    "label": "t:sections.footer.blocks.footer_menu.settings.footer_menu.label",
+                    "default": {"display_name": "t:sections.footer.blocks.footer_menu.settings.footer_menu.default", "handle": "" }
+                },
+                { 
+                    "type": "header",
+                    "content":  "t:sections.footer.title.color"
+                },
+                {
+                    "type": "select",
+                    "id": "select_menu_color",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_color.option__1.label",
+                            "value": "heading-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_color.option__2.label",
+                            "value": "body-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_color.option__3.label",
+                            "value": "alt-text-color"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_color.label",
+                    "default": { "display_name": "t:sections.footer.blocks.footer_menu.settings.select_menu_color.default", "value": "alt-text-color" }
+                },   
+                {
+                    "type": "select",
+                    "id": "select_menu_item_color",
+                    "options": [
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_item_color.option__1.label",
+                            "value": "heading-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_item_color.option__2.label",
+                            "value": "body-text-color"
+                        },
+                        {
+                            "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_item_color.option__3.label",
+                            "value": "alt-text-color"
+                        }
+                    ],
+                    "label": "t:sections.footer.blocks.footer_menu.settings.select_menu_item_color.label",
+                    "default": { "display_name": "t:sections.footer.blocks.footer_menu.settings.select_menu_item_color.default", "value": "alt-text-color" }
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "t:sections.footer.name"
+        }
+    ]
+}
+{% endschema %}

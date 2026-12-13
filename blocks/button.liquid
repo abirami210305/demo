@@ -1,0 +1,40 @@
+{% comment %}
+  Theme block: button
+  Lives at theme/blocks/button.liquid in the theme bucket.
+  Rendered by {% render_blocks %} from any section that opts into @theme.
+  Sees only `block`, `section`, and globals — NOT the section's local variables.
+{% endcomment %}
+{% render 'theme-button-block', block: block %}
+
+{% schema %}
+{
+  "name": "Button",
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "banner_pg_url",
+      "label": "Button link",
+      "default": { "display_name": "All Products", "handle": "collections/all-products" }
+    },
+    {
+      "type": "select",
+      "id": "select_button_style",
+      "label": "Button style",
+      "default": { "display_name": "Primary", "value": "primary" },
+      "options": [
+        { "label": "Primary", "value": "primary" },
+        { "label": "Secondary", "value": "secondary" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Button" }
+  ]
+}
+{% endschema %}

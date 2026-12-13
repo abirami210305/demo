@@ -1,0 +1,65 @@
+{% liquid assign block_settings = testimonialBlock.settings
+    assign product_image_obj = block_settings.product_img_url
+    assign customer_image_obj = block_settings.customer_img_url
+    assign product_img = block_settings.product_img_url.url 
+    assign customer_img = block_settings.customer_img_url.url 
+    assign review_title_color = block_settings.review_title_color.value
+    assign customer_name_color = block_settings.customer_name_color.value
+    assign review_content_color = block_settings.review_content_color.value
+%}
+
+
+{% if product_img == null %}
+    {% assign product_img = 'no-image-648470868736026.webp' | asset_url %}
+{% endif %}
+{% if customer_img == null %}
+    {% assign customer_img = 'no-image-648470868736026.webp' | asset_url %}
+{% endif %}
+
+<div class="w-full {% if sectionSettings.testimonial_scrollbar.value != 'right' %} md:w-[689px] {% else %} md:w-[90%] {% endif %} flex-shrink-0 snap-start {% if block_settings.show_image == false %} flex items-center {% endif %}" {{ testimonialBlock.zcommerce_attributes }}>
+    <div class="flex flex-col items-center md:items-start md:flex-row gap-5 w-full {% if block_settings.content_alignment.value =="left" %} md:flex-row-reverse {% endif %} {% if block_settings.show_image == false %} justify-center {% endif %}">
+        {% if block_settings.show_image %}
+            <picture class="block h-[400px] w-full md:w-[45%] shrink-0 overflow-hidden">
+                {% render 'image-resolutions', firstImage: product_image_obj %}
+                <img src="{{ product_img }}" alt="{{ block_settings.review_title | default: block_settings.customer_name | default: 'Customer testimonial' | escape }}" height="400" loading="lazy" class="h-full w-full object-center">
+            </picture>
+        {% endif %}
+        <div class="md:w-[55%] flex flex-col gap-3 items-center md:items-start m-4">
+            <div class="text-center md:text-start">
+                {% if block_settings.show_title %}
+                    <h4 class="font-medium {{ block_settings.mobile_title_size.value }} md:{{ block_settings.desktop_title_size.value }} {% if review_title_color == 'heading-text-color' %} heading-text-color {% elsif review_title_color == 'body-text-color'%} body-text-color {% else %} alt-text-color {% endif %}">{{ block_settings.review_title }}</h4>
+                {% endif %}
+                <p class="font-light {{ block_settings.mobile_review_size.value }} md:{{ block_settings.desktop_review_size.value }} mx-4 md:mx-0 my-2 line-clamp-5 text-ellipsis {% if review_content_color == 'heading-text-color' %} heading-text-color {% elsif review_content_color == 'body-text-color'%} body-text-color {% else %} alt-text-color {% endif %}">{{ block_settings.customer_review }}</p>
+            </div>
+            <div>
+                {% assign rating = block_settings.review_rating | plus: 0 %}
+                {% for i in (1..5) %}
+                    {% assign diff = rating | minus: i | plus: 1 %}
+                    {% if diff >= 1 %}
+                        {% assign percent = 100 %}
+                    {% elsif diff > 0 %}
+                        {% assign percent = diff | times: 100 | round %}
+                    {% else %}
+                        {% assign percent = 0 %}
+                    {% endif %}
+                    {% render "average-rating-stars", percent: percent, index: i %}
+                {% endfor %}
+            </div>
+            {% if block_settings.show_customer_name %}
+                <div class="flex flex-row gap-4 items-center my-6 md:my-0 md:mt-10">
+                    <picture class="block max-h-12 aspect-[1/1] rounded-full overflow-hidden">
+                        {% render 'image-resolutions', firstImage: customer_image_obj %}
+                        <img src="{{ customer_img }}" alt="{{ block_settings.customer_name | default: 'Customer' | escape }}" height="48" loading="lazy" class="h-full w-full object-center rounded-full">
+                    </picture>
+                    <div class="flex flex-col gap-1">
+                        <h5 class="font-medium {{ block_settings.mobile_customer_name_size.value }} md:{{ block_settings.desktop_customer_name_size.value }} {% if customer_name_color == 'heading-text-color' %} heading-text-color {% elsif customer_name_color == 'body-text-color'%} body-text-color {% else %} alt-text-color {% endif %}">{{ block_settings.customer_name }}</h5>
+                        <div class="flex items-center gap-2">
+                            {% render "icon-verified" %}
+                            <p class="text-xs font-light">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

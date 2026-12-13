@@ -1,0 +1,12 @@
+{
+  "layout": "accounts",
+  "sections": {
+    "account-tab": {
+      "type": "account-tab-navigation"
+    },
+    "profile": {
+      "type": "account-profile"
+    }
+  },
+  "order": ["account-tab", "profile"]
+}

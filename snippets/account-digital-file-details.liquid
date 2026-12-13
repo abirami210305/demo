@@ -1,0 +1,61 @@
+{% comment %}
+  Renders digital download details bar for an order line item.
+  Accepts:
+    item — line item with has_digital_files / digital_file_details
+    entity_type — 'salesorder' | 'cart'
+    entity_id — salesorder_id (portal); guest cart_id is read from /orders/{cart_id} path (or ?cart_id=) in JS
+{% endcomment %}
+{% if item.has_digital_files and item.digital_file_details %}
+  {% assign digital_details = item.digital_file_details %}
+  {% assign download_available = false %}
+  {% if digital_details.has_sent_download_link and digital_details.link_status == 'active' %}
+    {% assign download_available = true %}
+  {% endif %}
+
+  {% if digital_details.download_limit == blank or digital_details.download_limit == 0 %}
+    {% assign remaining_downloads_label = 'accounts.digital_files.unlimited' | t %}
+  {% else %}
+    {% assign remaining_downloads = digital_details.download_limit | minus: digital_details.download_count %}
+    {% if remaining_downloads < 0 %}
+      {% assign remaining_downloads = 0 %}
+    {% endif %}
+    {% assign remaining_downloads_label = remaining_downloads %}
+  {% endif %}
+
+  {% assign digital_variant_id = item.variant_id | default: item.item_id %}
+
+  <div class="digital-download-details mt-4 w-full flex flex-col sm:flex-row sm:items-center sm:flex-wrap gap-3 sm:gap-x-0 sm:gap-y-2 px-4 py-3 rounded bg-[color:var(--color-background-secondary,#F5F6FB)] text-sm">
+    <p class="sm:pr-4">
+      {{ 'accounts.digital_files.remaining_download_count' | t }} :
+      <span class="font-semibold">{{ remaining_downloads_label }}</span>
+    </p>
+
+    {% if digital_details.expire_date_formatted != blank %}
+      <span class="hidden sm:block w-px h-5 bg-[color:var(--color-border,#D1D5DB)] mx-4 shrink-0" aria-hidden="true"></span>
+      <p class="sm:pr-4">
+        {{ 'accounts.digital_files.link_expires_on' | t }} :
+        <span class="font-semibold">{{ digital_details.expire_date_formatted }}</span>
+      </p>
+    {% endif %}
+
+    <span class="hidden sm:block w-px h-5 bg-[color:var(--color-border,#D1D5DB)] mx-4 shrink-0" aria-hidden="true"></span>
+    <div class="sm:pl-0">
+      {% if download_available %}
+        <button
+          type="button"
+          class="inline-flex items-center justify-center text-sm font-medium leading-none tracking-wide transition-colors duration-300 cursor-pointer underline text-blue-600 hover:text-blue-800"
+          data-digital-download
+          data-line-item-id="{{ item.line_item_id }}"
+          data-variant-id="{{ digital_variant_id }}"
+          data-file-name="{{ item.name | escape }}"
+          data-entity-type="{{ entity_type }}"
+          data-entity-id="{{ entity_id }}"
+        >
+          {{ 'accounts.digital_files.download_digital_files' | t }}
+        </button>
+      {% else %}
+        <p class="font-medium text-red-600">{{ 'accounts.digital_files.download_unavailable' | t }}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,454 @@
+<style>
+.iahe-directory-list{border-top:1px solid #ddd}
+.iahe-directory-row{padding:10px 0;border-bottom:1px solid #ddd}
+.iahe-directory-row>a{font-size:16px;font-weight:600;color:#1a568c;text-decoration:none}
+.iahe-directory-row>p{margin:4px 0 0;color:#444;font-size:13px;line-height:1.5}
+.iahe-classic-products [data-zc-product] .product-card{display:flex;flex-direction:row;align-items:flex-start;min-height:0;height:auto;border:0;border-bottom:1px solid #ddd;border-radius:0;box-shadow:none;padding:12px 0;gap:16px}
+.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:112px;min-width:112px;height:112px!important;max-height:112px;flex:none}
+.iahe-classic-products [data-zc-product] .product-card picture img{width:100%;height:100%;min-width:0;object-fit:contain!important}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child{padding:0!important;flex:1;min-width:0}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:first-child{font-size:15px;line-height:1.4;min-height:0;white-space:normal;display:block}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>p:nth-child(2){font-size:13px;line-height:1.5;white-space:normal;display:block}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>div:nth-child(3){display:none}
+.iahe-classic-products [data-zc-product] .product-card>div:last-child>div:nth-child(4){margin-top:4px}
+.iahe-classic-products [data-zc-product] product-quick-view{display:none}
+@media(max-width:520px){.iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:82px;min-width:82px;height:90px!important;max-height:90px}}
+</style>
+<script src={{ "expand-options-794563328731624.js" | asset_url }} defer></script>
+<script type="module" src={{ "add-to-cart-754294724053178.js" | asset_url }} defer></script>
+<script src={{ "quantity-counter-750955858487466.js" | asset_url }} defer></script>
+<script type="module" src={{ "product-filter-26034401910997.js" | asset_url }} defer></script>
+<script src={{ "filter-sidebar-982708186447555.js" | asset_url }} defer></script>
+<script type="module" src={{ "product-sort-483186785350283.js" | asset_url }} defer></script>
+{% liquid
+  assign portal_enabled = store.customer_portal.enabled
+  assign wishlist_enabled = false
+  if portal_enabled and store.preferences.is_wishlist_enabled
+    assign wishlist_enabled = true
+  endif
+  assign quotes_enabled = false
+  if portal_enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront
+    assign quotes_enabled = true
+  endif
+%}
+{% if quotes_enabled %}
+<script type="module" src={{ "request-quote-81873618054835.js" | asset_url }} defer></script>
+{% endif %}
+{% if wishlist_enabled %}
+<script type="module" src={{ "product-wishlist-846116174922664.js" | asset_url}} defer></script>
+{% endif %}
+
+{% liquid assign section_settings = section.settings
+    assign page_name = section_settings.page_type
+    assign layout_type = section_settings.layout_type
+    assign template_style = section_settings.template_style.value | default: 'standard'
+    assign desktop_heading_size= section_settings.desktop_heading_size.value
+    assign mobile_heading_size= section_settings.mobile_heading_size.value
+    assign text_color = section_settings.select_text_color.value
+%}
+{% comment %} fixed: collection pages use collection.filters (same product-list filters as category) {% endcomment %}
+{% if collection %}
+    {% liquid
+        assign page_type = collection
+        assign page_title = page_type.title
+        assign filter_objects = page_type.filters
+        assign product_count = page_type.products.size
+        assign list_resource_type = 'collection'
+        assign list_resource_id = collection.id
+    %}
+{% else %}
+    {% liquid
+        assign page_type = category
+        assign page_title = page_type.name
+        assign filter_objects = page_type.filters
+        assign product_count = page_type.products.size
+        assign list_resource_type = 'category'
+        assign list_resource_id = category.id
+    %}
+{% endif %}
+
+<script class="filterData" data-zc-theme-filter-data>{{ filter_objects | json }}</script>
+<script defer> window.list_page_data = {{ page_type | json }}</script>
+
+{% render 'status-message', isQuickView: false %}
+
+<div data-zc-theme-page-loader class="hidden fixed inset-0 flex items-center justify-center bg-white bg-opacity-60 z-50">
+    <div class="flex items-center">
+        <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
+        {% render "icon-page-loader" %}
+    </div>
+</div> 
+
+<div
+  class="w-[90%] mx-auto page-max-width pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]"
+  {% if list_resource_id != blank %}
+    {% if list_resource_type == 'collection' %}
+      data-zc-collection-id="{{ list_resource_id }}"
+      data-zs-collection-id="{{ list_resource_id }}"
+    {% else %}
+      data-zc-category-id="{{ list_resource_id }}"
+      data-zs-category-id="{{ list_resource_id }}"
+    {% endif %}
+    data-zc-list-page-type="{{ list_resource_type }}"
+  {% endif %}
+>
+    <product-filter class="flex flex-col gap-0 md:gap-6 lg:gap-12 md:flex-row">
+        {% if layout_type.value == 'left-alignment' %}
+            {% if filter_objects.size > 0 and product_count > 0 %}
+                <div class="border-b md:border-b-0 md:border-r border-color md:w-[27%] py-5">
+                    {% render "product-filter", filterObjects: filter_objects, layoutType: layout_type, category: page_type %}
+                </div>
+            {% endif %} 
+        {% endif %}
+        <div class="w-full h-auto md:px-0 py-5">
+            <div class="border-b-0 md:border-b border-color flex w-full justify-between items-center pb-3">
+                <div class="filtered-tag-container md:flex flex-row-reverse justify-between py-3 items-center {% if layout_type.value == 'drawer' %} w-full {% endif %}" data-zc-theme-filtered-tag-container>
+                    {% if layout_type.value == 'drawer'  %}
+                        <div class="flex gap-5 max-md:w-full max-md:justify-between items-center mb-5 pb-5 md:mb-0 md:pb-0 md:border-b-0 border-b border-color">
+                            {% if filter_objects.size > 0 and product_count > 0 %}
+                                <button data-zc-theme-filter-btn aria-expanded="false" aria-controls="filterSidebar" aria-label="{{ 'product_list.filters_title' | t }}"
+                                    class="p-3 border-none cursor-pointer rounded-md btn-primary">
+                                    {{ 'product_list.filters_title' | t }}
+                                </button>
+                            {% endif %}
+                            {% if product_count > 0 and list_resource_type != 'collection' %}
+                                {% render "product-sort", category: page_type %}
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="capitalize {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+                                {{ page_title }}
+                            </p>
+                            <div data-zc-theme-active-filters class="flex flex-col md:flex-row md:items-center items-start gap-3 md:gap-6 hidden w-full">
+                                <div class="flex flex-row items-center gap-2">
+                                    <p class="text-sm">{{ "product_list.filters_title" | t }} :</p>
+                                    <p data-zc-theme-clear-filter class="text-sm cursor-pointer">{{ "product_list.clear_filter" | t }}</p>
+                                </div>
+                                <div class="tag-container flex gap-4 flex-wrap rounded-full" data-zc-theme-tag-container></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="capitalize {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+                            {{ page_title }}
+                        </p>
+                        <div data-zc-theme-active-filters class="flex flex-col md:flex-row md:items-center items-start gap-3 md:gap-6 hidden w-full">
+                            <div class="flex flex-row items-center gap-2">
+                                <p class="text-black text-sm">{{ "product_list.filters_title" | t }} :</p>
+                                <p data-zc-theme-clear-filter class="text-sm cursor-pointer">{{ "product_list.clear_filter" | t }}</p>
+                            </div>
+                            <div class="tag-container flex gap-4 flex-wrap rounded-full" data-zc-theme-tag-container></div>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if layout_type.value == 'left-alignment' and list_resource_type != 'collection' %}
+                    <div class="max-md:hidden">
+                        {% if product_count > 0 %}
+                            {% render "product-sort", category: page_type %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            {% if layout_type.value == 'drawer' %}
+                {% if filter_objects.size > 0 and product_count > 0 %}
+                    <filter-sidebar>
+                        <div data-zc-theme-sidebar
+                                id="filterSidebar"
+                                class="bg-color fixed top-0 right-[-100%] shadow-lg z-50 transition-[right] duration-700 ease-in-out overflow-y-auto p-4 md:w-[30%] md:p-6 md:shadow-none md:overflow-visible h-full" aria-hidden='true'>
+                        {% render "product-filter", filterObjects: filter_objects ,layoutType: layout_type, category: page_type %}
+                        </div>
+
+                        <div data-zc-theme-overlay class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden"></div>
+                    </filter-sidebar>
+                {% endif %}
+            {% endif %}
+            <div data-zc-theme-product-list>
+                {% liquid
+                    assign is_workshop_context = false
+                    if template_style == 'workshop' or page_type.handle == 'workshops' or page_type.handle contains 'seminar' or page_type.handle contains 'workshop'
+                        assign is_workshop_context = true
+                    endif
+                    if list_resource_type == 'category' and page_type.ancestor_categories.size > 0
+                        for anc in page_type.ancestor_categories
+                            if anc.handle == 'workshops' or anc.handle contains 'seminar'
+                                assign is_workshop_context = true
+                            endif
+                        endfor
+                    endif
+                %}
+                {% if list_resource_type == 'category' %}
+                    {% if page_type.ancestor_categories.size > 0 %}
+                        <nav class="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 mt-3 mb-2" aria-label="Breadcrumb">
+                            <a href="/" class="text-[#1F3864] hover:underline">Home</a>
+                            {% for anc in page_type.ancestor_categories %}
+                                <span>&gt;</span>
+                                <a href="{{ anc.url }}" class="text-[#1F3864] hover:underline">{{ anc.name | escape }}</a>
+                            {% endfor %}
+                            <span>&gt;</span>
+                            <span class="font-semibold text-gray-700">{{ page_title | escape }}</span>
+                        </nav>
+                    {% endif %}
+
+                    {% if page_type.description != blank %}
+                        <div class="my-4 p-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 leading-relaxed">
+                            {{ page_type.description }}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% if page_type.subcategories.size > 0 %}
+                    <div class="iahe-directory-list mt-3 mb-6">
+                        {% for sub in page_type.subcategories %}
+                            <div class="iahe-directory-row">
+                                <a href="{{ sub.url }}">{{ sub.name | escape }}</a>
+                                {% if sub.description != blank %}<p>{{ sub.description | strip_html }}</p>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if template_style == 'subcategories_only' and page_type.subcategories.size > 0 %}
+                    {% comment %} Subcategories-focused template hides redundant flat product grid when subcategories exist {% endcomment %}
+                {% elsif is_workshop_context and page_type.subcategories.size > 0 %}
+                    {% comment %} Parent Workshops / Curriculum index hides raw placeholder grid underneath subcategories, matching shop.iahe.com {% endcomment %}
+                {% elsif product_count == 0 and page_type.subcategories.size == 0 %}
+                    <p class="filter-label text-lg font-medium capitalize cursor-pointer text-center m-[50px]">{{ "product_list.no_products" | t }}</p>
+                {% elsif product_count > 0 and is_workshop_context %}
+                    <div class="mt-6 flex flex-col gap-3">
+                        {% for perProduct in page_type.products %}
+                            {% assign w_var = perProduct.initial_variant %}
+                            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-md transition">
+                                <div class="flex-1 min-w-0">
+                                    <a href="{{ perProduct.url }}" class="font-bold text-base hover:underline block mb-1" style="color: #1F3864;">
+                                        {{ perProduct.title | escape }}
+                                    </a>
+                                    {% if perProduct.short_description != blank %}
+                                        <p class="text-xs text-gray-600 mt-1.5">{{ perProduct.short_description | strip_html | truncate: 320 }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-4 shrink-0">
+                                    {% unless w_var.channel_preferences.hide_price %}
+                                        <div class="text-lg font-bold" style="color: #1F3864;">
+                                            {{ w_var.price_formatted }}
+                                        </div>
+                                    {% endunless %}
+                                    <a href="{{ perProduct.url }}" class="px-4 py-2 rounded text-xs font-bold text-white whitespace-nowrap transition" style="background-color: #1F3864;">
+                                        Details
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% assign pagination_node = page_type.page_context %}
+                    {% render "pagination", paginationNode : pagination_node %}
+                {% elsif product_count > 0 %}
+                    {% if wishlist_enabled %}
+                    <product-wishlist class="iahe-classic-products flex flex-col gap-3 md:mt-8">
+                    {% else %}
+                    <div class="iahe-classic-products flex flex-col gap-3 md:mt-8">
+                    {% endif %}
+                        {% for perProduct in page_type.products %}
+                            {% render "product-card", perProduct: perProduct %}
+                        {% endfor %}
+                    {% if wishlist_enabled %}
+                    </product-wishlist>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                    {% assign pagination_node = page_type.page_context %}
+                    {% render "pagination", paginationNode : pagination_node %}
+                {% endif %}
+            </div>
+        </div>
+    </product-filter>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.product_list.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "category",
+      "collection"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.product_list.title.filter_layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_type",
+      "options": [
+        {
+          "label": "t:sections.product_list.settings.layout_type.option__1.label",
+          "value": "left-alignment"
+        },
+        {
+          "label": "t:sections.product_list.settings.layout_type.option__2.label",
+          "value": "drawer"
+        }
+      ],
+      "label": "t:sections.product_list.settings.layout_type.label",
+      "default": {
+        "display_name": "t:sections.product_list.settings.layout_type.default",
+        "value": "left-alignment"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_list.title.padding_title"
+    },
+    {
+      "type": "range",
+      "id": "top_padding",
+      "min": 0,
+      "max": 8,
+      "default": 0,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_list.settings.top_padding.label"
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding",
+      "default": 0,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_list.settings.bottom_padding.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_list.title.title"
+    },
+    {
+      "type": "select",
+      "id": "desktop_heading_size",
+      "options": [
+        {
+          "label": "t:sections.product_list.settings.desktop_heading_size.option__1.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.desktop_heading_size.option__2.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.desktop_heading_size.option__3.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.desktop_heading_size.option__4.label",
+          "value": "text-4xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.desktop_heading_size.option__5.label",
+          "value": "text-5xl"
+        }
+      ],
+      "label": "t:sections.product_list.settings.desktop_heading_size.label",
+      "default": {
+        "display_name": "t:sections.product_list.settings.desktop_heading_size.default",
+        "value": "text-2xl"
+      }
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_size",
+      "options": [
+        {
+          "label": "t:sections.product_list.settings.mobile_heading_size.option__1.label",
+          "value": "text-lg"
+        },
+        {
+          "label": "t:sections.product_list.settings.mobile_heading_size.option__2.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.mobile_heading_size.option__3.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.mobile_heading_size.option__4.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.product_list.settings.mobile_heading_size.option__5.label",
+          "value": "text-4xl"
+        }
+      ],
+      "label": "t:sections.product_list.settings.mobile_heading_size.label",
+      "default": {
+        "display_name": "t:sections.product_list.settings.mobile_heading_size.default",
+        "value": "text-lg"
+      }
+    },
+    {
+      "type": "select",
+      "id": "template_style",
+      "label": "Category Layout Template",
+      "default": {
+        "display_name": "Standard Category + Products",
+        "value": "standard"
+      },
+      "options": [
+        {
+          "label": "Standard Category + Products",
+          "value": "standard"
+        },
+        {
+          "label": "Workshop Curriculums & Schedules",
+          "value": "workshop"
+        },
+        {
+          "label": "Subcategories Directory Focus",
+          "value": "subcategories_only"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "select_text_color",
+      "options": [
+        {
+          "label": "t:sections.product_list.settings.select_text_color.option__1.label",
+          "value": "heading-text-color"
+        },
+        {
+          "label": "t:sections.product_list.settings.select_text_color.option__2.label",
+          "value": "body-text-color"
+        },
+        {
+          "label": "t:sections.product_list.settings.select_text_color.option__3.label",
+          "value": "alt-text-color"
+        }
+      ],
+      "label": "t:sections.product_list.settings.select_text_color.label",
+      "default": {
+        "display_name": "t:sections.product_list.settings.select_text_color.default",
+        "value": "body-text-color"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_list.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

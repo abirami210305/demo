@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    {% assign seo_description = seo.description | default: page_description %}
+    {% assign seo_keywords = seo.keywords %}
+    {% assign seo_image = store.social_preview.url | default: store.logo.url | default: store.favicon.url %}
+    {% if seo_image == blank or seo_image == '?' or seo_image == null %}
+      {% assign seo_image = '' %}
+    {% endif %}
+    {% assign og_title = page_title | default: store.name %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ store.name | escape }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ og_title | escape }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ og_title | escape }}">
+    {% if seo_description != blank %}
+      <meta name="description" content="{{ seo_description | escape }}">
+      <meta property="og:description" content="{{ seo_description | escape }}">
+      <meta name="twitter:description" content="{{ seo_description | escape }}">
+    {% endif %}
+    {% if seo_keywords != blank %}
+      <meta name="keywords" content="{{ seo_keywords | escape }}">
+    {% endif %}
+    {% if seo_image != blank %}
+      <meta property="og:image" content="{{ seo_image | escape }}">
+      <meta name="twitter:image" content="{{ seo_image | escape }}">
+    {% endif %}
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if store.favicon.url != blank and store.favicon.url != '?' %}
+      {% assign fav_small = store.favicon.url %}
+      {% assign fav_large = store.favicon.url %}
+      {% for res in store.favicon.resolutions %}
+        {% if res.format == "png" and res.width == 320 %}{% assign fav_small = res.url %}{% endif %}
+        {% if res.format == "png" and res.width == 640 %}{% assign fav_large = res.url %}{% endif %}
+      {% endfor %}
+      <link rel="icon" type="image/png" sizes="any" href="{{ fav_small }}">
+      <link rel="apple-touch-icon" href="{{ fav_small }}">
+      {% capture fav_manifest_json %}{"name":"IAHE","short_name":"IAHE","theme_color":"#17365D","background_color":"#FFFFFF","display":"standalone","icons":[{"src":"{{ fav_small }}","type":"image/png","sizes":"192x192"},{"src":"{{ fav_large }}","type":"image/png","sizes":"512x512"}]}{% endcapture %}
+      <link rel="manifest" href="data:application/manifest+json,{{ fav_manifest_json | strip | url_encode }}">
+    {% endif %}
+    <meta name="theme-color" content="#17365D">
+    <link rel="stylesheet" href="{{ "style-988067530062913.css" | asset_url }}">
+    <script>
+      try {
+        if (sessionStorage.getItem('zc_customer_pricebook_active') === '1') {
+          document.documentElement.setAttribute('data-zc-pricebook-pending', '');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="{{ "theme-settings-848487308033991.css" | asset_url }}">
+    <link rel="stylesheet" href="https://webfonts.zoho.com/css?family=Cormorant+Garamond:300,400,500,600,700">
+    <link rel="stylesheet" href="https://webfonts.zoho.com/css?family=Montserrat:300,400,500,600,700,800,900">
+    <link rel="stylesheet" href="https://webfonts.zoho.com/css?family=Poppins:100,300,400,500,600,700,800,900">
+    <link rel="stylesheet" href="https://webfonts.zoho.com/css?family=Lora:400,400i,700,700i/Arvo:400,400i,700,700i/Roboto+Slab:400,500,600,700/Source+Serif+Pro:400,400i,600,600i,700,700i,900/Courier+Prime:400,400i,700,700i">
+    <script src="{{ 'zc-storefront-events-297651461783509.js' | asset_url }}" defer></script>
+    <script type="module" src="{{ 'network-adapter-517015353411905.js' | asset_url }}" defer></script>
+    <script type="module" src="{{ 'customer-price-list-823324461596803.js' | asset_url }}" defer></script>
+    <script type="module" src="{{ "analytics-412797759991036.js" | asset_url }}" defer></script>
+    <script src="{{ "components-library.iife-936338668599805.js" | asset_url }}" defer></script>
+    <script src="{{ "img-lazy-loader-697767745324844.js" | asset_url }}" defer></script>
+    <script src="{{ "scroll-to-fadein-567093656739879.js" | asset_url }}" defer></script>
+    <script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+    {{ scripts }}
+    <title>
+      {{ page_title }}
+      {% if collection %}
+        {% assign current_pg = collection.page_context.current_page %}
+        {% if current_pg != 1 %}&ndash; Page {{ current_pg }}{% endif %}
+      {% endif %}
+      {% if store.name == null and page_title == null %}
+        Home
+      {% endif %}
+      {% if store.name %}
+        {% unless page_title contains store.name %}
+         {% if page_title != blank %} &ndash; {% endif %} {{ store.name }}
+        {% endunless %}
+      {% endif %}
+    </title>
+    {{ content_for_header }}
+  </head>
+  <body>
+    <a class="skip-to-main-content" href="#main-content">{{ "accessibility.skip_to_content" | t }}</a>
+    {{ content_for_body }}
+    {% render "cookie-bar" %}
+    {% render "status-message" %}
+    <div id="siteHeader" data-zc-theme-site-header class="sticky inset-x-0 top-0 z-50 flex w-full flex-col">
+      {% sections 'header-group' %}
+    </div>
+
+    <main id="main-content" tabindex="-1" class="flex-grow flex flex-col">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/checkout" } },
+                { "not": { "selector_matches": ".no-prerender" } },
+                { "not": { "selector_matches": "[rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+    <footer class="w-full whitespace-normal break-words">
+      {{ content_for_footer }}
+    </footer>
+
+    {% render 'theme-settings' %}
+  </body>
+</html>

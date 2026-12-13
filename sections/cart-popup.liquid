@@ -1,0 +1,31 @@
+{% liquid assign cart = cart
+    assign last_index = cart.items.size | minus: 1
+    assign line_item = cart.items[last_index]
+    assign cart_img = line_item.product.cover_media
+    assign cart_img_url = cart_img.url
+%}
+
+{% if cart_img_url == '?' or cart_img_url == '' or cart_img_url == null %}
+    {% assign cart_img_url = "no-image-648470868736026.webp" | asset_url %}
+{% endif %}
+
+<div class="relative m-3">
+    <span class="p-1 bg-black absolute rounded-full right-0 -top-1" data-zc-theme-popup-close>
+        {% render "icon-search-close" %}
+    </span>
+    <div class="flex flex-col">
+        <div>
+            <picture>
+                {% render "image-resolutions", firstImage: cart_img  %}
+                <img src="{{ cart_img_url }}" class="h-60 w-auto min-w-full object-cover object-center">
+            </picture>
+        </div>
+        <p class="text-ellipsis whitespace-nowrap overflow-hidden my-3">{{ line_item.selected_variant.title }}</p>
+        <a href="/cart" class="flex gap-3 items-center justify-center btn-primary btn-primary-color btn-primary-hover p-3 cursor-pointer">{{ "add_to_cart.view_cart" | t }}
+        </a>
+        <div class="flex gap-2 items-center justify-center py-3">
+            <span>{% render "icon-check-square" %}</span>
+            <p data-zc-cart-message class="text-sm text-green-700"></p>
+        </div>
+    </div>
+</div>

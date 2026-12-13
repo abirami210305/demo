@@ -1,0 +1,11 @@
+{% liquid
+  assign reviews = reviews | default: product.product_reviews
+  assign reviews_enabled = false
+  if store.preferences.is_product_reviews_enabled == true
+    assign reviews_enabled = true
+  endif
+%}
+
+{% if reviews_enabled %}
+  {% render "review-list", reviews: reviews, product: product %}
+{% endif %}

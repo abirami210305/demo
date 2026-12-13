@@ -1,0 +1,21 @@
+{% liquid
+  assign show_specifications = false
+  if store.preferences.product_specifications_enabled and product.specification_group and product.specification_group.size > 0
+    assign show_specifications = true
+  endif
+%}
+<div class="py-4 {% if show_specifications %}border-t{% else %}border-y{% endif %} border-color {% if product.description =="" or product.description == null  %} hidden {% endif %}">
+    <div class="flex flex-col" data-zc-theme-expand-options>
+      <button type="button" data-zc-theme-trigger class="flex items-center justify-between w-full cursor-pointer"
+        aria-expanded="false" aria-controls="product-info-descp-{{ product.id }}">
+        <span class="flex gap-3 font-semibold text-base items-center">{{ block_settings.title }}</span>
+        <div class="p-2 text-xl">
+          <span data-zc-theme-expand-option class="w-5 h-5">{% render "icon-plus-black" %}</span>
+          <span data-zc-theme-collapse-option class="hidden">{% render 'icon-minus-black' %}</span>
+        </div>
+      </button>
+      <div id="product-info-descp-{{ product.id }}" data-zc-theme-descp class="max-h-0 opacity-0 overflow-hidden">
+         <div class="prose font-light pt-4">{{ descp }}</div>
+      </div>
+    </div>
+</div>

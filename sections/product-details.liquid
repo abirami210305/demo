@@ -1,0 +1,940 @@
+<script src={{"status-message-737031601788875.js" | asset_url}} defer></script>
+<script type="module" src={{"add-to-cart-754294724053178.js" | asset_url}} defer></script>
+<script src={{"quantity-counter-750955858487466.js" | asset_url}} defer></script>
+<script src={{"shimmer-effect-975818950088452.js" | asset_url}} defer></script>
+<script src={{"product-images-625107232447030.js" | asset_url}} defer></script>
+<script src={{"variant-radios-413818916608331.js" | asset_url}} defer></script>
+<script src={{"expand-options-794563328731624.js" | asset_url}} defer></script>
+{% liquid
+  assign portal_enabled = store.customer_portal.enabled
+  assign wishlist_enabled = false
+  if portal_enabled and store.preferences.is_wishlist_enabled
+    assign wishlist_enabled = true
+  endif
+  assign quotes_enabled = false
+  if portal_enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront
+    assign quotes_enabled = true
+  endif
+%}
+{% if wishlist_enabled %}
+<script type="module" src={{"product-wishlist-846116174922664.js" | asset_url}} defer></script>
+{% endif %}
+{% if quotes_enabled %}
+<script type="module" src={{"request-quote-81873618054835.js" | asset_url}} defer></script>
+{% endif %}
+<script type="module" src={{"product-coupons-129884093745296.js" | asset_url}} defer></script>
+<script src="{{ 'custom-fields-760170318385828.js' | asset_url }}" defer></script>
+<script src="{{ 'custom-fields-accordion-226937374862796.js' | asset_url }}" defer></script>
+
+<script defer>
+  window.product_data = {{ product | json }}
+</script>
+
+{% liquid assign section_settings = section.settings
+  assign template_mode = section_settings.template_mode.value | default: 'standard'
+  assign variant_id = product.initial_variant.id
+  assign product_id = product.id
+  assign is_cart_popup = true
+  assign product_availability = product.initial_variant.available
+  assign coupon_settings = store.preferences.coupon_settings
+  assign show_coupons_on_product = true
+  if coupon_settings != blank and coupon_settings.show_product_page == false
+    assign show_coupons_on_product = false
+  endif
+  assign coupon_currency_symbol = currency.symbol | default: ''
+  assign channel_prefs = product.initial_variant.channel_preferences
+  assign hide_price = channel_prefs.hide_price
+  assign hide_add_to_cart = channel_prefs.hide_add_to_cart
+  assign show_add_to_quote = false
+  if quotes_enabled
+    if channel_prefs == blank or channel_prefs.show_add_to_quote
+      assign show_add_to_quote = true
+    endif
+  endif
+  assign show_purchase_quantity = true
+  if hide_add_to_cart and show_add_to_quote == false
+    assign show_purchase_quantity = false
+  endif
+%}
+
+{% liquid
+  assign first_variant = blank
+  if product.variants.size > 0
+    assign first_variant = product.variants | first
+  endif
+
+  assign cover_media = blank
+  assign cover_url = blank
+
+  if product.cover_media != blank and product.cover_media.url != blank and product.cover_media.url != '?'
+    assign cover_media = product.cover_media
+    assign cover_url = product.cover_media.url
+  elsif first_variant != blank
+    if first_variant.cover_media != blank and first_variant.cover_media.url != blank and first_variant.cover_media.url != '?'
+      assign cover_media = first_variant.cover_media
+      assign cover_url = first_variant.cover_media.url
+    else
+      assign media_item = first_variant.media | first
+      if media_item != blank and media_item.url != blank and media_item.url != '?'
+        assign cover_media = media_item
+        assign cover_url = media_item.url
+      endif
+    endif
+  endif
+
+  assign gallery_media = blank
+  if product.media != blank and product.media.size > 0
+    assign gallery_media = product.media
+  elsif product.images != blank and product.images.size > 0
+    assign gallery_media = product.images
+  endif
+
+  assign gallery_first = gallery_media | first
+  if gallery_media == blank or gallery_first == blank or gallery_first.url == blank or gallery_first.url == '?'
+    assign gallery_media = blank
+    if first_variant != blank and first_variant.media.size > 0
+      assign gallery_media = first_variant.media
+    endif
+  endif
+%}
+{% liquid
+  assign has_real_image = true
+  if cover_url == blank
+    assign has_real_image = false
+    assign cover_url = 'no-image-648470868736026.webp' | asset_url
+  endif
+
+  assign effective_mode = template_mode
+  if effective_mode == 'standard'
+    if product.category.handle == 'workshops' or product.category.handle contains 'seminar'
+      assign effective_mode = 'workshop'
+    else
+      for anc in product.ancestor_categories
+        if anc.handle == 'workshops' or anc.handle contains 'seminar'
+          assign effective_mode = 'workshop'
+        endif
+      endfor
+    endif
+  endif
+
+  assign hide_empty_workshop_gallery = false
+  if effective_mode == 'workshop' and has_real_image == false
+    assign hide_empty_workshop_gallery = true
+  endif
+%}
+
+{% render 'status-message' ,isQuickView: false %}
+
+{% if product.initial_variant == null %}
+  {% assign product_availability = product.available %}
+{% endif %}
+
+{% comment %} style="background: linear-gradient(180deg, rgba(124, 86, 55, 0.4) 0%, rgba(255, 255, 255, 0.1) 35%);" {% endcomment %}
+<div
+  data-zc-product-detail-page
+  data-zc-product-id="{{ product_id }}"
+  data-zs-product-id="{{ product_id }}"
+  data-zc-theme-pdp-discount-suffix="{{ 'product_details.discount_off' | t | escape }}"
+>
+  <div class="w-[90%] pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem] mx-auto page-max-width">
+    <div class="flex items-center pt-16 pb-5 top-0 z-10 text-sm">
+      <a class="pr-1" href="/home">
+        <p>{{ 'common.home' | t }}</p>
+      </a>
+      <span class="px-2">/</span>
+      <p class="font-semibold break-words">{{ product.title | capitalize }}</p>
+    </div>
+    <div class="{% if hide_empty_workshop_gallery %}max-w-3xl mx-auto{% else %}flex flex-col md:grid md:grid-cols-2{% endif %} tracking-wide md:py-3 lg:py-6">
+      {% unless hide_empty_workshop_gallery %}
+      <div class="relative font-monserrat {% if section_settings.image_alignment.value == 'right' %}md:order-2{% endif %}">
+        <div class="image-container {% if section_settings.sticky_content_feature %} md:sticky {% endif %} md:top-28 lg:top-40" data-zc-theme-image-container>
+          <product-images class="overflow-visible">
+            <shimmer-effect class="flex flex-col gap-4 lg:gap-5 justify-center {% if gallery_media.size <= 1 %}items-center {% endif %} {% if section_settings.thumbnail_alignment.value == 'left' %} lg:flex-row-reverse {% endif %}">
+              <div class="relative lg:my-0 {% if section_settings.thumbnail_alignment.value == 'down' %} w-full {% else %} lg:min-w-0 lg:flex-1 {% endif %}">
+                <div class="img-loader hidden" data-zc-theme-img-loader></div>
+                <picture class="block overflow-hidden">
+                  {% render 'image-resolutions', firstImage: cover_media %}
+                  <img data-zc-theme-active-image src="{{ cover_url }}" class="h-[380px] lg:h-[37rem] w-full object-center media card" alt="{{ "common.alt_image" | t }}">
+                </picture>
+                {% if gallery_media.size > 1 %}
+                  <button
+                    type="button"
+                    data-zc-theme-gallery-prev
+                    class="absolute left-4 top-1/2 z-[2] hidden h-10 w-10 -translate-y-1/2 flex items-center justify-center p-0 cursor-pointer btn-primary btn-primary-color btn-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    aria-label="{{ 'product_details.previous_image' | t }}"
+                  >
+                    {% render 'icon-product-widget-prev' %}
+                  </button>
+                  <button
+                    type="button"
+                    data-zc-theme-gallery-next
+                    class="absolute right-4 top-1/2 z-[2] flex h-10 w-10 -translate-y-1/2 items-center justify-center p-0 cursor-pointer btn-primary btn-primary-color btn-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    aria-label="{{ 'product_details.next_image' | t }}"
+                  >
+                    {% render 'icon-product-widget-next' %}
+                  </button>
+                {% endif %}
+              </div>
+              {% if section_settings.show_thumbnails %}
+                {% if gallery_media.size > 1 %}
+                  <div data-zc-theme-thumbnails-container class="flex flex-row {% if section_settings.thumbnail_alignment.value != 'down' %}lg:flex-col lg:w-[150px] lg:h-[37rem] lg:overflow-y-auto {% else %}w-full {% endif %} flex-shrink-0 gap-2 lg:gap-5 overflow-x-auto hide-scrollbar" aria-label="{{ 'product_details.thumbnails_label' | t }}">
+                    {% for image in gallery_media %}
+                        {% if image == null or image == '?' or image == '' %}
+                          {% assign image = "no-image-648470868736026.webp" | asset_url %}
+                        {% endif %}
+                        <div class="img-loader hidden" data-zc-theme-img-loader></div>
+                        <picture class="pdp-thumbnail box-border flex-shrink-0 overflow-hidden w-[70px] h-[80px] lg:w-[150px] lg:h-[170px]{% if forloop.first %} is-selected{% endif %}">
+                          {% assign thumbnail_image = image %}
+                          {% render 'image-resolutions', firstImage: thumbnail_image %}
+                          <img data-zc-theme-product-image fetchpriority="high" src="{{ image | image_url }}"
+                              width="70" height="80"
+                              tabindex="0" role="button" aria-label="{{ 'product_details.show_image' | t }} {{ forloop.index }}"
+                              class="thumbnail-image h-full w-full object-cover object-center cursor-pointer{% if forloop.first %} active{% endif %}"
+                              alt="{{ product.title | escape }}">
+                        </picture>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            </shimmer-effect>
+          </product-images>
+        </div>
+      </div>
+      {% endunless %}
+
+      <div class="py-5 md:py-0 md:px-6 flex flex-col justify-between md:block">
+          {% comment %} Displaying tag , share icon
+          <div class="flex {% if product.initial_variant.discount_percentage > 0 %} justify-between {% else %} justify-end {% endif %} items-center pb-5">
+            {% if product.initial_variant.discount_percentage > 0 %}
+              <div>
+                <span class="border text-xs px-4 py-2 btn-primary btn-primary-color">
+                  {{- product.initial_variant.discount_percentage }}
+                  {{ 'common.offer' | t -}}
+                </span>
+              </div>
+            {% endif %}
+            {% if store.social_profiles.size > 0 %}
+                <div class="md:block group">
+                  <div class="flex flex-row-reverse items-center border border-transparent group-hover:border-black transition rounded-lg">
+                    <span class="mx-2 icon-share cursor-pointer block">{% render 'icon-share' %}</span>
+                    <div class="py-2 opacity-0 group-hover:opacity-100">
+                      {% for socialMedia in store.social_profiles %}
+                        {% render "social-media", socialMedia: socialMedia %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+
+            {% endif %}
+          </div>
+          {% endcomment %}
+        <div class="flex flex-col gap-4">
+          {% if effective_mode == 'workshop' %}
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-[#1F3864] text-white">
+                IAHE Seminar / Workshop
+              </span>
+              {% if product.initial_variant.sku != blank %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700">
+                  Course ID: {{ product.initial_variant.sku | escape }}
+                </span>
+              {% endif %}
+              {% if product.initial_variant.is_stock_managed and product.initial_variant.available_stock > 0 %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-green-100 text-green-800">
+                  {{ product.initial_variant.available_stock | round }} Seats Available
+                </span>
+              {% elsif product_availability %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-green-100 text-green-800">
+                  Open for Registration
+                </span>
+              {% else %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-red-100 text-red-700">
+                  Registration Closed / Full
+                </span>
+              {% endif %}
+            </div>
+          {% elsif effective_mode == 'video' %}
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-[#2e7d32] text-white">
+                Online Video Program
+              </span>
+              {% if product.initial_variant.sku != blank %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700">
+                  SKU: {{ product.initial_variant.sku | escape }}
+                </span>
+              {% endif %}
+            </div>
+          {% endif %}
+          <p class="{{ section_settings.mobile_product_name_size.value }} md:{{ section_settings.desktop_product_name_size.value }} tracking-wider break-words md:w-125 font-light">
+            {{ product.title | capitalize}}
+          </p>
+          <p class="break-all w-full text-xs tracking-[0.5px] font-light">{{ product.short_description }}</p>
+          {% if effective_mode == 'video' %}
+            <div class="p-3.5 rounded-lg bg-[#f4f7fb] border border-[#d6e2f0] text-xs text-[#1F3864] leading-relaxed">
+              <strong>Digital Video Access:</strong> Streaming instructions and access details are provided after order confirmation. Compatible with desktop, tablet, and mobile browsers.
+            </div>
+          {% endif %}
+          {% comment %} Displaying price, label price and discount {% endcomment %}
+
+          {% if product.review_count > 0 %}
+          <div class="flex gap-5 items-center" data-zc-theme-overall-ratings>
+              <div class="flex gap-1">
+                  {% for i in (1..5) %}
+                      {% if i <= product.average_rating %}
+                          {% assign fill = "black" %}
+                          {% render "icon-rating-star", fill: fill %}
+                      {% else %}
+                          {% render "icon-rating-star" %}
+                      {% endif %}
+                  {% endfor %}
+              </div>
+              <p class="text-xs font-medium">{{ product.review_count }} Customer Reviews</p>
+          </div>
+          {% endif %}
+        </div>
+        <div class="py-6{% if hide_price %} hidden{% endif %}" data-zc-theme-pdp-price-row{% if hide_price %} aria-hidden="true"{% endif %}>
+          {% liquid
+            assign pdp_variant = product.initial_variant
+            assign pdp_has_discount = false
+            if pdp_variant.label_price > pdp_variant.price and pdp_variant.label_price > 0
+              assign pdp_has_discount = true
+            endif
+            assign pdp_discount_pct = 0
+            if pdp_has_discount and pdp_variant.discount_percentage
+              assign pdp_discount_pct = pdp_variant.discount_percentage | round
+            elsif pdp_has_discount and pdp_variant.label_price > 0
+              assign pdp_discount_pct = pdp_variant.label_price | minus: pdp_variant.price | times: 100.0 | divided_by: pdp_variant.label_price | round
+            endif
+          %}
+          <div class="flex items-center whitespace-nowrap gap-4" aria-live="polite" aria-atomic="true">
+            <span class="{{ section_settings.mobile_product_price_size.value }} md:{{ section_settings.desktop_product_price_size.value }} font-medium" data-zc-theme-current-price>
+              {{- pdp_variant.price_formatted }}
+            </span>
+            <span class="text-base md:text-2xl font-normal text-[#8E8E8E]{% unless pdp_has_discount %} hidden{% endunless %}" data-zc-theme-label-price {% unless pdp_has_discount %}aria-hidden="true"{% endunless %}>
+              <s data-zc-theme-actual-price>
+                {% if pdp_has_discount %}{{- pdp_variant.label_price_formatted -}}{% endif %}
+              </s>
+            </span>
+            <span
+              class="text-base md:text-2xl font-normal text-[#7C5637]{% unless pdp_has_discount and pdp_discount_pct > 0 %} hidden{% endunless %}"
+              data-zc-theme-discount-element
+              data-zc-discount-suffix="{{ 'product_details.discount_off' | t | escape }}"
+              {% unless pdp_has_discount and pdp_discount_pct > 0 %}aria-hidden="true"{% endunless %}
+            >{% if pdp_has_discount and pdp_discount_pct > 0 %}{{ pdp_discount_pct }}% {{ 'product_details.discount_off' | t }}{% endif %}</span>
+          </div>
+        </div>
+        <div
+          class="w-full min-w-0 max-w-full {% if hide_price %}hidden{% endif %}"
+          data-zc-theme-pdp-pricelist-row
+        >
+          {% render 'product-price-brackets', product: product, variant: pdp_variant %}
+        </div>
+        {% for perBlock in section.blocks %}
+          {% case perBlock.type %}
+            {% when 'product-variant-picker' %}
+              {% if product.options.size > 0 %}
+                <div {{ perBlock.zcommerce_attributes }}>
+                  {% comment %} Displaying variants {% endcomment %}
+                  {% render 'product-variant-picker', product: product, variantplacement: true %}
+                </div>
+              {% endif %}
+            {% when 'product-custom-fields' %}
+              {% if effective_mode == 'workshop' %}
+                <div class="mb-3 p-3 rounded-lg bg-[#eef4fb] border border-[#c6daf0] text-xs text-[#1F3864]">
+                  <strong>Workshop Attendee Details:</strong> Please complete any required participant or credential fields below before registering.
+                </div>
+              {% endif %}
+              {% render 'custom-fields', product: product, block: perBlock, currency: currency %}
+              {% comment %} quantity counter and add to cart button {% endcomment %}
+            {% when 'quantity-counter' %}
+              <div data-zc-quantity class="flex items-center gap-2 md:gap-4 border-t border-color" {{ perBlock.zcommerce_attributes }}>
+                {% if show_purchase_quantity %}
+                <div {% if product_quick_view == true %} data-zc-theme-quick-view-counter {% else %} data-zc-product-detail-counter {% endif %} class="flex flex-col my-4 gap-1{% unless product_availability or show_add_to_quote %} hidden{% endunless %}">
+                  {% render 'quantity-counter', isProductDetails: is_cart_popup %}
+                  <div class="hidden text-xs text-red-500" data-zc-theme-qty-error-msg>{{ "product_details.qtyErrorMsg" | t }}</div>
+                </div>
+                {% endif %}
+                {% unless hide_add_to_cart %}
+                <div class="w-full my-4">
+                  {% render "add-to-cart", isCartPopup: is_cart_popup, variantId: variant_id, organizationId: organizationId, 
+                    perProduct: product, quotesEnabled: quotes_enabled %}
+                </div>
+                {% endunless %}
+                {% if wishlist_enabled %}
+                  <product-wishlist>
+                    <div data-zc-variant-id="{{ variant_id }}">
+                      <button type="button" class="wishlist-removed border border-color py-4 px-4 rounded-full" aria-label="{{ 'common.toggle_wishlist' | t }}" aria-pressed="false">
+                        {% render 'icon-wishlist' %}
+                      </button>
+                    </div>
+                  </product-wishlist>
+                {% endif %}              
+              </div>
+            {% when 'request-quote' %}
+              {% if show_add_to_quote %}
+                <div class="w-full my-4">
+                  {% render "request-quote", isCartPopup: is_cart_popup, variantId: variant_id, perProduct: product, include_status_message: false %}
+                </div>
+              {% endif %}
+            {% when 'product-info' %}
+              {% liquid assign product_descp = product.description
+                assign block_setting = perBlock.settings
+              %}
+              <expand-options class="my-4" {{ perBlock.zcommerce_attributes }}>
+                {% render 'product-info', descp: product_descp, block_settings: block_setting %}
+              </expand-options>
+            {% when 'product-specifications' %}
+              <expand-options {{ perBlock.zcommerce_attributes }}>
+                {% render 'product-specifications', product: product, block: perBlock %}
+              </expand-options>
+            {% when 'product-coupons' %}
+              {% if show_coupons_on_product %}
+                <product-coupons
+                  class="hidden"
+                  {{ perBlock.zcommerce_attributes }}
+                  data-coupon-settings="{{ coupon_settings | json | escape }}"
+                  data-currency-symbol="{{ coupon_currency_symbol | escape }}"
+                  data-lbl-discount-off="{{ 'product_details.coupon_discount_value_off' | t | escape }}"
+                  data-lbl-minimum="{{ 'product_details.coupon_minimum_order' | t | escape }}"
+                  data-lbl-applicable="{{ 'product_details.coupon_applicable_above' | t | escape }}"
+                  data-lbl-offer-ends="{{ 'product_details.coupon_offer_ends_in' | t | escape }}"
+                  data-lbl-expired="{{ 'product_details.coupon_countdown_expired' | t | escape }}"
+                  data-lbl-hurry="{{ 'product_details.coupon_hurry_claimed' | t | escape }}"
+                  data-lbl-claimed="{{ 'product_details.coupon_claimed' | t | escape }}"
+                  data-lbl-code="{{ 'product_details.coupon_code_label' | t | escape }}"
+                >
+                  {% render 'product-coupons', productId: product_id %}
+                </product-coupons>
+              {% endif %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.product_details.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "template_mode",
+      "label": "Product Template Layout",
+      "default": {
+        "display_name": "Standard Product",
+        "value": "standard"
+      },
+      "options": [
+        {
+          "label": "Standard Product",
+          "value": "standard"
+        },
+        {
+          "label": "Workshop / Seminar",
+          "value": "workshop"
+        },
+        {
+          "label": "Online Video",
+          "value": "video"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_content_feature",
+      "label": "t:sections.product_details.settings.sticky_feature.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_details.product_name_title"
+    },
+    {
+      "type": "select",
+      "id": "desktop_product_name_size",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.desktop_product_name_size.option__1.label",
+          "value": "text-4xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_name_size.option__2.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_name_size.option__3.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_name_size.option__4.label",
+          "value": "text-xl"
+        }
+      ],
+      "label": "t:sections.product_details.settings.desktop_product_name_size.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.desktop_product_name_size.default",
+        "value": "text-3xl"
+      }
+    },
+    {
+      "type": "select",
+      "id": "mobile_product_name_size",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.mobile_product_name_size.option__1.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.mobile_product_name_size.option__2.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.mobile_product_name_size.option__3.label",
+          "value": "text-lg"
+        },
+        {
+          "label": "t:sections.product_details.settings.mobile_product_name_size.option__4.label",
+          "value": "text-base"
+        }
+      ],
+      "label": "t:sections.product_details.settings.mobile_product_name_size.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.mobile_product_name_size.default",
+        "value": "text-xl"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_details.thumbnail_title"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnails",
+      "label": "t:sections.product_details.settings.show_thumbnails.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "thumbnail_alignment",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.thumbnail_alignment.option__1.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.product_details.settings.thumbnail_alignment.option__2.label",
+          "value": "down"
+        }
+      ],
+      "label": "t:sections.product_details.settings.thumbnail_alignment.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.thumbnail_alignment.default",
+        "value": "left"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_details.product_price_title"
+    },
+    {
+      "type": "select",
+      "id": "desktop_product_price_size",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.desktop_product_price_size.option__1.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_price_size.option__2.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_price_size.option__3.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_price_size.option__4.label",
+          "value": "text-4xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.desktop_product_price_size.option__5.label",
+          "value": "text-5xl"
+        }
+      ],
+      "label": "t:sections.product_details.settings.desktop_product_price_size.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.desktop_product_price_size.default",
+        "value": "text-2xl"
+      }
+    },
+    {
+      "type": "select",
+      "id": "mobile_product_price_size",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.mob_product_price_size.option__1.label",
+          "value": "text-base"
+        },
+        {
+          "label": "t:sections.product_details.settings.mob_product_price_size.option__2.label",
+          "value": "text-lg"
+        },
+        {
+          "label": "t:sections.product_details.settings.mob_product_price_size.option__3.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.product_details.settings.mob_product_price_size.option__4.label",
+          "value": "text-2xl"
+        }
+      ],
+      "label": "t:sections.product_details.settings.mob_product_price_size.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.mob_product_price_size.default",
+        "value": "text-base"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_details.product_image_title"
+    },
+    {
+      "type": "select",
+      "id": "image_alignment",
+      "options": [
+        {
+          "label": "t:sections.product_details.settings.image_alignment.option__1.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.product_details.settings.image_alignment.option__2.label",
+          "value": "right"
+        }
+      ],
+      "label": "t:sections.product_details.settings.image_alignment.label",
+      "default": {
+        "display_name": "t:sections.product_details.settings.image_alignment.default",
+        "value": "right"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_details.section_alignment_title"
+    },
+    {
+      "type": "range",
+      "id": "top_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_details.settings.section_padding.top_padding.label",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_details.settings.section_padding.bottom_padding.label",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "product-variant-picker",
+      "name": "t:sections.product_details.blocks.product-variant-picker.name",
+      "limit": 1
+    },
+    {
+      "type": "product-custom-fields",
+      "name": "t:sections.product_details.blocks.product_custom_fields.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.title.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.title.default"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.typography_header.content"
+        },
+        {
+          "type": "select",
+          "id": "label_font_size",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.label",
+          "default": {
+            "display_name": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.options.md.label",
+            "value": "md"
+          },
+          "options": [
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.options.sm.label",
+              "value": "sm"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.options.md.label",
+              "value": "md"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.options.lg.label",
+              "value": "lg"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_size.options.xl.label",
+              "value": "xl"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "label_font_family",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_family.label",
+          "default": {
+            "display_name": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_family.options.secondary.label",
+            "value": "secondary"
+          },
+          "options": [
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_family.options.primary.label",
+              "value": "primary"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_font_family.options.secondary.label",
+              "value": "secondary"
+            }
+          ]
+        },
+        {
+          "type": "radio",
+          "id": "label_text_color",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_text_color.label",
+          "default": {
+            "display_name": "t:sections.product_details.blocks.product_custom_fields.settings.label_text_color.options.heading.label",
+            "value": "heading"
+          },
+          "options": [
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_text_color.options.heading.label",
+              "value": "heading"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_text_color.options.body.label",
+              "value": "body"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.label_text_color.options.alternative.label",
+              "value": "alternative"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.text_header.content"
+        },
+        {
+          "type": "text",
+          "id": "text_placeholder",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.text_placeholder.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.text_placeholder.default"
+        },
+        {
+          "type": "range",
+          "id": "text_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 8,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.text_border_radius.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.multiline_header.content"
+        },
+        {
+          "type": "text",
+          "id": "multiline_placeholder",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.multiline_placeholder.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.multiline_placeholder.default"
+        },
+        {
+          "type": "range",
+          "id": "multiline_rows",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "default": 4,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.multiline_rows.label"
+        },
+        {
+          "type": "range",
+          "id": "multiline_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 8,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.multiline_border_radius.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_header.content"
+        },
+        {
+          "type": "text",
+          "id": "attachment_button_text",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_button_text.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_button_text.default"
+        },
+        {
+          "type": "text",
+          "id": "attachment_change_file_text",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_change_file_text.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_change_file_text.default"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_attachment_file_size_text",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.show_attachment_file_size_text.label",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "attachment_file_size_text",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_file_size_text.label",
+          "default": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_file_size_text.default"
+        },
+        {
+          "type": "select",
+          "id": "attachment_select_button_style",
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_select_button_style.label",
+          "default": {
+            "display_name": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_select_button_style.options.primary.label",
+            "value": "primary"
+          },
+          "options": [
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_select_button_style.options.primary.label",
+              "value": "primary"
+            },
+            {
+              "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_select_button_style.options.secondary.label",
+              "value": "secondary"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "attachment_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 8,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.attachment_border_radius.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.dropdown_header.content"
+        },
+        {
+          "type": "range",
+          "id": "dropdown_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 8,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.dropdown_border_radius.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product_custom_fields.settings.date_header.content"
+        },
+        {
+          "type": "range",
+          "id": "date_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 8,
+          "label": "t:sections.product_details.blocks.product_custom_fields.settings.date_border_radius.label"
+        }
+      ]
+    },
+    {
+      "type": "quantity-counter",
+      "name": "t:sections.product_details.blocks.quantity-counter.name",
+      "limit": 1
+    },
+    {
+      "type": "request-quote",
+      "name": "t:sections.product_details.blocks.request-quote.name",
+      "limit": 1
+    },
+    {
+      "type": "product-info",
+      "name": "t:sections.product_details.blocks.product-info.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.product_details.blocks.product-info.name"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.product_details.blocks.product-info.settings.title.label",
+          "default": "t:sections.product_details.blocks.product-info.settings.title.default"
+        }
+      ]
+    },
+    {
+      "type": "product-specifications",
+      "name": "t:sections.product_details.blocks.product_specifications.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.product_details.blocks.product_specifications.settings.title.label",
+          "default": "t:sections.product_details.blocks.product_specifications.settings.title.default"
+        }
+      ]
+    },
+    {
+      "type": "product-coupons",
+      "name": "t:sections.product_details.blocks.product_coupons.name",
+      "limit": 1
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_details.presets.default.name"
+    }
+  ]
+}
+{% endschema %}
