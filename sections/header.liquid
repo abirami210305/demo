@@ -40,33 +40,33 @@
     endif
 %}
 
-<div class="iahe-utility-bar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px max(18px,calc((100% - 1220px)/2));background:#282954;border-bottom:1px solid #1d1e40;color:#ffffff;font:12px Arial,Helvetica,sans-serif;">
-  <span>Experiencing issues? <a href="tel:+18003119204" style="color:#ffffff;text-decoration:underline;">1.800.311.9204</a> or <a href="tel:+15616224334" style="color:#ffffff;text-decoration:underline;">1.561.622.4334</a> ext 2 &nbsp; <a href="mailto:iahe@iahe.com" style="color:#ffffff;text-decoration:underline;">iahe@iahe.com</a></span>
-  <span class="flex items-center gap-2">
-    <span data-zc-theme-before-sign-in class="flex items-center gap-2">
+<div class="iahe-utility-bar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:5px 18px;background:#222449;border-bottom:1px solid #181a36;color:#ffffff;font:12px Arial,Helvetica,sans-serif;">
+  <span>Experiencing issues? <a href="tel:+18003119204" style="color:#ffffff;text-decoration:underline;">1.800.311.9204</a> or <a href="tel:+15616224334" style="color:#ffffff;text-decoration:underline;">1.561.622.4334</a> ext 2 <a href="mailto:iahe@iahe.com" style="color:#ffffff;text-decoration:underline;">iahe@iahe.com</a></span>
+  <span class="flex items-center gap-1.5 ml-auto shrink-0">
+    <span data-zc-theme-before-sign-in class="flex items-center gap-1.5">
       {% if store.customer_portal.enabled == false or store.customer_portal.signup_enabled != false %}
-        <a href="/signup" style="color:#ffffff;text-decoration:underline;">Register</a> &nbsp;|&nbsp;
+        <a href="/signup" style="color:#ffffff;text-decoration:underline;">Register</a> <span style="opacity:.85;">|</span>
       {% endif %}
       <a href="/signin" style="color:#ffffff;text-decoration:underline;">Log In</a>
     </span>
     {% if store.customer_portal.enabled %}
-      <span data-zc-theme-after-sign-in class="hidden items-center gap-2">
+      <span data-zc-theme-after-sign-in class="hidden items-center gap-1.5">
         <span>{{ 'accounts.common.greeting' | t | default: 'Hello' }} <strong data-zc-theme-user-greeting></strong></span>
-        &nbsp;|&nbsp;
+        <span style="opacity:.85;">|</span>
         <a href="/account/profile" style="color:#ffffff;text-decoration:underline;">My Account</a>
-        &nbsp;|&nbsp;
+        <span style="opacity:.85;">|</span>
         <a data-zc-theme-signout-url href="/signin" style="color:#ffffff;text-decoration:underline;">Sign Out</a>
       </span>
     {% endif %}
   </span>
 </div>
 <style>
-  @media(max-width:640px){.iahe-utility-bar{font-size:10px!important;align-items:flex-start!important}.iahe-utility-bar span:first-child{max-width:70%}}
-  .iahe-header-bar{padding-left:16px;padding-right:16px}
-  @media(min-width:640px){.iahe-header-bar{padding-left:24px;padding-right:24px}}
-  @media(min-width:1024px){.iahe-header-bar{padding-left:max(18px,calc((100% - 1220px)/2));padding-right:max(18px,calc((100% - 1220px)/2))}}
+  @media(max-width:640px){.iahe-utility-bar{font-size:10px!important;align-items:flex-start!important;padding:5px 12px!important}.iahe-utility-bar span:first-child{max-width:70%}}
+  .iahe-header-bar{padding-left:14px;padding-right:14px}
+  @media(min-width:640px){.iahe-header-bar{padding-left:18px;padding-right:18px}}
   .iahe-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
   .iahe-header-actions a:hover,.iahe-header-actions button:hover{color:#282954}
+  .iahe-search-go-btn:hover{background-color:#a5cfa6 !important}
 </style>
 <app-header
     id="section-{{ section.id }}"
@@ -75,8 +75,8 @@
     data-zc-customer-accounts-enabled="{{ store.customer_portal.enabled }}" data-zc-fallback-name="{{ 'accounts.common.fallback_name' | t }}">
 
     <div class="iahe-header-bar relative z-50 flex items-center justify-between w-full transition-all duration-300"
-         style="min-height:74px;background:#d6d6e1 !important;border-bottom:1px solid #adadc3;box-shadow:0 1px 4px rgba(40,41,84,0.08);">
-        <div class="w-full flex flex-row justify-between items-center h-full gap-3">
+         style="min-height:70px;background:#e3e4ed !important;border-bottom:1px solid #c9cbd9;box-shadow:0 1px 3px rgba(40,41,84,0.06);">
+        <div class="w-full flex flex-row justify-between items-center h-full gap-4">
             <div class="flex items-center gap-3 sm:gap-4 shrink-0">
                 <div class="lg:hidden">
                     <button data-zc-theme-hamburger-icon type="button" class="cursor-pointer p-1 text-[#282954] hover:text-[#17365d]" aria-label="Open menu" aria-expanded="false" aria-controls="headerSidebar">
@@ -89,26 +89,27 @@
                 {% render "header-logo", organization: store, sectionSettings: section_settings, menuList: menu_list %}
             </div>
 
-            <nav class="hidden lg:flex h-full items-center justify-end flex-1 min-w-0 px-2" aria-label="Main navigation">
-                {% assign menu_type = section_settings.menu_type.value %}
-                {% assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'iahe_original' %}
-                {% render "header-menubar", menubarlist: menu_list, menuType: menu_type, navigationSource: navigation_source, megaMenuImage: mega_menu_image, megaMenuUrl: mega_menu_url, menuItemSpacingClass: menu_item_spacing_class, menuContainerGapClass: menu_container_gap_class %}
-            </nav>
+            <div class="flex items-center justify-end gap-4 ml-auto shrink-0">
+                <nav class="hidden lg:flex h-full items-center justify-end" aria-label="Main navigation">
+                    {% assign menu_type = section_settings.menu_type.value %}
+                    {% assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'iahe_original' %}
+                    {% render "header-menubar", menubarlist: menu_list, menuType: menu_type, navigationSource: navigation_source, megaMenuImage: mega_menu_image, megaMenuUrl: mega_menu_url, menuItemSpacingClass: menu_item_spacing_class, menuContainerGapClass: menu_container_gap_class %}
+                </nav>
 
-            <!-- Direct Inline Search form matching shop.iahe.com + Mobile Search Icon -->
-            <div class="iahe-header-actions flex flex-row gap-2 sm:gap-3 items-center shrink-0">
+                <!-- Inline Search Bar matching shop.iahe.com + Mobile-Only Search/Cart -->
+                <div class="iahe-header-actions flex flex-row gap-2 sm:gap-3 items-center shrink-0">
                 {% if section_settings.is_show_search %}
-                    <form action="/search" method="get" class="hidden lg:flex items-center">
+                    <form action="{{ route_url | default: '/search' }}" method="get" class="hidden lg:flex items-center">
                         <input
                             type="text"
                             name="q"
-                            placeholder="Search"
-                            style="border: 1px solid #adadc3; border-radius: 4px 0 0 4px; padding: 5px 10px; font-size: 13px; width: 155px; background: #ffffff; color: #1f2937; outline: none;"
+                            style="height: 36px; border: 1px solid #ced4da; border-right: 0; border-radius: 4px 0 0 4px; padding: 0 10px; font-size: 13px; width: 170px; background: #ffffff; color: #1f2937; outline: none;"
                             aria-label="Search store"
                         >
                         <button
                             type="submit"
-                            style="background-color: #a3c4a8; color: #1d3b24; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 0 4px 4px 0; border: 1px solid #8eb694; cursor: pointer;"
+                            class="iahe-search-go-btn"
+                            style="height: 36px; background-color: #b9dbb9; color: #1b241c; font-size: 13px; font-weight: 500; padding: 0 14px; border-radius: 0 4px 4px 0; border: 1px solid #9ec49f; cursor: pointer;"
                             aria-label="Submit search"
                         >
                             Go!
@@ -126,24 +127,6 @@
                     </button>
                 {% endif %}
 
-                {% if store.customer_portal.enabled and store.preferences.is_wishlist_enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront == false %}
-                    <a href="/wishlists" class="flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="{{ 'header.my_wishlist' | t | default: 'Wishlist' }}">
-                        {% render "icon-heart" %}
-                    </a>
-                {% endif %}
-
-                {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
-                    <a href="/quote" class="relative flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="{{ 'accounts.common.my_quotes' | t | default: 'Quote' }}">
-                        {% render "icon-quote" %}
-                        <span data-zc-theme-quote-count
-                            role="status"
-                            aria-live="polite"
-                            aria-label="Quote items count"
-                            class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6] hidden">
-                        </span>
-                    </a>
-                {% endif %}
-
                 {% liquid
                   assign header_cart_units = 0
                   for ci in cart.items
@@ -154,7 +137,7 @@
                     assign header_cart_units = cart.item_count
                   endif
                 %}
-                <a href="/cart" class="relative flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="{{ 'cart.my_cart' | t | default: 'Cart' }}">
+                <a href="/cart" class="lg:hidden relative flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="{{ 'cart.my_cart' | t | default: 'Cart' }}">
                     {% render "icon-cart" %}
                     <span data-zc-cart-count
                         role="status"
@@ -162,15 +145,6 @@
                         aria-label="Cart items count"
                         class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6]{% if header_cart_units <= 0 %} hidden{% endif %}">{{ header_cart_units | default: 0 }}</span>
                 </a>
-
-                <div class="hidden lg:block">
-                    <button data-zc-theme-profile-icon type="button" class="cursor-pointer flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="Open account panel" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreMenuPanel">
-                        {% if store.customer_portal.enabled %}
-                            {% render "icon-profile" %}
-                        {% else %}
-                            {% render "icon-hamburger" %}
-                        {% endif %}
-                    </button>
                 </div>
             </div>
         </div>
@@ -216,6 +190,22 @@
         {
             "type": "header",
             "content": "t:sections.header.title"
+        },
+        {
+            "type": "select",
+            "id": "header_logo_source",
+            "label": "Header Logo Display",
+            "default": { "display_name": "Original IAHE / Upledger / Barral Lockup", "value": "iahe_lockup" },
+            "options": [
+                {
+                    "label": "Original IAHE / Upledger / Barral Lockup",
+                    "value": "iahe_lockup"
+                },
+                {
+                    "label": "Zoho Store Logo",
+                    "value": "store_logo"
+                }
+            ]
         },
         {
             "type": "select",

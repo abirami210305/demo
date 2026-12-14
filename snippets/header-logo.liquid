@@ -1,11 +1,12 @@
 {% liquid
-  assign effective_logo_url = organization.logo.url
-  if effective_logo_url == blank or effective_logo_url == '?' or effective_logo_url == null
-    assign effective_logo_url = 'iahe-header-logos.png' | asset_url
-    assign has_store_logo = true
+  assign logo_source = sectionSettings.header_logo_source.value | default: sectionSettings.header_logo_source | default: 'iahe_lockup'
+  assign store_logo_url = organization.logo.url | default: '' | strip
+  if logo_source == 'store_logo' and store_logo_url != '' and store_logo_url != '?'
+    assign effective_logo_url = store_logo_url
   else
-    assign has_store_logo = true
+    assign effective_logo_url = 'iahe-header-logos.png' | asset_url
   endif
+  assign has_store_logo = true
 
   assign effective_store_name = organization.name | default: organization.organizationName | default: '' | strip
   assign effective_tagline = organization.tag_line | default: '' | strip

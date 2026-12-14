@@ -176,23 +176,23 @@
         <a class="iahe-side-indent" href="{{ pages['datip-07-19-22-27-freep'].url | default: '/Patient-Info/DATIP-07.19-22.27-FREEP' }}">DATIP 07.19-22.27 FREEP</a>
       {% elsif active_nav == 'distributors' or curr_handle contains 'healthcare-professionals' or curr_handle contains 'general-public' %}
         <a class="iahe-side-group" href="{{ distributors_url }}">Distributors</a>
-        <a class="iahe-side-indent" href="{{ categories['healthcare-professionals'].url | default: pages['distributors-healthcare'].url | default: '/categories/healthcare-professionals' }}">Healthcare Professionals</a>
+        <a class="iahe-side-indent" href="{{ categories['healthcare-professionals'].url | default: pages['distributors-healthcare'].url | default: '/Distributors/Healthcare-Professionals' }}">Healthcare Professionals</a>
         {% if curr_handle contains 'healthcare-professionals' or curr_handle contains '-hp' %}
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['healthcare-professionals-products'].url | default: '/categories/healthcare-professionals' }}">Products</a>
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['books-hp'].url | default: '/categories/books' }}">Books</a>
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['charts-hp'].url | default: '/categories/charts' }}">Charts and Posters</a>
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['homestudy-hp'].url | default: '/categories/audio-and-visual' }}">Homestudy Programs and DVDs</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['products-hp'].url | default: categories['healthcare-professionals-products'].url | default: '/Distributors/products-hp' }}">Products</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['books-hp'].url | default: '/Distributors/books-hp' }}">Books</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['charts-and-posters-hp'].url | default: categories['charts-hp'].url | default: '/Distributors/charts-and-posters-hp' }}">Charts and Posters</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['homestudy-programs-and-dvds-hp'].url | default: categories['homestudy-hp'].url | default: '/Distributors/homestudy-programs-and-dvds-hp' }}">Homestudy Programs and DVDs</a>
           {% if categories['healthcare-professionals'] and categories['healthcare-professionals'].products.size > 0 %}
             {% for hp_prod in categories['healthcare-professionals'].products limit: 7 %}
               <a class="iahe-side-indent" style="padding-left:28px;" href="{{ hp_prod.url }}">{{ hp_prod.title | escape }}</a>
             {% endfor %}
           {% endif %}
         {% endif %}
-        <a class="iahe-side-indent" href="{{ categories['general-public'].url | default: pages['distributors-public'].url | default: '/categories/general-public' }}">General Public</a>
+        <a class="iahe-side-indent" href="{{ categories['general-public'].url | default: pages['distributors-public'].url | default: '/Distributors/General-Public' }}">General Public</a>
         {% if curr_handle contains 'general-public' or curr_handle contains '-gp' %}
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['general-public-products'].url | default: '/categories/general-public' }}">Products</a>
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['books-gp'].url | default: '/categories/books' }}">Books</a>
-          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ products['still-point-inducer'].url | default: '/search?q=Still+Point+Inducer' }}">Still Point Inducer™</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['products-gp'].url | default: categories['general-public-products'].url | default: '/Distributors/products-gp' }}">Products</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ categories['books-gp'].url | default: '/Distributors/books-gp' }}">Books</a>
+          <a class="iahe-side-indent" style="padding-left:28px;" href="{{ products['still-point-inducer'].url | default: '/search?q=Still+Point+Inducer' }}">Still Point Inducer&trade;</a>
         {% endif %}
       {% else %}
         <a class="iahe-side-group" href="{{ all_products_url }}">Product List</a>

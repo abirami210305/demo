@@ -5,6 +5,10 @@
     "header": {
       "type": "header",
       "settings": {
+        "header_logo_source": {
+          "display_name": "Original IAHE / Upledger / Barral Lockup",
+          "value": "iahe_lockup"
+        },
         "navigation_source": {
           "display_name": "Original shop.iahe.com Navigation",
           "value": "iahe_original"

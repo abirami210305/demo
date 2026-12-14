@@ -201,28 +201,8 @@
       <button type="button" class="iahe-nav-trigger" data-zc-theme-dropdown-toggle aria-expanded="false" aria-haspopup="true">
         Products <span aria-hidden="true">&#9662;</span>
       </button>
-      <div class="iahe-nav-dropdown" data-zc-theme-menu-dropdown style="min-width:275px;">
+      <div class="iahe-nav-dropdown" data-zc-theme-menu-dropdown style="min-width:165px;">
         <a href="{{ all_products_url }}">All Products</a>
-        <a href="{{ categories['new-releases'].url | default: '/categories/new-releases' }}">New Releases</a>
-        <a href="{{ categories['audio-and-visual'].url | default: '/categories/audio-and-visual' }}">Audio and Visual</a>
-        <a href="{{ categories['online_videos'].url | default: '/categories/online_videos' }}">Audio and Visual - Online Videos</a>
-        <a href="{{ categories['books'].url | default: '/categories/books' }}">Books</a>
-        <a href="{{ categories['ebooks'].url | default: '/categories/ebooks' }}">EBooks</a>
-        <a href="{{ categories['textbooks'].url | default: '/categories/textbooks' }}">Textbooks</a>
-        <a href="{{ categories['starter-kits-and-package-sets'].url | default: '/categories/starter-kits-and-package-sets' }}">Starter Kits and Package Sets</a>
-        <a href="{{ categories['anatomical_models'].url | default: '/categories/anatomical_models' }}">Anatomical Models</a>
-        <a href="{{ categories['charts'].url | default: '/categories/charts' }}">Charts and Posters</a>
-        <a href="{{ categories['consumer-information-brochures'].url | default: '/categories/consumer-information-brochures' }}">Consumer Information/Brochures</a>
-        <a href="{{ categories['health-and-wellness'].url | default: '/categories/health-and-wellness' }}">Health and Wellness</a>
-        <a href="{{ categories['trifold-reference-charts'].url | default: '/categories/trifold-reference-charts' }}">Trifold Reference Charts</a>
-        <a href="{{ categories['learning-tools'].url | default: '/categories/learning-tools' }}">Learning Tools</a>
-        <a href="{{ categories['craniosacral-therapy-products'].url | default: '/categories/craniosacral-therapy-products' }}">CranioSacral Therapy Products</a>
-        <a href="{{ categories['visceral-manipulation-products'].url | default: '/categories/visceral-manipulation-products' }}">Visceral Manipulation Products</a>
-        <a href="{{ categories['neural-manipulation-products'].url | default: '/categories/neural-manipulation-products' }}">Neural Manipulation Products</a>
-        <a href="{{ categories['new-manual-articular-approach-products'].url | default: '/categories/new-manual-articular-approach-products' }}">New Manual Articular Approach Products</a>
-        <a href="{{ categories['fascia-and-lymph-products'].url | default: '/categories/fascia-and-lymph-products' }}">Fascia and Lymph Products</a>
-        <a href="{{ categories['sale-items'].url | default: '/categories/sale-items' }}">*SALE ITEMS</a>
-        <a href="{{ categories['viewing-online-videos'].url | default: '/page/viewing-online-videos' }}">Viewing Online Videos</a>
         <a href="{{ distributors_url }}">Distributors</a>
       </div>
     </div>
@@ -259,6 +239,12 @@
           <div data-zc-theme-after-sign-in data-zc-no-flex="1" class="hidden">
             <a href="/account/profile">My Account</a>
             <a href="/account/orders">My Orders</a>
+            {% if store.preferences.is_wishlist_enabled %}
+              <a href="/wishlists">My Wishlist</a>
+            {% endif %}
+            {% if org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
+              <a href="/account/quotes">My Quotes</a>
+            {% endif %}
             <a data-zc-theme-signout-url href="/signin">Sign Out</a>
           </div>
         {% endif %}
@@ -272,18 +258,18 @@
   {% endif %}
 </div>
 <style>
-.iahe-topnav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.4vw,20px);height:100%;font:500 14px Arial,Helvetica,sans-serif;color:#282954;white-space:nowrap}
-.iahe-topnav>a,.iahe-nav-item>a,.iahe-nav-trigger{display:flex;align-items:center;gap:5px;height:100%;color:#282954;text-decoration:none;padding:0 3px;background:transparent;border:0;font:inherit;cursor:pointer}
+.iahe-topnav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.5vw,22px);height:100%;font:600 13.5px Arial,Helvetica,sans-serif;color:#282954;white-space:nowrap}
+.iahe-topnav>a,.iahe-nav-item>a,.iahe-nav-trigger{display:flex;align-items:center;gap:4px;height:100%;color:#282954;text-decoration:none;padding:0 2px;background:transparent;border:0;font:inherit;cursor:pointer}
 .iahe-topnav a:hover,.iahe-topnav a:focus,.iahe-nav-trigger:hover,.iahe-nav-trigger:focus{color:#007cc2;text-decoration:underline;text-underline-offset:4px}
 .iahe-nav-item{position:relative;height:100%;display:flex;align-items:center}
-.iahe-nav-dropdown{display:none;position:absolute;z-index:200;top:calc(100% - 1px);left:0;min-width:210px;background:#fff;border:1px solid #adadc3;border-radius:4px;box-shadow:0 4px 12px rgba(40,41,84,.16);padding:6px 0;white-space:normal}
+.iahe-nav-dropdown{display:none;position:absolute;z-index:200;top:calc(100% + 4px);left:0;min-width:190px;background:#fff;border:1px solid #d4d6e2;border-radius:6px;box-shadow:0 4px 12px rgba(40,41,84,.16);padding:6px 0;white-space:normal;font-weight:400}
 .iahe-nav-dropdown:not(:has(.iahe-nav-subitem)){max-height:75vh;overflow-y:auto}
 .iahe-nav-item:hover>.iahe-nav-dropdown,.iahe-nav-item:focus-within>.iahe-nav-dropdown,.iahe-nav-item.is-open>.iahe-nav-dropdown{display:block}
-.iahe-nav-dropdown a,.iahe-nav-subtrigger,.iahe-nav-label{display:block;width:100%;padding:8px 14px;color:#282954;text-decoration:none;font-size:13px;line-height:1.35;text-align:left;background:transparent;border:0;font-family:inherit}
+.iahe-nav-dropdown a,.iahe-nav-subtrigger,.iahe-nav-label{display:block;width:100%;padding:8px 16px;color:#282954;text-decoration:none;font-size:13.5px;line-height:1.35;text-align:left;background:transparent;border:0;font-family:inherit}
 .iahe-nav-sublink,.iahe-nav-subtrigger{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
 .iahe-nav-dropdown a:hover,.iahe-nav-subtrigger:hover{background:#ececf2;color:#007cc2;text-decoration:none}
 .iahe-nav-subitem{position:relative}
-.iahe-nav-subdropdown{display:none;position:absolute;top:-5px;left:100%;min-width:220px;background:#fff;border:1px solid #adadc3;border-radius:4px;box-shadow:0 4px 12px rgba(40,41,84,.16);padding:6px 0;z-index:210}
+.iahe-nav-subdropdown{display:none;position:absolute;top:-5px;left:100%;min-width:220px;background:#fff;border:1px solid #d4d6e2;border-radius:6px;box-shadow:0 4px 12px rgba(40,41,84,.16);padding:6px 0;z-index:210;font-weight:400}
 .iahe-nav-subdropdown:not(:has(.iahe-nav-subitem)){max-height:75vh;overflow-y:auto}
 .iahe-nav-subitem:hover>.iahe-nav-subdropdown,.iahe-nav-subitem:focus-within>.iahe-nav-subdropdown,.iahe-nav-subitem.is-open>.iahe-nav-subdropdown{display:block}
 .iahe-network-dropdown{min-width:295px}

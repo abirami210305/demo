@@ -1,0 +1,130 @@
+{% comment %}
+  Exact replication of https://shop.iahe.com/Distributors/Healthcare-Professionals
+  Features:
+    - Exact heading: Products for Healthcare Professionals
+    - Intro paragraph + Minimum Advertised Price (MAP) note in blue (<span style="color:#0000ff;">)
+    - 4 category links: Products, Books, Charts and Posters, Homestudy Programs and DVDs (Zoho-safe URL resolution)
+    - All 7 original products with exact descriptions, CBS News PDF link on Still Point Inducer™, thumbnails, and View details » destinations using real Zoho product records / fallback slugs.
+    - Graceful non-404 handling for any catalog items not yet in Zoho Admin.
+{% endcomment %}
+{% liquid
+  assign vct_pg_obj = products['visceral-connective-tissue-pocket-guide']
+  assign cs_wall_obj = products['i850537941'] | default: products['craniosacral-system-wall-chart']
+  assign still_point_obj = products['e47b27fa3d'] | default: products['still-point-inducer']
+  assign vmot_pg_obj = products['b1c369e8d5'] | default: products['visceral-manipulation-motility-testing-pocket-guide']
+  assign vmob_pg_obj = products['visceral-manipulation-mobility-testing-pocket-guide']
+  assign tmj_pg_obj = products['f5360cab86'] | default: products['tmj-evaluation-and-treatment-plan-pocket-guide']
+  assign cs_trifold_obj = products['b335bf077d'] | default: products['craniosacral-system-trifold-reference-chart']
+
+  assign vct_url = vct_pg_obj.url | default: '/search?q=Pocket+Guide+Visceral+Connective+Tissue'
+  assign cs_wall_url = cs_wall_obj.url | default: '/products/i850537941'
+  assign still_point_url = still_point_obj.url | default: '/products/e47b27fa3d'
+  assign vmot_url = vmot_pg_obj.url | default: '/products/b1c369e8d5'
+  assign vmob_url = vmob_pg_obj.url | default: '/search?q=Pocket+Guide+Visceral+Manipulation+Mobility+Testing'
+  assign tmj_url = tmj_pg_obj.url | default: '/products/f5360cab86'
+  assign cs_trifold_url = cs_trifold_obj.url | default: '/products/b335bf077d'
+
+  assign products_hp_url = categories['products-hp'].url | default: categories['products'].url | default: '/categories/products'
+  assign books_hp_url = categories['books-hp'].url | default: categories['books'].url | default: '/categories/books'
+  assign charts_hp_url = categories['charts-and-posters-hp'].url | default: categories['charts'].url | default: '/categories/charts'
+  assign homestudy_hp_url = categories['homestudy-programs-and-dvds-hp'].url | default: categories['audio-and-visual'].url | default: '/categories/audio-and-visual'
+%}
+
+<div style="margin-bottom:16px;">
+  <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 8px;">Products for Healthcare Professionals</h2>
+  <p style="font-size:14px;color:#212529;margin:0 0 14px;line-height:1.55;">
+    We offer an extensive line of products designed to assist healthcare professionals in maximizing their knowledge of manual therapies, as well as assisting with client education. <span style="color:#0000ff;">All retail prices are our Minimum Advertised Prices (MAPs).</span>
+  </p>
+
+  {% if handle_l == 'healthcare-professionals' or is_distributors_hp %}
+    <div class="iahe-panel" style="margin-bottom:14px;">
+      <div class="iahe-panel-header">Healthcare Professionals</div>
+      <div class="iahe-panel-body">
+        <div class="iahe-card-grid-2">
+          <div class="iahe-subcard-col"><h3><a href="{{ products_hp_url }}">Products</a></h3></div>
+          <div class="iahe-subcard-col"><h3><a href="{{ books_hp_url }}">Books</a></h3></div>
+          <div class="iahe-subcard-col"><h3><a href="{{ charts_hp_url }}">Charts and Posters</a></h3></div>
+          <div class="iahe-subcard-col"><h3><a href="{{ homestudy_hp_url }}">Homestudy Programs and DVDs</a></h3></div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="iahe-panel">
+  <div class="iahe-panel-header">Products for Healthcare Professionals</div>
+  <div class="iahe-panel-body">
+    {% comment %} 1. Pocket Guide - Visceral Connective Tissue Support System {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ vct_url }}">Pocket Guide - Visceral Connective Tissue Support System</a></h3>
+        <p>POCKET GUIDE - This Pocket Guide Book emphasizes specific details to give a clear understanding of the organ attachments and the potential for functional change.</p>
+        <a class="iahe-details-btn" href="{{ vct_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-product-04-pg-vct.jpg' | asset_url }}" alt="Pocket Guide - Visceral Connective Tissue Support System" loading="lazy">
+    </div>
+
+    {% comment %} 2. CranioSacral System Wall Chart {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ cs_wall_url }}">CranioSacral System Wall Chart</a></h3>
+        <p>WALL CHART - This beautiful wall-sized poster allows you to see the entire craniosacral system in vivid detail.</p>
+        <a class="iahe-details-btn" href="{{ cs_wall_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-hp-cs-wall.jpg' | asset_url }}" alt="CranioSacral System Wall Chart" loading="lazy">
+    </div>
+
+    {% comment %} 3. Still Point Inducer™ with CBS News link {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ still_point_url }}">Still Point Inducer&trade;</a></h3>
+        <p>HEALTH AND WELLNESS - Use this simple, yet effective, healthcare device inspired by Dr. John Upledger and created by John Matthew Upledger to create soothing Still Points like those you can achieve with CranioSacral Therapy. Includes downloadable soothing music performed by an accomplished CST practitioner to encourage deep relaxation.</p>
+        <p style="margin:6px 0 0;">Still Point Inducer&trade; In the News: <a href="https://system.netsuite.com/core/media/media.nl?id=300358&amp;c=698760&amp;h=89377568521b8cc09f7c&amp;_xt=.pdf" target="_blank" rel="noopener">CBS News</a></p>
+        <div style="margin-top:8px;">
+          <a class="iahe-details-btn" href="{{ still_point_url }}">View details &raquo;</a>
+        </div>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-hp-still-point.jpg' | asset_url }}" alt="Still Point Inducer" loading="lazy">
+    </div>
+
+    {% comment %} 4. Pocket Guide - Visceral Manipulation Motility Testing {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ vmot_url }}">Pocket Guide - Visceral Manipulation Motility Testing</a></h3>
+        <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the motility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text. It will enhance your anatomical knowledge and understanding, and enhance your skill level.</p>
+        <a class="iahe-details-btn" href="{{ vmot_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-product-09-pg-vmot.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Motility Testing" loading="lazy">
+    </div>
+
+    {% comment %} 5. Pocket Guide - Visceral Manipulation Mobility Testing {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ vmob_url }}">Pocket Guide - Visceral Manipulation Mobility Testing</a></h3>
+        <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the motility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text. It will enhance your anatomical knowledge and understanding, and enhance your skill level.</p>
+        <a class="iahe-details-btn" href="{{ vmob_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-product-10-pg-vmob.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Mobility Testing" loading="lazy">
+    </div>
+
+    {% comment %} 6. Pocket Guide - TMJ Evaluation and Treatment Plan {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ tmj_url }}">Pocket Guide - TMJ Evaluation and Treatment Plan</a></h3>
+        <p>POCKET GUIDE - This pocket guide is a comprehensive collection of anatomical drawings that illustrates the anatomy and physiology of temporomandibular joint syndrome (TMJ), and details causes of TMJ dysfunctions and the efficacy of various treatment modalities.</p>
+        <a class="iahe-details-btn" href="{{ tmj_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-hp-tmj.jpg' | asset_url }}" alt="Pocket Guide - TMJ Evaluation and Treatment Plan" loading="lazy">
+    </div>
+
+    {% comment %} 7. CranioSacral System Trifold Reference Chart {% endcomment %}
+    <div class="iahe-item-row">
+      <div style="flex:1;min-width:0;">
+        <h3><a href="{{ cs_trifold_url }}">CranioSacral System Trifold Reference Chart</a></h3>
+        <p>TRIFOLD REFERENCE CHART - This beautiful trifold reference chart allows you to see the entire craniosacral system in vivid detail.</p>
+        <a class="iahe-details-btn" href="{{ cs_trifold_url }}">View details &raquo;</a>
+      </div>
+      <img class="iahe-item-thumb" src="{{ 'iahe-hp-cs-trifold.jpg' | asset_url }}" alt="CranioSacral System Trifold Reference Chart" loading="lazy">
+    </div>
+  </div>
+</div>

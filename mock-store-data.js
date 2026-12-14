@@ -1242,7 +1242,7 @@ const ALL_CATEGORIES = [...CATEGORIES_DEF, ...DISTRIBUTOR_CATEGORIES_DEF, ...WOR
 
 function getProductsForCategoryHandle(handle) {
   const norm = resolveCanonicalCategoryHandle(handle || 'All-Products');
-  if (norm === 'featured-products') {
+  if (norm === 'featured-products' || norm === 'featured_products') {
     return PRODUCTS.slice(0, 10);
   }
   if (norm === 'all-products' || norm === 'product-list' || norm === 'new-releases') {
@@ -1532,15 +1532,18 @@ function buildCollection(handle, pageNum = 1, requestedPerPage = null) {
     WORKSHOPS_DEF.some((w) => w.handle.toLowerCase() === norm) ||
     WORKSHOP_SUBS_DEF.some((w) => w.handle.toLowerCase() === norm);
 
+  const isFeaturedUnavailable = norm === 'featured-products' || norm === 'featured_products';
+
   return {
     id: `col-${cleanHandle}`,
     handle: cleanHandle,
     title,
     name: title,
-    url: isWorkshopCol ? `/Workshops/${def ? def.handle : cleanHandle}` : `/Product-List/${def ? def.handle : cleanHandle}`,
+    url: isWorkshopCol ? `/Workshops/${def ? def.handle : cleanHandle}` : isFeaturedUnavailable ? `/collections/${cleanHandle}` : `/Product-List/${def ? def.handle : cleanHandle}`,
     description: def ? def.description : 'Peer-reviewed items to complement your practice and professional education.',
     subcategories: [],
     products,
+    is_live_zoho_unavailable: isFeaturedUnavailable,
     filters: [],
     page_context: {
       current_page: currentPage,
@@ -1712,6 +1715,7 @@ const STATIC_PAGES = {
 function getBaseStoreContext() {
   const collections = {
     'featured-products': buildCollection('featured-products'),
+    featured_products: buildCollection('featured-products'),
     'all-products': buildCollection('all-products'),
     workshops: buildCollection('workshops'),
     'workshops-list': buildCollection('workshops'),

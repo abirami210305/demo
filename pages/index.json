@@ -5,9 +5,18 @@
       "type": "iahe-shop-home",
       "settings": {
         "heading": "Welcome",
+        "featured_heading": "Featured Products",
+        "featured_source_priority": {
+          "display_name": "Collection Only",
+          "value": "collection"
+        },
         "featured_collection": {
           "display_name": "Featured Products",
           "handle": "featured-products"
+        },
+        "featured_category": {
+          "display_name": "",
+          "handle": ""
         },
         "all_products_collection": {
           "display_name": "All Products",

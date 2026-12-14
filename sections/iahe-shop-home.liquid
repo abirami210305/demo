@@ -43,6 +43,14 @@
 .iahe-featured-thumb img{width:104px;max-height:130px;object-fit:contain;display:block;margin:auto}
 .iahe-details-btn{display:inline-block;background:#0dcaf0;color:#000 !important;border:1px solid #0dcaf0;border-radius:4px;padding:4px 12px;font-size:13px;font-weight:500;text-decoration:none !important}
 .iahe-details-btn:hover{background:#31d2f2;color:#000 !important}
+.iahe-featured-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
+.iahe-featured-price-wrap{display:inline-flex;align-items:baseline;gap:6px}
+.iahe-featured-price{font-size:14px;font-weight:700;color:#282954}
+.iahe-featured-label-price{font-size:12.5px;color:#6c757d}
+.iahe-featured-empty{padding:22px 0;font-size:13.5px;color:#495057}
+.iahe-featured-empty p{margin:0 0 10px}
+.iahe-featured-notice{background:#f4f6fb;border:1px solid #cbd5e1;border-left:4px solid #323369;border-radius:4px;padding:12px 14px;margin:0 0 12px;color:#222449}
+.iahe-featured-notice strong{display:block;margin-bottom:4px;font-size:14px}
 @media(max-width:850px){.iahe-hero{height:210px}.iahe-hero-overlay h1{font-size:34px}.iahe-layout{grid-template-columns:1fr}.iahe-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.iahe-side-box{margin:0}}
 @media(max-width:560px){.iahe-sidebar{display:block}.iahe-side-box{margin-bottom:12px}.iahe-featured-item{grid-template-columns:minmax(0,1fr) 86px}.iahe-featured-thumb img{width:76px}}
 </style>
@@ -50,7 +58,7 @@
   assign page_heading = section.settings.heading | default: 'Welcome'
   assign all_products_handle = section.settings.all_products_collection.handle | default: 'all-products'
   assign workshops_handle = section.settings.workshops_collection.handle | default: 'workshops'
-  assign featured_handle = section.settings.featured_collection.handle | default: 'featured-products'
+  assign featured_handle = section.settings.featured_collection.handle | default: '' | strip
   assign iahp_medallion_url = products['iahp-annual-medallion-membership'].url | default: products['iahp-medallion-membership'].url | default: ''
   assign iahp_auto_url = products['iahp-auto-renew-annual-medallion-membership'].url | default: ''
   assign iahp_four_url = products['iahp-four-year-medallion-membership'].url | default: ''
@@ -294,61 +302,295 @@
         </a>
       </section>
 
-      <section class="iahe-featured-card">
-        <h2 class="iahe-featured-heading">Featured Products</h2>
-        <div class="iahe-featured-list">
-          {% liquid
-            assign featured_source = blank
-            if collections['featured-products'] and collections['featured-products'].products.size > 0
-              assign featured_source = collections['featured-products']
-            elsif collections['featured'] and collections['featured'].products.size > 0
-              assign featured_source = collections['featured']
-            elsif collections[featured_handle] and collections[featured_handle].products.size > 0
-              assign featured_source = collections[featured_handle]
-            elsif collections['all-products'] and collections['all-products'].products.size > 0
-              assign featured_source = collections['all-products']
-            elsif categories['featured-products'] and categories['featured-products'].products.size > 0
-              assign featured_source = categories['featured-products']
-            elsif categories['all-products'] and categories['all-products'].products.size > 0
-              assign featured_source = categories['all-products']
+      {% liquid
+        assign featured_heading = section.settings.featured_heading | default: 'Featured Products'
+        assign source_priority = section.settings.featured_source_priority.value | default: section.settings.featured_source_priority | default: 'collection'
+
+        assign fc_setting = section.settings.featured_collection
+        assign fc_id = fc_setting.id | default: '' | append: '' | strip
+        assign fc_handle = fc_setting.handle | default: '' | append: '' | strip
+        assign fc_label = fc_setting.title | default: fc_setting.name | default: fc_setting.display_name | default: fc_handle | append: '' | strip
+
+        assign fcat_setting = section.settings.featured_category
+        assign fcat_id = fcat_setting.id | default: '' | append: '' | strip
+        assign fcat_handle = fcat_setting.handle | default: '' | append: '' | strip
+        assign fcat_label = fcat_setting.name | default: fcat_setting.title | default: fcat_setting.display_name | default: fcat_handle | append: '' | strip
+
+        assign is_local_preview = false
+
+        assign resolved_col = nil
+        assign resolved_col_selected = false
+        if fc_setting and is_local_preview == false
+          if fc_id != '' or fc_handle != '' or fc_setting.products != nil
+            assign resolved_col_selected = true
+          endif
+          if fc_setting.products != nil
+            if fc_setting.products.size > 0
+              assign resolved_col = fc_setting
             endif
-          %}
-          {% if featured_source and featured_source.products.size > 0 %}
-            {% for product in featured_source.products limit: 10 %}
+          elsif fc_handle != ''
+            assign fc_handle_underscore = fc_handle | replace: '-', '_'
+            assign fc_handle_dash = fc_handle | replace: '_', '-'
+            if collections[fc_handle]
+              assign resolved_col = collections[fc_handle]
+            elsif collections[fc_handle_underscore]
+              assign resolved_col = collections[fc_handle_underscore]
+            elsif collections[fc_handle_dash]
+              assign resolved_col = collections[fc_handle_dash]
+            endif
+          endif
+          if resolved_col and fc_id != ''
+            assign resolved_col_id = resolved_col.id | default: '' | append: '' | strip
+            if resolved_col_id != '' and resolved_col_id != fc_id
+              assign resolved_col = fc_setting
+            endif
+          endif
+        elsif fc_setting
+          if fc_id != '' or fc_handle != ''
+            assign resolved_col_selected = true
+          endif
+        endif
+
+        assign resolved_cat = nil
+        assign resolved_cat_selected = false
+        if fcat_setting and is_local_preview == false
+          if fcat_id != '' or fcat_handle != '' or fcat_setting.products != nil
+            assign resolved_cat_selected = true
+          endif
+          if fcat_setting.products != nil
+            if fcat_setting.products.size > 0
+              assign resolved_cat = fcat_setting
+            endif
+          elsif fcat_handle != ''
+            if categories[fcat_handle]
+              assign resolved_cat = categories[fcat_handle]
+            endif
+          endif
+        endif
+
+        assign featured_source = nil
+        assign featured_source_type = ''
+        assign has_selection = false
+        assign selected_source_label = ''
+
+        if is_local_preview
+          assign has_selection = resolved_col_selected
+          assign selected_source_label = fc_label
+        elsif source_priority == 'category'
+          assign has_selection = resolved_cat_selected
+          assign selected_source_label = fcat_label
+          if resolved_cat and resolved_cat.products.size > 0
+            assign featured_source = resolved_cat
+            assign featured_source_type = 'category'
+            assign selected_source_label = resolved_cat.name | default: resolved_cat.title | default: fcat_label
+          endif
+        elsif source_priority == 'auto'
+          if resolved_col_selected or resolved_cat_selected
+            assign has_selection = true
+          endif
+          if resolved_col and resolved_col.products.size > 0
+            assign featured_source = resolved_col
+            assign featured_source_type = 'collection'
+            assign selected_source_label = resolved_col.title | default: resolved_col.name | default: fc_label
+          elsif resolved_cat and resolved_cat.products.size > 0 and resolved_col_selected == false
+            assign featured_source = resolved_cat
+            assign featured_source_type = 'category'
+            assign selected_source_label = resolved_cat.name | default: resolved_cat.title | default: fcat_label
+          elsif resolved_col_selected and fc_label != ''
+            assign selected_source_label = fc_label
+          else
+            assign selected_source_label = fcat_label
+          endif
+        else
+          assign has_selection = resolved_col_selected
+          assign selected_source_label = fc_label
+          if resolved_col and resolved_col.products.size > 0
+            assign featured_source = resolved_col
+            assign featured_source_type = 'collection'
+            assign selected_source_label = resolved_col.title | default: resolved_col.name | default: fc_label
+          endif
+        endif
+
+        assign featured_source_id = ''
+        if featured_source
+          assign featured_source_id = featured_source.id | default: '' | append: '' | strip
+        endif
+      %}
+      <section
+        class="iahe-featured-card"
+        {% if featured_source and featured_source_id != '' %}
+          {% if featured_source_type == 'category' %}
+            data-zc-category-id="{{ featured_source_id }}"
+            data-zs-category-id="{{ featured_source_id }}"
+          {% else %}
+            data-zc-collection-id="{{ featured_source_id }}"
+            data-zs-collection-id="{{ featured_source_id }}"
+          {% endif %}
+        {% endif %}
+      >
+        <h2 class="iahe-featured-heading">{{ featured_heading | escape }}</h2>
+        <div class="iahe-featured-list">
+          {% if is_local_preview == false and featured_source and featured_source.products.size > 0 %}
+            {% for product in featured_source.products %}
               {% liquid
-                assign feat_img = product.cover_media.url
-                if feat_img == blank or feat_img == '?' or feat_img == null
-                  assign feat_img = product.initial_variant.cover_media.url
+                assign feat_title = product.title | default: product.name | default: '' | strip
+                assign feat_url = product.url | default: '' | append: '' | strip
+                if feat_url == '' or feat_url == '#' or feat_url == '?'
+                  assign feat_prod_handle = product.handle | default: '' | append: '' | strip
+                  if feat_prod_handle != ''
+                    assign feat_url = '/products/' | append: feat_prod_handle
+                  else
+                    assign feat_url = '#'
+                  endif
                 endif
-                if feat_img == blank or feat_img == '?' or feat_img == null
-                  assign feat_img = product.featured_image.url | default: product.featured_image
+
+                assign feat_var = product.initial_variant
+                if feat_var == nil and product.variants and product.variants.size > 0
+                  assign feat_var = product.variants | first
                 endif
-                if feat_img == blank or feat_img == '?' or feat_img == null
+                assign feat_var_id = ''
+                if feat_var
+                  assign feat_var_id = feat_var.id | default: '' | append: '' | strip
+                endif
+
+                assign feat_hide_price = feat_var.channel_preferences.hide_price
+                assign feat_has_discount = false
+                if feat_var and feat_var.label_price > feat_var.price
+                  assign feat_has_discount = true
+                endif
+
+                assign feat_media_obj = nil
+                assign feat_img = ''
+
+                if product.cover_media and product.cover_media.url != blank and product.cover_media.url != '?'
+                  assign feat_media_obj = product.cover_media
+                  assign feat_img = product.cover_media.url
+                endif
+                if feat_img == '' and product.featured_media and product.featured_media.url != blank and product.featured_media.url != '?'
+                  assign feat_media_obj = product.featured_media
+                  assign feat_img = product.featured_media.url
+                endif
+                if feat_img == '' and feat_var and feat_var.cover_media and feat_var.cover_media.url != blank and feat_var.cover_media.url != '?'
+                  assign feat_media_obj = feat_var.cover_media
+                  assign feat_img = feat_var.cover_media.url
+                endif
+                if feat_img == '' and product.variants and product.variants.size > 0
+                  for v in product.variants
+                    if v.cover_media and v.cover_media.url != blank and v.cover_media.url != '?'
+                      assign feat_media_obj = v.cover_media
+                      assign feat_img = v.cover_media.url
+                      break
+                    endif
+                  endfor
+                endif
+                if feat_img == '' and product.featured_image
+                  if product.featured_image.url != blank and product.featured_image.url != '?'
+                    assign feat_media_obj = product.featured_image
+                    assign feat_img = product.featured_image.url
+                  elsif product.featured_image != '?'
+                    assign feat_img = product.featured_image | append: ''
+                  endif
+                endif
+                if feat_img == '' and product.featuredImage and product.featuredImage.url != blank and product.featuredImage.url != '?'
+                  assign feat_media_obj = product.featuredImage
+                  assign feat_img = product.featuredImage.url
+                endif
+                if feat_img == '' and product.images and product.images.size > 0
+                  assign first_image_item = product.images | first
+                  if first_image_item.url != blank and first_image_item.url != '?'
+                    assign feat_media_obj = first_image_item
+                    assign feat_img = first_image_item.url
+                  elsif first_image_item != blank and first_image_item != '?'
+                    assign feat_img = first_image_item | append: ''
+                  endif
+                endif
+                if feat_img == '' and product.media and product.media.size > 0
                   assign first_media = product.media | first
-                  assign feat_img = first_media.url
+                  if first_media.url != blank and first_media.url != '?'
+                    assign feat_media_obj = first_media
+                    assign feat_img = first_media.url
+                  endif
                 endif
-                if feat_img == blank or feat_img == '?' or feat_img == null
+                if feat_img == '' or feat_img == '?'
                   assign feat_img = 'no-image-648470868736026.webp' | asset_url
+                  assign feat_media_obj = nil
                 endif
+
                 assign feat_desc = product.short_description | default: product.description
               %}
-              <article class="iahe-featured-item">
+              <article
+                class="iahe-featured-item"
+                data-zc-product
+                data-zc-theme-product-card
+                data-zc-product-id="{{ product.id }}"
+                data-zs-product-id="{{ product.id }}"
+                {% if feat_var_id != '' %}
+                  data-zc-variant-id="{{ feat_var_id }}"
+                  data-zs-variant-id="{{ feat_var_id }}"
+                {% endif %}
+              >
                 <div>
-                  <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+                  <h3><a href="{{ feat_url }}">{{ feat_title | escape }}</a></h3>
                   {% if product.subtitle_italic != blank %}<p class="iahe-featured-italic">{{ product.subtitle_italic | escape }}</p>{% endif %}
                   {% if feat_desc != blank %}<p>{{ feat_desc | strip_html | truncate: 520 }}</p>{% endif %}
-                  <a class="iahe-details-btn" href="{{ product.url }}">Details</a>
+                  <div class="iahe-featured-actions" data-zs-pricing-container>
+                    <a class="iahe-details-btn" href="{{ feat_url }}">Details</a>
+                    {% unless feat_hide_price %}
+                      <span
+                        class="iahe-featured-price-wrap"
+                        data-zs-pricings
+                        data-zs-variant-id="{% if feat_var_id != '' %}{{ feat_var_id }}{% else %}-1{% endif %}"
+                      >
+                        <span
+                          class="iahe-featured-price"
+                          data-zs-selling-price="{% if feat_var %}{{ feat_var.price }}{% else %}{{ product.price_min }}{% endif %}"
+                        >
+                          {% if feat_var and feat_var.price_formatted != blank %}
+                            {{ feat_var.price_formatted }}
+                          {% elsif product.price_min_formatted != blank %}
+                            {% if product.price_min == product.price_max or product.price_max_formatted == blank %}
+                              {{ product.price_min_formatted }}
+                            {% else %}
+                              {{ product.price_min_formatted }} - {{ product.price_max_formatted }}
+                            {% endif %}
+                          {% endif %}
+                        </span>
+                        {% if feat_has_discount and feat_var.label_price_formatted != blank %}
+                          <span class="iahe-featured-label-price" data-zs-label-price="{{ feat_var.label_price }}">
+                            <s>{{ feat_var.label_price_formatted }}</s>
+                          </span>
+                        {% endif %}
+                      </span>
+                    {% endunless %}
+                  </div>
                 </div>
                 <div>
-                  <a class="iahe-featured-thumb" href="{{ product.url }}">
-                    <img src="{{ feat_img }}" alt="{{ product.title | escape }}" loading="lazy">
+                  <a class="iahe-featured-thumb" href="{{ feat_url }}" aria-label="{{ feat_title | escape }}">
+                    <picture>
+                      {% if feat_media_obj %}
+                        {% render 'image-resolutions', firstImage: feat_media_obj %}
+                      {% endif %}
+                      <img src="{{ feat_img }}" alt="{{ feat_title | escape }}" loading="lazy">
+                    </picture>
                   </a>
                 </div>
               </article>
             {% endfor %}
+          {% elsif is_local_preview %}
+            <div class="iahe-featured-empty" data-zc-featured-unavailable="local-preview">
+              <div class="iahe-featured-notice">
+                <strong>Live Zoho Commerce data unavailable in local preview</strong>
+                <p style="margin:0;">Featured Products are bound directly to the active &ldquo;{{ selected_source_label | default: 'Featured Products' | escape }}&rdquo; collection in Zoho Commerce Admin (no local mock or fallback products are rendered). Publish or preview this theme inside Zoho Commerce to display the live 10 collection items.</p>
+              </div>
+              <a class="iahe-details-btn" href="{{ all_products_url }}">Browse All Products</a>
+            </div>
           {% else %}
-            <div style="padding:20px 0;font-size:13.5px;color:#495057;">
-              <p style="margin:0 0 10px;">No featured products are currently assigned to the Featured Products collection in this store.</p>
+            <div class="iahe-featured-empty" data-zc-featured-empty>
+              {% if has_selection and selected_source_label != '' %}
+                <p>No live products were returned for &ldquo;{{ selected_source_label | escape }}&rdquo; in Zoho Commerce. Verify in <strong>Zoho Visual Editor &rarr; Home &rarr; IAHE Classic Home &rarr; Featured Products Collection</strong> that your active &ldquo;Featured Products&rdquo; manual collection is selected, and confirm in Zoho Commerce Admin that the collection is published to the Online Store channel.</p>
+              {% else %}
+                <p>No Featured Products collection is currently selected. Select your active &ldquo;Featured Products&rdquo; collection in <strong>Zoho Visual Editor &rarr; Home &rarr; IAHE Classic Home &rarr; Featured Products Collection</strong>.</p>
+              {% endif %}
               <a class="iahe-details-btn" href="{{ all_products_url }}">Browse All Products</a>
             </div>
           {% endif %}
@@ -377,10 +619,45 @@
       "default": "Welcome"
     },
     {
+      "type": "text",
+      "id": "featured_heading",
+      "label": "Featured Products Heading",
+      "default": "Featured Products"
+    },
+    {
+      "type": "select",
+      "id": "featured_source_priority",
+      "label": "Featured Products Source",
+      "options": [
+        {
+          "label": "Auto (Selected Collection, then Category)",
+          "value": "auto"
+        },
+        {
+          "label": "Collection Only",
+          "value": "collection"
+        },
+        {
+          "label": "Category Only",
+          "value": "category"
+        }
+      ],
+      "default": {
+        "display_name": "Collection Only",
+        "value": "collection"
+      }
+    },
+    {
       "type": "collection",
       "id": "featured_collection",
       "label": "Featured Products Collection",
       "default": { "display_name": "Featured Products", "handle": "featured-products" }
+    },
+    {
+      "type": "category",
+      "id": "featured_category",
+      "label": "Featured Products Category (Optional)",
+      "default": { "display_name": "", "handle": "" }
     },
     {
       "type": "collection",
@@ -405,7 +682,10 @@
       "name": "IAHE Classic Home",
       "settings": {
         "heading": "Welcome",
+        "featured_heading": "Featured Products",
+        "featured_source_priority": { "display_name": "Collection Only", "value": "collection" },
         "featured_collection": { "display_name": "Featured Products", "handle": "featured-products" },
+        "featured_category": { "display_name": "", "handle": "" },
         "all_products_collection": { "display_name": "All Products", "handle": "all-products" },
         "workshops_collection": { "display_name": "Workshops", "handle": "workshops" }
       }

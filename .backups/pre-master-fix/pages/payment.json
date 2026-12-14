@@ -1,9 +1,0 @@
-{
-  "layout": "theme",
-  "sections": {
-    "main": {
-      "type": "payment-status"
-    }
-  },
-  "order": ["main"]
-}

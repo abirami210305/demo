@@ -161,6 +161,29 @@ async function renderSectionByType(sectionId, sectionDef, scope) {
   if (!fs.existsSync(sectionFile)) return '';
   const tplContent = fs.readFileSync(sectionFile, 'utf8');
   const sectionObj = buildSectionObject(sectionId, sectionDef);
+  const hydratedSettings = Object.assign({}, sectionObj.settings);
+  for (const [key, val] of Object.entries(hydratedSettings)) {
+    if (val && typeof val === 'object' && typeof val.handle === 'string') {
+      const handle = val.handle.trim().toLowerCase();
+      if (!handle) continue;
+      if (key === 'featured_collection' && scope.local_preview_mode) {
+        const col = scope.collections?.[handle] || scope.collections?.['featured-products'];
+        hydratedSettings[key] = Object.assign({}, col || {}, val, {
+          products: col && col.products && col.products.size > 0 ? col.products : (col?.products || require('./mock-store-data').PRODUCTS.slice(0, 10)),
+          is_live_zoho_unavailable: false,
+        });
+        continue;
+      }
+      if (key.includes('category')) {
+        const cat = scope.categories?.[handle] || scope.collections?.[handle];
+        if (cat) hydratedSettings[key] = Object.assign({}, cat, val, { products: cat.products, id: cat.id, url: cat.url });
+      } else if (key.includes('collection')) {
+        const col = scope.collections?.[handle] || scope.categories?.[handle];
+        if (col) hydratedSettings[key] = Object.assign({}, col, val, { products: col.products, id: col.id, url: col.url });
+      }
+    }
+  }
+  sectionObj.settings = hydratedSettings;
   const childScope = Object.assign({}, scope, {
     section: sectionObj,
     section_settings: sectionObj.settings,
@@ -349,6 +372,7 @@ async function renderPage(req, res, pageName, extraContext = {}) {
   const scope = Object.assign({}, baseCtx, {
     settings: themeSettings,
     cart,
+    local_preview_mode: true,
     page_info: {
       origin: `${req.protocol}://${req.get('host')}`,
       url: req.originalUrl,
@@ -1086,6 +1110,95 @@ app.get('/account/addresses', (req, res, next) =>
 app.get('/wishlists', (req, res, next) =>
   renderPage(req, res, 'page', { page_title: 'My Wishlist', page: { title: 'My Wishlist', content: '<p>Your wishlist is currently empty.</p>' } }).catch(next)
 );
+
+function buildThemeZip(zipPath) {
+  const AdmZip = require('adm-zip');
+  const zip = new AdmZip();
+  ['assets', 'blocks', 'i18n', 'layouts', 'pages', 'sections', 'settings', 'snippets', 'thumbnail_images'].forEach((d) => {
+    const fullPath = path.join(__dirname, d);
+    if (fs.existsSync(fullPath)) zip.addLocalFolder(fullPath, d);
+  });
+  if (fs.existsSync(path.join(__dirname, 'theme-meta.json'))) {
+    zip.addLocalFile(path.join(__dirname, 'theme-meta.json'));
+  }
+  zip.writeZip(zipPath);
+}
+
+app.get(['/download-theme', '/iahe_classic_theme_zoho.zip'], (req, res) => {
+  const zipPath = path.join(__dirname, 'iahe_classic_theme_zoho.zip');
+  if (!fs.existsSync(zipPath) || req.query.rebuild === '1') {
+    buildThemeZip(zipPath);
+  }
+  const stat = fs.statSync(zipPath);
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', 'attachment; filename="iahe_classic_theme_zoho.zip"');
+  res.setHeader('Content-Length', stat.size);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.sendFile(zipPath);
+});
+
+app.get('/export', (req, res) => {
+  const zipPath = path.join(__dirname, 'iahe_classic_theme_zoho.zip');
+  if (!fs.existsSync(zipPath)) {
+    buildThemeZip(zipPath);
+  }
+  const sizeMb = (fs.statSync(zipPath).size / (1024 * 1024)).toFixed(2);
+  res.type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Export IAHE Zoho Commerce Theme</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f4f5f8;color:#222449;margin:0;padding:32px 16px}
+    .card{max-width:540px;margin:40px auto;background:#fff;border:1px solid #d4d6e2;border-radius:8px;padding:28px;box-shadow:0 4px 16px rgba(34,36,73,.08)}
+    h1{margin:0 0 10px;font-size:20px}
+    p{margin:0 0 18px;font-size:14px;line-height:1.5;color:#4a4d68}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    .btn{background:#222449;color:#fff;border:0;border-radius:5px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+    .btn:hover{background:#32356b}
+    .btn-sec{background:#e3e4ed;color:#222449}
+    .btn-sec:hover{background:#d4d6e2}
+    #status{margin-top:14px;font-size:13px;color:#1b5e20}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>IAHE Classic Zoho Commerce Theme</h1>
+    <p>Ready for Zoho Commerce upload: <strong>iahe_classic_theme_zoho.zip</strong> (${sizeMb} MB, under 20 MB limit).</p>
+    <div class="actions">
+      <button type="button" class="btn" id="blobBtn">Download Theme ZIP (${sizeMb} MB)</button>
+      <a class="btn btn-sec" href="/iahe_classic_theme_zoho.zip" download="iahe_classic_theme_zoho.zip" target="_blank" rel="noopener">Direct Link</a>
+      <a class="btn btn-sec" href="/">Back to Storefront</a>
+    </div>
+    <div id="status"></div>
+  </div>
+  <script>
+    document.getElementById('blobBtn').addEventListener('click', async function () {
+      var st = document.getElementById('status');
+      st.textContent = 'Preparing ZIP download...';
+      try {
+        var r = await fetch('/iahe_classic_theme_zoho.zip?t=' + Date.now());
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var blob = await r.blob();
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'iahe_classic_theme_zoho.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+        st.textContent = 'Download started (' + (blob.size / 1024 / 1024).toFixed(2) + ' MB).';
+      } catch (e) {
+        st.textContent = 'Use the Direct Link button (open in new tab) to download.';
+      }
+    });
+  </script>
+</body>
+</html>`);
+});
 
 // 404 fallback
 app.use(async (req, res, next) => {

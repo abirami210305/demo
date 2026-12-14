@@ -1,9 +1,0 @@
-{
-  "layout": "accounts",
-  "sections": {
-    "signin": {
-      "type": "signin"
-    }
-  },
-  "order": ["signin"]
-}
