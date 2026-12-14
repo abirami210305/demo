@@ -8,10 +8,12 @@ html, body {
   color: #B3B3B3;
 }
 
-img,
-img.object-cover,
-img.object-contain {
+img:not(.object-contain) {
   object-fit: var(--media-object-fit, cover);
+}
+
+img.object-contain {
+  object-fit: contain !important;
 }
 
 input::placeholder {
@@ -354,9 +356,14 @@ textarea:focus {
 @media (min-width: 768px) {
   .md\:h-14 { height: 3.5rem; }
   .md\:max-w-\[410px\] { max-width: 410px; }
+  .md\:w-\[320px\] { width: 320px; }
 }
 @media (min-width: 1024px) {
   .lg\:gap-4 { gap: 1rem; }
   .lg\:px-10 { padding-left: 2.5rem; padding-right: 2.5rem; }
 }
+.right-\[-100\%\] { right: -100%; }
+.transition-\[right\] { transition-property: right; }
+.text-\[\#007cc2\] { color: #007cc2; }
+
 

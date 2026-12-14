@@ -336,7 +336,7 @@
 	      media.forEach((image, index) => {
 	        const imgUrl = image.url || '';
 	        const picture = document.createElement('picture');
-	        picture.className = 'pdp-thumbnail box-border flex-shrink-0 overflow-hidden w-[70px] h-[80px] lg:w-[150px] lg:h-[170px]';
+	        picture.className = 'pdp-thumbnail iahe-pdp-thumb';
 	        if (index === 0) {
 	          picture.classList.add('is-selected');
 	        }
@@ -345,9 +345,9 @@
 	        img.setAttribute('data-zc-theme-product-image', '');
 	        img.setAttribute('fetchpriority', 'high');
 	        img.src = imgUrl;
-	        img.width = 70;
-	        img.height = 80;
-	        img.className = 'thumbnail-image h-full w-full object-cover object-center cursor-pointer';
+	        img.width = 56;
+	        img.height = 66;
+	        img.className = 'thumbnail-image h-full w-full object-contain bg-white cursor-pointer';
 	        img.alt = product && product.title ? product.title : '';
 	        img.setAttribute('aria-label', img.alt);
 

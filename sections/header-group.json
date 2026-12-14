@@ -10,8 +10,8 @@
           "value": "iahe_lockup"
         },
         "navigation_source": {
-          "display_name": "Original shop.iahe.com Navigation",
-          "value": "iahe_original"
+          "display_name": "Zoho Online Store Menu (All Items)",
+          "value": "zoho_menu"
         },
         "menu_type": {
           "display_name": "Drill Down",

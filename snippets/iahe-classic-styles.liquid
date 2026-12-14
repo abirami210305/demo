@@ -63,13 +63,49 @@
   .iahe-side-box{margin:0}
   .iahe-workshops-intro,.iahe-patient-intro,.iahe-card-grid-2{grid-template-columns:1fr}
 }
-.iahe-pdp-3col{display:grid;grid-template-columns:220px minmax(0,1fr) 260px;gap:24px;align-items:start}
-.iahe-pdp-cart-col [data-zc-add-to-cart]{background-color:#a3c4a8 !important;border:1px solid #8eb694 !important;color:#1b3620 !important;border-radius:4px !important;font-weight:600 !important;font-size:14px !important;padding:9px 16px !important;cursor:pointer;transition:background-color .15s ease}
+.iahe-pdp-shell .iahe-layout{padding-bottom:20px}
+.iahe-pdp-3col{display:grid;grid-template-columns:260px minmax(0,1fr) 240px;gap:22px;align-items:start}
+.iahe-pdp-workshop-2col{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:22px;align-items:start}
+.iahe-pdp-gallery{border:1px solid #dee2e6;border-radius:4px;padding:12px;background:#fff;text-align:center}
+.iahe-pdp-gallery product-images,.iahe-pdp-gallery picture{display:block;width:100%}
+.iahe-pdp-main-img{display:block;width:100%;max-height:340px;height:auto;margin:0 auto;object-fit:contain !important;background:#fff}
+.iahe-pdp-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.iahe-pdp-thumb{width:56px;height:66px;border:1px solid #d4d6e2;border-radius:4px;padding:3px;background:#fff;cursor:pointer;display:block;overflow:hidden;flex-shrink:0}
+.iahe-pdp-thumb.is-selected{border:2px solid #007cc2 !important}
+.iahe-pdp-thumb img{width:100%;height:100%;object-fit:contain !important;display:block}
+.iahe-pdp-info{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:stretch}
+.iahe-pdp-title{font-size:22px;line-height:1.28;font-weight:600;color:#007cc2;margin:0;word-break:break-word}
+.iahe-pdp-desc{width:100%;font-size:13.5px;line-height:1.6;color:#212529;margin-top:4px;overflow-wrap:break-word}
+.iahe-pdp-desc p{margin:0 0 10px}
+.iahe-pdp-desc p:last-child{margin-bottom:0}
+.iahe-pdp-desc ul,.iahe-pdp-desc ol{margin:0 0 10px;padding-left:20px}
+.iahe-pdp-desc ul{list-style:disc}
+.iahe-pdp-desc ol{list-style:decimal}
+.iahe-pdp-desc li{margin-bottom:4px}
+.iahe-pdp-desc h2,.iahe-pdp-desc h3,.iahe-pdp-desc h4{color:#282954;font-weight:700;margin:12px 0 6px}
+.iahe-pdp-desc img{max-width:100%;height:auto}
+.iahe-pdp-desc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+.iahe-pdp-desc th,.iahe-pdp-desc td{border:1px solid #dee2e6;padding:6px 8px;text-align:left;vertical-align:top}
+.iahe-pdp-spec-box{padding:12px 14px;border-radius:4px;background:#f4f5fa;border:1px solid #c6c8d8;font-size:13px;line-height:1.5;color:#212529;display:flex;flex-direction:column;gap:5px}
+.iahe-pdp-spec-box strong{color:#282954}
+.iahe-pdp-notice-box{padding:12px 14px;border-radius:4px;background:#eef4fb;border:1px solid #c6daf0;font-size:13px;line-height:1.5;color:#282954;display:flex;flex-direction:column;gap:6px}
+.iahe-pdp-notice-box a{color:#007cc2;text-decoration:underline}
+.iahe-pdp-cart-box{border:1px solid #8eb694;background:rgba(163,196,168,0.22);border-radius:6px;padding:16px}
+@media(min-width:993px){.iahe-pdp-cart-box{position:sticky;top:80px}}
+.iahe-pdp-cart-col [data-zc-add-to-cart],
+.iahe-pdp-cart-col [data-zc-out-of-stock],
+.iahe-pdp-cart-col [data-zc-theme-quick-view-cart],
+.iahe-pdp-cart-col [data-zc-theme-quick-view-out-of-stock]{min-width:0 !important;min-height:0 !important;width:100% !important;box-shadow:none !important}
+.iahe-pdp-cart-col [data-zc-add-to-cart]::before,
+.iahe-pdp-cart-col [data-zc-add-to-cart]::after,
+.iahe-pdp-cart-col [data-zc-out-of-stock]::before,
+.iahe-pdp-cart-col [data-zc-out-of-stock]::after{display:none !important;content:none !important}
+.iahe-pdp-cart-col [data-zc-add-to-cart]{background-color:#a3c4a8 !important;border:1px solid #8eb694 !important;color:#1b3620 !important;border-radius:4px !important;font-weight:600 !important;font-size:14px !important;padding:9px 14px !important;cursor:pointer;transition:background-color .15s ease}
 .iahe-pdp-cart-col [data-zc-add-to-cart]:hover{background-color:#8fb896 !important;border-color:#7ba882 !important;color:#142b19 !important}
 .iahe-pdp-cart-col quantity-counter{background:#fff !important;border:1px solid #ced4da !important;border-radius:4px !important;padding:2px 8px !important;width:110px !important;height:34px !important}
 .iahe-btn-warning{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#ffc107;border:1px solid #e0a800;color:#212529 !important;border-radius:4px;padding:6px 14px;font-size:13px;font-weight:600;text-decoration:none !important;cursor:pointer}
 .iahe-btn-warning:hover{background:#e0a800;color:#1a1d20 !important;text-decoration:none !important}
-.iahe-social-stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.iahe-social-stack{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .iahe-btn-follow,.iahe-tell-friend{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#ffc107;border:1px solid #e0a800;color:#212529 !important;border-radius:4px;padding:6px 10px;font-size:12.5px;font-weight:600;text-decoration:none !important}
 .iahe-btn-follow:hover,.iahe-tell-friend:hover{background:#e0a800;color:#1a1d20 !important;text-decoration:none !important}
 .iahe-pdp-meta-list{margin-top:12px;border-top:1px solid #e5e8ec;padding-top:8px;font-size:12.5px;color:#333}
@@ -89,17 +125,17 @@
 .iahe-page-btn:hover{background:#e0a800;color:#111 !important;text-decoration:none !important}
 .iahe-page-btn.is-active{background:#323369;border-color:#23244e;color:#fff !important}
 .iahe-page-btn.is-disabled{opacity:.45;pointer-events:none}
-.iahe-related-wrap{max-width:1220px;margin:0 auto 36px;padding:0 18px}
+.iahe-related-wrap{max-width:1220px;margin:0 auto 24px;padding:0 18px}
 .iahe-related-offset{margin-left:calc(265px + 24px)}
+@media(max-width:1120px){
+  .iahe-pdp-3col{grid-template-columns:230px minmax(0,1fr) 225px;gap:18px}
+}
 @media(max-width:992px){
-  .iahe-pdp-3col{grid-template-columns:1fr}
-  .iahe-workshop-top-grid{grid-template-columns:1fr}
+  .iahe-pdp-3col,.iahe-pdp-workshop-2col,.iahe-workshop-top-grid{grid-template-columns:1fr}
+  .iahe-pdp-gallery{max-width:320px;margin:0 auto}
 }
 @media(max-width:850px){
   .iahe-related-offset{margin-left:0}
-}
-@media(max-width:768px){
-  .iahe-pdp-container{grid-template-columns:1fr !important}
 }
 @media(max-width:560px){
   .iahe-sidebar{display:block}

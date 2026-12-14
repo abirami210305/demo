@@ -190,7 +190,8 @@ async function refreshQuoteCount() {
 	            const openBtn = event.target.closest('[data-zc-theme-sidebar-open-menu]');
 	            if (openBtn && this.headerSidebar.contains(openBtn)) {
 	                const key = openBtn.getAttribute('data-zc-theme-sidebar-open-menu');
-	                const view = this.headerSidebar.querySelector(`[data-zc-theme-sidebar-menu-view="${key}"]`);
+	                const view = Array.from(this.headerSidebar.querySelectorAll('[data-zc-theme-sidebar-menu-view]'))
+	                    .find((el) => el.getAttribute('data-zc-theme-sidebar-menu-view') === key);
 	                this.openSidebarSubView(view);
 	                return;
 	            }
@@ -377,11 +378,23 @@ async function refreshQuoteCount() {
 	                }
 	            });
 	        };
+	        const fitDropdownInViewport = (parentItem) => {
+	            const panel = parentItem.querySelector(':scope > .iahe-nav-dropdown, :scope > .iahe-nav-subdropdown');
+	            if (!panel) {
+	                return;
+	            }
+	            panel.classList.remove('iahe-flip-left');
+	            const rect = panel.getBoundingClientRect();
+	            if (rect.right > window.innerWidth - 8) {
+	                panel.classList.add('iahe-flip-left');
+	            }
+	        };
 
 	        menubar.addEventListener('click', (event) => {
 	            const toggleBtn = event.target.closest('[data-zc-theme-dropdown-toggle]');
 	            if (toggleBtn && menubar.contains(toggleBtn)) {
 	                event.preventDefault();
+	                event.stopPropagation();
 	                const parentItem = toggleBtn.closest('.iahe-nav-subitem, .iahe-nav-item');
 	                if (!parentItem) {
 	                    return;
@@ -390,6 +403,9 @@ async function refreshQuoteCount() {
 	                closeAll(parentItem);
 	                parentItem.classList.toggle('is-open', willOpen);
 	                toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+	                if (willOpen) {
+	                    fitDropdownInViewport(parentItem);
+	                }
 	                return;
 	            }
 
@@ -398,12 +414,18 @@ async function refreshQuoteCount() {
 	                const href = (anchor.getAttribute('href') || '').trim();
 	                if (!href || href === '#' || href.startsWith('javascript:')) {
 	                    event.preventDefault();
+	                    event.stopPropagation();
 	                    const parentItem = anchor.closest('.iahe-nav-subitem, .iahe-nav-item');
 	                    if (parentItem) {
 	                        const willOpen = !parentItem.classList.contains('is-open');
 	                        closeAll(parentItem);
 	                        parentItem.classList.toggle('is-open', willOpen);
+	                        if (willOpen) {
+	                            fitDropdownInViewport(parentItem);
+	                        }
 	                    }
+	                } else {
+	                    closeAll();
 	                }
 	            }
 	        });

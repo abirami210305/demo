@@ -62,7 +62,9 @@
 </div>
 <style>
   @media(max-width:640px){.iahe-utility-bar{font-size:10px!important;align-items:flex-start!important;padding:5px 12px!important}.iahe-utility-bar span:first-child{max-width:70%}}
-  .iahe-header-bar{padding-left:14px;padding-right:14px}
+  #siteHeader,app-header,.iahe-header-bar{overflow:visible !important}
+  app-header{position:relative;z-index:200;display:block}
+  .iahe-header-bar{position:relative;z-index:200;padding-left:14px;padding-right:14px}
   @media(min-width:640px){.iahe-header-bar{padding-left:18px;padding-right:18px}}
   .iahe-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
   .iahe-header-actions a:hover,.iahe-header-actions button:hover{color:#282954}
@@ -76,7 +78,7 @@
 
     <div class="iahe-header-bar relative z-50 flex items-center justify-between w-full transition-all duration-300"
          style="min-height:70px;background:#e3e4ed !important;border-bottom:1px solid #c9cbd9;box-shadow:0 1px 3px rgba(40,41,84,0.06);">
-        <div class="w-full flex flex-row justify-between items-center h-full gap-4">
+        <div class="w-full flex flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3 sm:gap-4 shrink-0">
                 <div class="lg:hidden">
                     <button data-zc-theme-hamburger-icon type="button" class="cursor-pointer p-1 text-[#282954] hover:text-[#17365d]" aria-label="Open menu" aria-expanded="false" aria-controls="headerSidebar">
@@ -90,9 +92,9 @@
             </div>
 
             <div class="flex items-center justify-end gap-4 ml-auto shrink-0">
-                <nav class="hidden lg:flex h-full items-center justify-end" aria-label="Main navigation">
+                <nav class="hidden lg:flex items-center justify-end" aria-label="Main navigation">
                     {% assign menu_type = section_settings.menu_type.value %}
-                    {% assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'iahe_original' %}
+                    {% assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'zoho_menu' %}
                     {% render "header-menubar", menubarlist: menu_list, menuType: menu_type, navigationSource: navigation_source, megaMenuImage: mega_menu_image, megaMenuUrl: mega_menu_url, menuItemSpacingClass: menu_item_spacing_class, menuContainerGapClass: menu_container_gap_class %}
                 </nav>
 
@@ -155,7 +157,7 @@
       if org_meta.channel_preferences.is_quotes_enabled_in_storefront
         assign quotes_enabled = true
       endif
-      assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'iahe_original'
+      assign navigation_source = section_settings.navigation_source.value | default: section_settings.navigation_source | default: 'zoho_menu'
     %}
     {% render "header-sidebar", menubarlist: menu_list, org: store, navigationSource: navigation_source, menuSidebarItemSpacingClass: menu_sidebar_item_spacing_class, quotes_enabled: quotes_enabled %}
     {% render "header-more-menu", organization: store, quotes_enabled: quotes_enabled %}
@@ -211,15 +213,15 @@
             "type": "select",
             "id": "navigation_source",
             "label": "Header Navigation Source",
-            "default": { "display_name": "Original shop.iahe.com Navigation", "value": "iahe_original" },
+            "default": { "display_name": "Zoho Online Store Menu (All Items)", "value": "zoho_menu" },
             "options": [
-                {
-                    "label": "Original shop.iahe.com Navigation",
-                    "value": "iahe_original"
-                },
                 {
                     "label": "Zoho Online Store Menu (All Items)",
                     "value": "zoho_menu"
+                },
+                {
+                    "label": "Original shop.iahe.com Navigation",
+                    "value": "iahe_original"
                 }
             ]
         },

@@ -415,9 +415,30 @@ app.get(['/', '/home', '/Welcome'], async (req, res, next) => {
 });
 
 // Product Lists & Categories
-app.get(['/Product-List', '/Product-List/:handle', '/categories/:handle', '/categories/:handle/:id'], async (req, res, next) => {
+app.get([
+  '/Product-List',
+  '/Product-List/:handle',
+  '/categories/:handle',
+  '/categories/:handle/:id',
+  '/category/:handle',
+  '/category/:handle/:id',
+  '/Schedule-Date-Order',
+  '/schedule-date-order',
+  '/Schedule-Canada',
+  '/schedule-canada',
+  '/Schedule-International',
+  '/schedule-international',
+], async (req, res, next) => {
   try {
-    const handle = req.params.handle || 'Product-List';
+    let handle = req.params.handle || 'Product-List';
+    const pathLower = req.path.toLowerCase();
+    if (pathLower.includes('date-order')) {
+      handle = 'seminar-schedule-date-order';
+    } else if (pathLower.includes('canada')) {
+      handle = 'seminar-schedule-in-canada';
+    } else if (pathLower.includes('international') || pathLower.includes('intl')) {
+      handle = 'intl-seminars';
+    }
     const norm = handle.toLowerCase();
     const isWorkshop =
       !norm.endsWith('-products') &&

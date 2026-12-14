@@ -180,7 +180,7 @@
 </div>
 
 <div
-  class="iahe-shell pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]"
+  class="iahe-shell"{% if section_settings.top_padding > 0 or section_settings.bottom_padding > 0 %} style="padding-top:{{ section_settings.top_padding | default: 0 }}rem;padding-bottom:{{ section_settings.bottom_padding | default: 0 }}rem;"{% endif %}
   {% if list_resource_id != blank %}
     {% if list_resource_type == 'collection' %}
       data-zc-collection-id="{{ list_resource_id }}"
@@ -282,11 +282,62 @@
               <p style="margin:0;">Note: The courses outside of the US &amp; Canada are listed here for your information only. Contact the Satellite or Sponsor for registration information - details found by going to the individual class.</p>
             {% endif %}
           </div>
-          <div class="card shadow mt-4" style="border:1px solid #dee2e6;border-radius:6px;overflow:hidden;box-shadow:0 0.5rem 1rem rgba(0,0,0,0.08);background:#fff;">
-            <div class="card-header" style="background:#323369;color:#fff;font-size:1.15rem;font-weight:600;padding:12px 18px;border-bottom:0;">
-              {{ page_title | escape }}
+          <style>
+            .iahe-sched-toolbar{background:#f8f9fa;border-bottom:1px solid #dee2e6;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+            .iahe-sched-search-wrap{flex:1 1 220px;min-width:180px;position:relative}
+            .iahe-sched-input,.iahe-sched-select{width:100%;height:36px;padding:6px 10px;border:1px solid #ced4da;border-radius:4px;background:#fff;color:#212529;font-size:13px;line-height:1.4;outline:none}
+            .iahe-sched-input:focus,.iahe-sched-select:focus{border-color:#007cc2;box-shadow:0 0 0 2px rgba(0,124,194,0.15)}
+            .iahe-sched-filter-wrap{flex:0 1 200px;min-width:160px}
+            .iahe-sched-sort-wrap{flex:0 1 185px;min-width:155px}
+            .iahe-sched-perpage-wrap{flex:0 0 120px}
+            .iahe-sched-reset-btn{height:36px;padding:0 12px;border:1px solid #b6d4fe;border-radius:4px;background:#cfe2ff;color:#084298;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+            .iahe-sched-reset-btn:hover{background:#bacffb;color:#052c65}
+            .iahe-sched-item{display:block;padding:10px 18px;border-bottom:1px solid #dee2e6;color:#212529 !important;font-size:13.5px;line-height:1.45;text-decoration:none !important;transition:background-color .15s ease-in-out,color .15s ease-in-out;background:#fff}
+            .iahe-sched-item:last-child{border-bottom:0}
+            .iahe-sched-item:hover{background-color:#f8f9fa;color:#007cc2 !important;text-decoration:none !important}
+            .iahe-sched-status{padding:24px 18px;text-align:center;color:#495057;font-size:14px;background:#fff}
+            .iahe-sched-error{padding:20px 18px;text-align:center;background:#fff5f5;color:#842029;border-top:1px solid #f5c2c7;font-size:14px}
+            .iahe-sched-pager{padding:10px 18px;border-top:1px solid #dee2e6;background:#f8f9fa}
+            .iahe-sched-pager .iahe-pagination-row{margin:0;padding:0}
+            @media(max-width:640px){.iahe-sched-filter-wrap,.iahe-sched-sort-wrap,.iahe-sched-perpage-wrap{flex:1 1 100%}}
+          </style>
+          <div id="iaheScheduleCard" data-schedule-src="{{ 'iahe-seminars-data.js' | asset_url }}" class="card shadow mt-4" style="border:1px solid #dee2e6;border-radius:6px;overflow:hidden;box-shadow:0 0.5rem 1rem rgba(0,0,0,0.08);background:#fff;">
+            <div class="card-header" style="background:#323369;color:#fff;font-size:1.15rem;font-weight:600;padding:12px 18px;border-bottom:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <span>{{ page_title | escape }}</span>
+              <span id="iaheScheduleCount" style="font-size:12.5px;font-weight:500;color:#e2e6f3;"></span>
             </div>
-            <div class="list-group list-group-flush class-list" data-iahe-schedule-total="{{ page_type.page_context.total_pages | default: 1 }}" data-iahe-schedule-per-page="{{ page_type.page_context.per_page | default: 100 }}">
+            <div class="iahe-sched-toolbar" id="iaheScheduleControls">
+              <div class="iahe-sched-search-wrap">
+                <label for="iaheScheduleSearch" class="sr-only">Search seminars</label>
+                <input id="iaheScheduleSearch" type="search" class="iahe-sched-input" placeholder="Search course, city, country, or date..." autocomplete="off">
+              </div>
+              <div class="iahe-sched-filter-wrap">
+                <label for="iaheScheduleLocation" class="sr-only">Filter by country or region</label>
+                <select id="iaheScheduleLocation" class="iahe-sched-select">
+                  <option value="">All Countries</option>
+                </select>
+              </div>
+              <div class="iahe-sched-sort-wrap">
+                <label for="iaheScheduleSort" class="sr-only">Sort seminars</label>
+                <select id="iaheScheduleSort" class="iahe-sched-select">
+                  <option value="default">Default Order</option>
+                  <option value="date-asc">Date: Earliest First</option>
+                  <option value="date-desc">Date: Latest First</option>
+                  <option value="title-asc">Title: A-Z</option>
+                </select>
+              </div>
+              <div class="iahe-sched-perpage-wrap">
+                <label for="iaheSchedulePerPage" class="sr-only">Seminars per page</label>
+                <select id="iaheSchedulePerPage" class="iahe-sched-select">
+                  <option value="25" selected>25 / page</option>
+                  <option value="50">50 / page</option>
+                  <option value="100">100 / page</option>
+                  <option value="all">All</option>
+                </select>
+              </div>
+              <button type="button" id="iaheScheduleReset" class="iahe-sched-reset-btn" style="display:none;">Reset</button>
+            </div>
+            <div class="list-group list-group-flush class-list" id="iaheScheduleList">
               {% for prod in page_type.products %}
                 {% liquid
                   assign item_name = prod.title
@@ -300,80 +351,511 @@
                     endif
                   endif
                 %}
-                <a href="{{ prod.url }}" class="list-group-item list-group-item-action" style="display:block;padding:10px 18px;border-bottom:1px solid #dee2e6;color:#212529;font-size:13.5px;line-height:1.45;text-decoration:none;transition:background-color .15s ease-in-out,color .15s ease-in-out;background:#fff;">
+                <a href="{{ prod.url }}" class="list-group-item list-group-item-action iahe-sched-item">
                   <div class="sorter">{{ item_name | escape }}</div>
                 </a>
               {% endfor %}
               {% if page_type.products.size == 0 %}
-                <div style="padding:18px;text-align:center;color:#666;">No seminars currently scheduled.</div>
+                <div class="iahe-sched-status">No seminars currently scheduled.</div>
               {% endif %}
             </div>
+            <div id="iaheSchedulePagination" class="iahe-sched-pager" style="display:none;"></div>
           </div>
-          {% if page_type.page_context.total_pages > 1 %}
+          <script id="iaheScheduleDataScript" src="{{ 'iahe-seminars-data.js' | asset_url }}" defer></script>
           <script>
             (function(){
-              var listEl = document.querySelector('.class-list[data-iahe-schedule-total]');
+              var cardEl = document.getElementById('iaheScheduleCard');
+              var listEl = document.getElementById('iaheScheduleList');
+              var countEl = document.getElementById('iaheScheduleCount');
+              var searchEl = document.getElementById('iaheScheduleSearch');
+              var locationEl = document.getElementById('iaheScheduleLocation');
+              var sortEl = document.getElementById('iaheScheduleSort');
+              var perPageEl = document.getElementById('iaheSchedulePerPage');
+              var resetEl = document.getElementById('iaheScheduleReset');
+              var pagerEl = document.getElementById('iaheSchedulePagination');
+              var initialDataScript = document.getElementById('iaheScheduleDataScript');
               if (!listEl) return;
-              var totalPages = parseInt(listEl.getAttribute('data-iahe-schedule-total') || '1', 10);
-              var perPage = parseInt(listEl.getAttribute('data-iahe-schedule-per-page') || '100', 10);
-              if (totalPages <= 1) return;
-              var seen = new Set();
-              listEl.querySelectorAll('a[href]').forEach(function(a){ seen.add(a.getAttribute('href')); });
-              function formatScheduleName(title){
-                if (!title) return '';
-                if (title.indexOf('\u2014') !== -1) {
-                  var parts = title.split('\u2014');
-                  if (parts.length >= 3) {
-                    return parts[0].split(':')[0].trim() + ' ' + parts[1].trim() + ' ' + parts[2].trim();
+
+              var handle = "{{ handle_l }}";
+              var dataScriptUrl = (initialDataScript && initialDataScript.getAttribute('src')) || (cardEl && cardEl.getAttribute('data-schedule-src')) || "{{ 'iahe-seminars-data.js' | asset_url }}";
+              var mode = 'dateOrder';
+              if (handle.indexOf('canada') !== -1) {
+                mode = 'canada';
+              } else if (handle.indexOf('intl') !== -1 || handle.indexOf('outside') !== -1) {
+                mode = 'intl';
+              }
+
+              var US_STATES = {
+                'Alabama':1,'Alaska':1,'Arizona':1,'Arkansas':1,'California':1,'California/Nevada':1,'Colorado':1,
+                'Connecticut':1,'Delaware':1,'Florida':1,'Georgia':1,'Hawaii':1,'Idaho':1,'Illinois':1,'Indiana':1,
+                'Iowa':1,'Kansas':1,'Kentucky':1,'Louisiana':1,'Maine':1,'Maryland':1,'Massachusetts':1,'Michigan':1,
+                'Minnesota':1,'Mississippi':1,'Missouri':1,'Montana':1,'Nebraska':1,'Nevada':1,'New Hampshire':1,
+                'New Jersey':1,'New Mexico':1,'New York':1,'North Carolina':1,'North Dakota':1,'Ohio':1,'Oklahoma':1,
+                'Oregon':1,'Pennsylvania':1,'Rhode Island':1,'South Carolina':1,'South Dakota':1,'Tennessee':1,'Texas':1,
+                'Utah':1,'Vermont':1,'Virginia':1,'Virgina':1,'Washington':1,'Washington D.C.':1,'DC':1,'West Virginia':1,
+                'Wisconsin':1,'Wyoming':1
+              };
+              var CA_PROVINCES = {
+                'Alberta':1,'British Columbia':1,'Manitoba':1,'New Brunswick':1,'Newfoundland':1,
+                'Newfoundland and Labrador':1,'Nova Scotia':1,'Ontario':1,'Prince Edward Island':1,
+                'Quebec':1,'Saskatchewan':1
+              };
+
+              function parseTimestamp(dateStr) {
+                if (!dateStr) return Number.MAX_SAFE_INTEGER;
+                var m = String(dateStr).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                if (m) {
+                  return Date.UTC(parseInt(m[3], 10), parseInt(m[1], 10) - 1, parseInt(m[2], 10));
+                }
+                var parsed = Date.parse(dateStr);
+                return isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed;
+              }
+
+              function extractLocation(label) {
+                var text = String(label || '');
+                var m = text.match(/\b20\d{2}\b\s*(.*)$/);
+                var tail = m ? m[1].trim() : '';
+                if (!tail || /^(virtual|online|central time|eastern time|pacific time|mountain time)/i.test(tail)) {
+                  return { country: 'Virtual / Online', province: '' };
+                }
+                var parts = tail.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+                var last = parts[parts.length - 1] || '';
+                var prev = parts.length >= 2 ? parts[parts.length - 2] : '';
+                if (US_STATES[last]) {
+                  return { country: 'United States', province: last === 'Virgina' ? 'Virginia' : last };
+                }
+                if (last === 'Canada') {
+                  return { country: 'Canada', province: CA_PROVINCES[prev] ? prev : 'Canada' };
+                }
+                if (CA_PROVINCES[last]) {
+                  return { country: 'Canada', province: last };
+                }
+                if (last === 'United Kindgom' || last === 'United Kingdom') {
+                  return { country: 'United Kingdom', province: '' };
+                }
+                if (last === 'Korea' || last === 'Republic of Korea') {
+                  return { country: 'Republic of Korea', province: '' };
+                }
+                if (last === 'St. Petersburg' || last === 'Russia') {
+                  return { country: 'Russia', province: '' };
+                }
+                return { country: last || 'Other', province: '' };
+              }
+
+              var state = {
+                rawItems: [],
+                filteredItems: [],
+                page: 1,
+                perPage: 25,
+                search: '',
+                location: '',
+                sort: mode === 'dateOrder' ? 'date-asc' : 'default'
+              };
+
+              if (sortEl) {
+                sortEl.value = state.sort;
+              }
+
+              function setControlsDisabled(disabled) {
+                if (searchEl) searchEl.disabled = disabled;
+                if (locationEl) locationEl.disabled = disabled;
+                if (sortEl) sortEl.disabled = disabled;
+                if (perPageEl) perPageEl.disabled = disabled;
+              }
+
+              function showLoading() {
+                setControlsDisabled(true);
+                if (countEl) countEl.textContent = 'Loading...';
+                if (pagerEl) {
+                  pagerEl.innerHTML = '';
+                  pagerEl.style.display = 'none';
+                }
+                listEl.innerHTML = '<div class="iahe-sched-status">Loading seminar schedule...</div>';
+              }
+
+              function showError(message) {
+                setControlsDisabled(true);
+                if (countEl) countEl.textContent = 'Unavailable';
+                if (pagerEl) {
+                  pagerEl.innerHTML = '';
+                  pagerEl.style.display = 'none';
+                }
+                listEl.innerHTML = '';
+                var box = document.createElement('div');
+                box.className = 'iahe-sched-error';
+                var p = document.createElement('p');
+                p.style.margin = '0 0 10px';
+                p.textContent = message || 'Unable to load seminar schedule at this time. Please try again.';
+                var retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.className = 'iahe-details-btn';
+                retryBtn.style.cursor = 'pointer';
+                retryBtn.textContent = 'Retry';
+                retryBtn.addEventListener('click', function(){ loadSchedule(true); });
+                box.appendChild(p);
+                box.appendChild(retryBtn);
+                listEl.appendChild(box);
+              }
+
+              function populateLocationOptions() {
+                if (!locationEl) return;
+                var counts = {};
+                var useProvince = mode === 'canada';
+                state.rawItems.forEach(function(item){
+                  var key = useProvince ? (item.province || item.country) : item.country;
+                  if (!key) return;
+                  counts[key] = (counts[key] || 0) + 1;
+                });
+                var keys = Object.keys(counts).sort(function(a, b){ return a.localeCompare(b); });
+                locationEl.innerHTML = '';
+                var allOpt = document.createElement('option');
+                allOpt.value = '';
+                allOpt.textContent = (useProvince ? 'All Provinces (' : 'All Countries (') + state.rawItems.length + ')';
+                locationEl.appendChild(allOpt);
+                keys.forEach(function(k){
+                  var opt = document.createElement('option');
+                  opt.value = k;
+                  opt.textContent = k + ' (' + counts[k] + ')';
+                  locationEl.appendChild(opt);
+                });
+                locationEl.value = state.location;
+              }
+
+              function applyFiltersAndSort(resetPage) {
+                var q = state.search.trim().toLowerCase();
+                var loc = state.location;
+                var useProvince = mode === 'canada';
+
+                var list = state.rawItems.filter(function(item){
+                  if (loc) {
+                    var val = useProvince ? (item.province || item.country) : item.country;
+                    if (val !== loc) return false;
+                  }
+                  if (q) {
+                    var hay = (item.label + ' ' + item.startdate + ' ' + item.country + ' ' + item.province).toLowerCase();
+                    if (hay.indexOf(q) === -1) return false;
+                  }
+                  return true;
+                });
+
+                if (state.sort === 'date-asc') {
+                  list.sort(function(a, b){
+                    return (a.ts - b.ts) || (a.idx - b.idx);
+                  });
+                } else if (state.sort === 'date-desc') {
+                  list.sort(function(a, b){
+                    return (b.ts - a.ts) || (a.idx - b.idx);
+                  });
+                } else if (state.sort === 'title-asc') {
+                  list.sort(function(a, b){
+                    return a.label.localeCompare(b.label) || (a.ts - b.ts);
+                  });
+                } else {
+                  list.sort(function(a, b){ return a.idx - b.idx; });
+                }
+
+                state.filteredItems = list;
+                if (resetPage) state.page = 1;
+                render();
+              }
+
+              function makePageBtn(label, targetPage, isActive, isDisabled, ariaLabel) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'iahe-page-btn' + (isActive ? ' is-active' : '') + (isDisabled ? ' is-disabled' : '');
+                btn.textContent = label;
+                if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+                if (isActive) btn.setAttribute('aria-current', 'page');
+                if (isDisabled) {
+                  btn.disabled = true;
+                } else {
+                  btn.addEventListener('click', function(){
+                    state.page = targetPage;
+                    render();
+                    if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+                      cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  });
+                }
+                return btn;
+              }
+
+              function renderPagination(totalItems, startIdx, endIdx, totalPages) {
+                if (!pagerEl) return;
+                if (totalItems === 0) {
+                  pagerEl.innerHTML = '';
+                  pagerEl.style.display = 'none';
+                  return;
+                }
+                pagerEl.style.display = 'block';
+                pagerEl.innerHTML = '';
+
+                var row = document.createElement('div');
+                row.className = 'iahe-pagination-row';
+
+                var info = document.createElement('div');
+                info.textContent = 'Results ' + (startIdx + 1) + '-' + endIdx + ' of ' + totalItems;
+                row.appendChild(info);
+
+                if (totalPages > 1) {
+                  var btns = document.createElement('div');
+                  btns.className = 'iahe-pagination-btns';
+                  btns.appendChild(makePageBtn('<', state.page - 1, false, state.page <= 1, 'Previous page'));
+
+                  var pagesWrap = document.createElement('div');
+                  pagesWrap.className = 'pagination flex items-center gap-1 flex-wrap';
+                  pagesWrap.style.cssText = 'display:flex;align-items:center;gap:4px;';
+
+                  if (totalPages <= 7) {
+                    for (var i = 1; i <= totalPages; i++) {
+                      pagesWrap.appendChild(makePageBtn(String(i), i, i === state.page, false, 'Page ' + i));
+                    }
+                  } else {
+                    pagesWrap.appendChild(makePageBtn('1', 1, state.page === 1, false, 'Page 1'));
+                    var startWin = Math.max(2, state.page - 1);
+                    var endWin = Math.min(totalPages - 1, state.page + 1);
+                    if (state.page <= 2) endWin = 3;
+                    if (state.page >= totalPages - 1) startWin = totalPages - 2;
+                    if (startWin > 2) {
+                      var dots1 = document.createElement('span');
+                      dots1.className = 'px-1 text-gray-500';
+                      dots1.textContent = '...';
+                      pagesWrap.appendChild(dots1);
+                    }
+                    for (var j = startWin; j <= endWin; j++) {
+                      pagesWrap.appendChild(makePageBtn(String(j), j, j === state.page, false, 'Page ' + j));
+                    }
+                    if (endWin < totalPages - 1) {
+                      var dots2 = document.createElement('span');
+                      dots2.className = 'px-1 text-gray-500';
+                      dots2.textContent = '...';
+                      pagesWrap.appendChild(dots2);
+                    }
+                    pagesWrap.appendChild(makePageBtn(String(totalPages), totalPages, state.page === totalPages, false, 'Page ' + totalPages));
+                  }
+
+                  btns.appendChild(pagesWrap);
+                  btns.appendChild(makePageBtn('>', state.page + 1, false, state.page >= totalPages, 'Next page'));
+                  row.appendChild(btns);
+                }
+
+                pagerEl.appendChild(row);
+              }
+
+              function render() {
+                var totalRaw = state.rawItems.length;
+                var totalFiltered = state.filteredItems.length;
+                var defaultSort = mode === 'dateOrder' ? 'date-asc' : 'default';
+                var hasActiveFilter = Boolean(state.search.trim() || state.location || state.sort !== defaultSort);
+
+                if (resetEl) {
+                  resetEl.style.display = hasActiveFilter ? 'inline-block' : 'none';
+                }
+
+                if (countEl) {
+                  if (totalRaw === 0) {
+                    countEl.textContent = '0 Seminars';
+                  } else if (totalFiltered !== totalRaw) {
+                    countEl.textContent = totalFiltered + ' of ' + totalRaw + ' Seminars';
+                  } else {
+                    countEl.textContent = totalRaw + ' Seminars';
                   }
                 }
-                return title;
-              }
-              async function loadRemaining(){
-                var baseUrl = window.location.pathname;
-                var jobs = [];
-                for (var p = 2; p <= totalPages; p++) {
-                  jobs.push((function(pageNum){
-                    var sep = window.location.search && window.location.search.indexOf('per_page=') !== -1 ? '&' : '?';
-                    var qs = '?page=' + pageNum + '&per_page=' + perPage;
-                    return fetch(baseUrl + qs, { credentials: 'same-origin' })
-                      .then(function(r){ return r.ok ? r.text() : ''; })
-                      .catch(function(){ return ''; });
-                  })(p));
+
+                listEl.innerHTML = '';
+
+                if (totalRaw === 0) {
+                  var emptyRaw = document.createElement('div');
+                  emptyRaw.className = 'iahe-sched-status';
+                  emptyRaw.textContent = 'No seminars currently scheduled.';
+                  listEl.appendChild(emptyRaw);
+                  renderPagination(0, 0, 0, 0);
+                  return;
                 }
-                var htmlPages = await Promise.all(jobs);
+
+                if (totalFiltered === 0) {
+                  var emptyFiltered = document.createElement('div');
+                  emptyFiltered.className = 'iahe-sched-status';
+                  var msg = document.createElement('p');
+                  msg.style.margin = '0 0 10px';
+                  msg.textContent = 'No seminars match your current search or filter criteria.';
+                  var clearBtn = document.createElement('button');
+                  clearBtn.type = 'button';
+                  clearBtn.className = 'iahe-details-btn';
+                  clearBtn.style.cursor = 'pointer';
+                  clearBtn.textContent = 'Clear Filters';
+                  clearBtn.addEventListener('click', resetFilters);
+                  emptyFiltered.appendChild(msg);
+                  emptyFiltered.appendChild(clearBtn);
+                  listEl.appendChild(emptyFiltered);
+                  renderPagination(0, 0, 0, 0);
+                  return;
+                }
+
+                var perPage = state.perPage === 'all' ? totalFiltered : state.perPage;
+                var totalPages = Math.max(1, Math.ceil(totalFiltered / perPage));
+                if (state.page > totalPages) state.page = totalPages;
+                if (state.page < 1) state.page = 1;
+
+                var startIdx = (state.page - 1) * perPage;
+                var endIdx = Math.min(totalFiltered, startIdx + perPage);
+                var slice = state.filteredItems.slice(startIdx, endIdx);
+
                 var frag = document.createDocumentFragment();
-                htmlPages.forEach(function(html){
-                  if (!html) return;
-                  var doc = new DOMParser().parseFromString(html, 'text/html');
-                  var links = doc.querySelectorAll('.class-list a.list-group-item[href]');
-                  links.forEach(function(a){
-                    var href = a.getAttribute('href');
-                    if (!href || seen.has(href)) return;
-                    seen.add(href);
-                    var clone = document.createElement('a');
-                    clone.href = href;
-                    clone.className = 'list-group-item list-group-item-action';
-                    clone.setAttribute('style', a.getAttribute('style') || '');
-                    var div = document.createElement('div');
-                    div.className = 'sorter';
-                    div.textContent = formatScheduleName(a.textContent.trim());
-                    clone.appendChild(div);
-                    frag.appendChild(clone);
-                  });
+                slice.forEach(function(item){
+                  var a = document.createElement('a');
+                  a.href = item.href || '#';
+                  a.className = 'list-group-item list-group-item-action iahe-sched-item';
+                  var div = document.createElement('div');
+                  div.className = 'sorter';
+                  div.textContent = item.label;
+                  a.appendChild(div);
+                  frag.appendChild(a);
                 });
-                if (frag.childNodes.length > 0) {
-                  listEl.appendChild(frag);
+                listEl.appendChild(frag);
+                renderPagination(totalFiltered, startIdx, endIdx, totalPages);
+              }
+
+              function resetFilters() {
+                state.search = '';
+                state.location = '';
+                state.sort = mode === 'dateOrder' ? 'date-asc' : 'default';
+                if (searchEl) searchEl.value = '';
+                if (locationEl) locationEl.value = '';
+                if (sortEl) sortEl.value = state.sort;
+                applyFiltersAndSort(true);
+              }
+
+              if (searchEl) {
+                searchEl.addEventListener('input', function(){
+                  state.search = searchEl.value || '';
+                  applyFiltersAndSort(true);
+                });
+              }
+              if (locationEl) {
+                locationEl.addEventListener('change', function(){
+                  state.location = locationEl.value || '';
+                  applyFiltersAndSort(true);
+                });
+              }
+              if (sortEl) {
+                sortEl.addEventListener('change', function(){
+                  state.sort = sortEl.value || 'default';
+                  applyFiltersAndSort(true);
+                });
+              }
+              if (perPageEl) {
+                perPageEl.addEventListener('change', function(){
+                  var v = perPageEl.value;
+                  state.perPage = v === 'all' ? 'all' : (parseInt(v, 10) || 25);
+                  state.page = 1;
+                  render();
+                });
+              }
+              if (resetEl) {
+                resetEl.addEventListener('click', resetFilters);
+              }
+
+              function consumeScheduleData(data) {
+                if (!data || typeof data !== 'object') {
+                  throw new Error('Invalid seminar schedule payload');
                 }
+                var items = [];
+                if (mode === 'canada') {
+                  items = (data.canada && Array.isArray(data.canada.items)) ? data.canada.items : [];
+                } else if (mode === 'intl') {
+                  items = (data.intl && Array.isArray(data.intl.items)) ? data.intl.items : [];
+                } else {
+                  items = (data.dateOrder && Array.isArray(data.dateOrder.items)) ? data.dateOrder.items : [];
+                }
+
+                state.rawItems = items.map(function(item, idx){
+                  var label = item.label || item.title || '';
+                  var loc = extractLocation(label);
+                  return {
+                    idx: idx,
+                    href: item.href || '#',
+                    startdate: item.startdate || '',
+                    ts: parseTimestamp(item.startdate),
+                    label: label,
+                    country: loc.country,
+                    province: loc.province
+                  };
+                });
+
+                setControlsDisabled(false);
+                populateLocationOptions();
+                applyFiltersAndSort(true);
               }
-              if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', loadRemaining);
-              } else {
-                loadRemaining();
+
+              function appendRetryParam(url) {
+                if (!url) return url;
+                return url + (url.indexOf('?') === -1 ? '?' : '&') + '_r=' + Date.now();
               }
+
+              function tryConsumeGlobal() {
+                if (window.IAHE_SEMINARS_DATA && typeof window.IAHE_SEMINARS_DATA === 'object') {
+                  consumeScheduleData(window.IAHE_SEMINARS_DATA);
+                  return true;
+                }
+                return false;
+              }
+
+              function loadViaDynamicScript(isRetry) {
+                var oldRetry = document.getElementById('iaheScheduleDataScriptRetry');
+                if (oldRetry && oldRetry.parentNode) {
+                  oldRetry.parentNode.removeChild(oldRetry);
+                }
+
+                var script = document.createElement('script');
+                script.id = 'iaheScheduleDataScriptRetry';
+                script.async = true;
+                script.src = isRetry ? appendRetryParam(dataScriptUrl) : dataScriptUrl;
+                script.onload = function(){
+                  try {
+                    if (tryConsumeGlobal()) return;
+                  } catch (err) {
+                    console.warn('Invalid iahe-seminars-data.js payload', err);
+                  }
+                  showError('Unable to load the seminar schedule right now. Please try again.');
+                };
+                script.onerror = function(){
+                  showError('Unable to load the seminar schedule right now. Please try again.');
+                };
+                (document.head || document.body || document.documentElement).appendChild(script);
+              }
+
+              function loadSchedule(isRetry) {
+                showLoading();
+                if (!isRetry) {
+                  try {
+                    if (tryConsumeGlobal()) return;
+                  } catch (e) {}
+
+                  if (document.readyState === 'loading' && initialDataScript) {
+                    var settled = false;
+                    var finishInitial = function(){
+                      if (settled) return;
+                      settled = true;
+                      try {
+                        if (tryConsumeGlobal()) return;
+                      } catch (err) {
+                        console.warn('Invalid iahe-seminars-data.js payload', err);
+                      }
+                      showError('Unable to load the seminar schedule right now. Please try again.');
+                    };
+                    initialDataScript.addEventListener('error', finishInitial);
+                    document.addEventListener('DOMContentLoaded', finishInitial);
+                    return;
+                  }
+                }
+
+                loadViaDynamicScript(Boolean(isRetry));
+              }
+
+              loadSchedule(false);
             })();
           </script>
-          {% endif %}
         {% elsif is_workshops_root %}
           {% render 'iahe-workshops-directory', subcategories: page_type.subcategories, menubarlist: menu.menu_items %}
         {% elsif is_product_list_root %}

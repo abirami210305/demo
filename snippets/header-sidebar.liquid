@@ -88,20 +88,19 @@
                         {% endif %}
                         {% for menu in menubarlist %}
                             {% liquid
-                              assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and'
                               assign menu_url = menu.url | default: '/' | strip
                               assign menu_is_external = false
                               if menu_url contains 'http://' or menu_url contains 'https://'
                                 assign menu_is_external = true
                               endif
                             %}
-                            {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
+                            {% capture menu_key %}menu-{{ forloop.index }}{% endcapture %}
                             {% unless forloop.first %}
                                 <div class="mx-5 border-b border-[#EEEEEE]"></div>
                             {% endunless %}
                             {% if menu.child_items.size > 0 %}
                                 <button type="button" data-zc-theme-sidebar-open-menu="{{ menu_key }}"
-                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color" style="cursor:pointer;">
                                     <span class="text-base font-medium" style="color: #1F3864;">{{ menu.name | escape }}</span>
                                     <span>{% render "icon-greater-than" %}</span>
                                 </button>
@@ -214,7 +213,7 @@
                         {% endif %}
                         {% assign divider_count = divider_count | plus: 1 %}
                         <div class="px-5 py-4">
-                            <div class="flex flex-row gap-4 flex-wrap items-center body-text-color [&_svg]:w-5 [&_svg]:h-5">
+                            <div class="flex flex-row gap-4 flex-wrap items-center body-text-color iahe-sidebar-social-row">
                                 {% for socialMedia in org.social_profiles %}
                                     {% render "footer-social-media", socialMedia: socialMedia %}
                                 {% endfor %}
@@ -247,18 +246,27 @@
             </currency-converter>
 
             {% for menu in menubarlist %}
-                {% assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
+                {% capture menu_key %}menu-{{ forloop.index }}{% endcapture %}
                 {% if menu.child_items.size > 0 %}
                     {% liquid
                       assign menu_url = menu.url | default: '' | strip
                       assign menu_has_url = false
-                      if menu_url != blank and menu_url != '#' and menu_url != 'javascript:void(0)' and menu_url != 'javascript:;'
+                      if menu_url != blank and menu_url != '#' and menu_url != 'javascript:void(0)' and menu_url != 'javascript:;' and menu_url != '/'
                         assign menu_has_url = true
                       endif
                       assign menu_is_external = false
                       if menu_url contains 'http://' or menu_url contains 'https://'
                         assign menu_is_external = true
+                      endif
+                      assign menu_has_dup = false
+                      if menu_has_url
+                        for chk in menu.child_items
+                          assign chk_u = chk.url | default: '' | strip
+                          if chk_u == menu_url
+                            assign menu_has_dup = true
+                            break
+                          endif
+                        endfor
                       endif
                     %}
                     <div data-zc-theme-sidebar-menu-view="{{ menu_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
@@ -269,7 +277,7 @@
                             <h2 class="text-base font-semibold body-text-color">{{ menu.name | escape }}</h2>
                         </div>
                         <div class="border-b border-[#EEEEEE]"></div>
-                        {% if menu_has_url %}
+                        {% if menu_has_url and menu_has_dup == false %}
                             <a href="{{ menu_url }}"{% if menu_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
                                 class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 font-semibold" style="color: #1F3864;">
                                 <span class="text-sm">{{ menu.name | escape }}</span>
@@ -278,8 +286,7 @@
                             <div class="mx-5 border-b border-[#EEEEEE]"></div>
                         {% endif %}
                         {% for child in menu.child_items %}
-                            {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                            {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
+                            {% capture child_key %}{{ menu_key }}-{{ forloop.index }}{% endcapture %}
                             {% liquid
                               assign child_url = child.url | default: '#' | strip
                               assign child_is_external = false
@@ -289,7 +296,7 @@
                             %}
                             {% if child.child_items.size > 0 %}
                                 <button type="button" data-zc-theme-sidebar-open-menu="{{ child_key }}"
-                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color" style="cursor:pointer;">
                                     <span class="text-sm">{{ child.name | escape }}</span>
                                     <span>{% render "icon-greater-than" %}</span>
                                 </button>
@@ -307,9 +314,29 @@
                     </div>
 
                     {% for child in menu.child_items %}
-                        {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                        {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
+                        {% capture child_key %}{{ menu_key }}-{{ forloop.index }}{% endcapture %}
                         {% if child.child_items.size > 0 %}
+                            {% liquid
+                              assign child_url = child.url | default: '' | strip
+                              assign child_has_url = false
+                              if child_url != blank and child_url != '#' and child_url != 'javascript:void(0)' and child_url != 'javascript:;' and child_url != '/'
+                                assign child_has_url = true
+                              endif
+                              assign child_is_external = false
+                              if child_url contains 'http://' or child_url contains 'https://'
+                                assign child_is_external = true
+                              endif
+                              assign child_has_dup = false
+                              if child_has_url
+                                for chk_s in child.child_items
+                                  assign chk_su = chk_s.url | default: '' | strip
+                                  if chk_su == child_url
+                                    assign child_has_dup = true
+                                    break
+                                  endif
+                                endfor
+                              endif
+                            %}
                             <div data-zc-theme-sidebar-menu-view="{{ child_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
                                 <div class="flex items-center gap-3 px-5 py-4">
                                     <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
@@ -318,9 +345,16 @@
                                     <h2 class="text-base font-semibold body-text-color">{{ child.name | escape }}</h2>
                                 </div>
                                 <div class="border-b border-[#EEEEEE]"></div>
+                                {% if child_has_url and child_has_dup == false %}
+                                    <a href="{{ child_url }}"{% if child_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                        class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 font-semibold" style="color: #1F3864;">
+                                        <span class="text-sm">{{ child.name | escape }}</span>
+                                        <span>{% render "icon-greater-than" %}</span>
+                                    </a>
+                                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                                {% endif %}
                                 {% for sub in child.child_items %}
-                                    {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                                    {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
+                                    {% capture sub_key %}{{ child_key }}-{{ forloop.index }}{% endcapture %}
                                     {% liquid
                                       assign sub_url = sub.url | default: '#' | strip
                                       assign sub_is_external = false
@@ -330,7 +364,7 @@
                                     %}
                                     {% if sub.child_items.size > 0 %}
                                         <button type="button" data-zc-theme-sidebar-open-menu="{{ sub_key }}"
-                                            class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                            class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color" style="cursor:pointer;">
                                             <span class="text-sm">{{ sub.name | escape }}</span>
                                             <span>{% render "icon-greater-than" %}</span>
                                         </button>
@@ -348,9 +382,29 @@
                             </div>
 
                             {% for sub in child.child_items %}
-                                {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
-                                {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
+                                {% capture sub_key %}{{ child_key }}-{{ forloop.index }}{% endcapture %}
                                 {% if sub.child_items.size > 0 %}
+                                    {% liquid
+                                      assign sub_url = sub.url | default: '' | strip
+                                      assign sub_has_url = false
+                                      if sub_url != blank and sub_url != '#' and sub_url != 'javascript:void(0)' and sub_url != 'javascript:;' and sub_url != '/'
+                                        assign sub_has_url = true
+                                      endif
+                                      assign sub_is_external = false
+                                      if sub_url contains 'http://' or sub_url contains 'https://'
+                                        assign sub_is_external = true
+                                      endif
+                                      assign sub_has_dup = false
+                                      if sub_has_url
+                                        for chk_g in sub.child_items
+                                          assign chk_gu = chk_g.url | default: '' | strip
+                                          if chk_gu == sub_url
+                                            assign sub_has_dup = true
+                                            break
+                                          endif
+                                        endfor
+                                      endif
+                                    %}
                                     <div data-zc-theme-sidebar-menu-view="{{ sub_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
                                         <div class="flex items-center gap-3 px-5 py-4">
                                             <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
@@ -359,6 +413,14 @@
                                             <h2 class="text-base font-semibold body-text-color">{{ sub.name | escape }}</h2>
                                         </div>
                                         <div class="border-b border-[#EEEEEE]"></div>
+                                        {% if sub_has_url and sub_has_dup == false %}
+                                            <a href="{{ sub_url }}"{% if sub_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                                class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 font-semibold" style="color: #1F3864;">
+                                                <span class="text-sm">{{ sub.name | escape }}</span>
+                                                <span>{% render "icon-greater-than" %}</span>
+                                            </a>
+                                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                                        {% endif %}
                                         {% for grand in sub.child_items %}
                                             {% liquid
                                               assign grand_url = grand.url | default: '#' | strip
@@ -438,3 +500,4 @@
 </div>
 
 <div data-zc-theme-sidebar-overlay class="hidden fixed inset-0 bg-transparent z-[55]"></div>
+<style>.iahe-sidebar-social-row svg{width:20px;height:20px}</style>

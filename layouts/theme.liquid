@@ -86,7 +86,7 @@
     {{ content_for_body }}
     {% render "cookie-bar" %}
     {% render "status-message" %}
-    <div id="siteHeader" data-zc-theme-site-header class="sticky inset-x-0 top-0 z-50 flex w-full flex-col">
+    <div id="siteHeader" data-zc-theme-site-header class="sticky inset-x-0 top-0 flex w-full flex-col" style="z-index:200;overflow:visible;">
       {% sections 'header-group' %}
     </div>
 
