@@ -1,0 +1,228 @@
+<script src="{{ "expand-options-794563328731624.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "product-filter-26034401910997.js" | asset_url  }}" defer></script>
+<script src="{{ "filter-sidebar-982708186447555.js" | asset_url  }}" defer></script>
+{% liquid
+  assign portal_enabled = store.customer_portal.enabled
+  assign wishlist_enabled = false
+  if portal_enabled and store.preferences.is_wishlist_enabled
+    assign wishlist_enabled = true
+  endif
+  assign quotes_enabled = false
+  if portal_enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront
+    assign quotes_enabled = true
+  endif
+%}
+{% if quotes_enabled %}
+<script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
+{% endif %}
+{% if wishlist_enabled %}
+<script type="module" src="{{ "product-wishlist-846116174922664.js" | asset_url}}" defer></script>
+{% endif %}
+
+<script class="filterData" data-zc-theme-filter-data>{{ category.filters | json }}</script>
+<script defer> window.list_page_data = {{ page_type | json }}</script>
+
+
+{% liquid assign section_settings = section.settings
+    assign page_type = collection
+    assign page_title = page_type.title
+    assign filter_objects = page_type.filters
+    assign desktop_heading_size= section_settings.desktop_heading_size.value
+    assign mobile_heading_size= section_settings.mobile_heading_size.value
+    assign text_color = section_settings.select_text_color.value
+%}
+  
+{% render 'status-message', isQuickView: false %}
+
+{% liquid
+  assign list_resource_type = 'collection'
+  assign list_resource_id = collection.id
+%}
+
+<div
+  class="w-[90%] mx-auto page-max-width pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]"
+  {% if list_resource_id != blank %}
+    data-zc-collection-id="{{ list_resource_id }}"
+    data-zs-collection-id="{{ list_resource_id }}"
+    data-zc-list-page-type="{{ list_resource_type }}"
+  {% endif %}
+>
+    <div class="flex flex-col gap-0 md:gap-6 lg:gap-12 md:flex-row">
+        <div class="w-full h-auto md:px-0 py-5">
+            <div class="filtered-tag-container border-b-0 md:border-b border-color flex w-full justify-between py-3" data-zc-theme-filtered-tag-container>
+                <p class="capitalize {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+                    {{ page_title }}
+                </p>
+            </div>
+            <div data-zc-theme-product-list>
+                {% if page_type.products.size == 0 %}
+                    <p class="filter-label font-medium capitalize cursor-pointer text-center m-[50px] {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
+                        {{ "product_list.no_products" | t }}
+                    </p>
+                {% else %}
+                    {% if wishlist_enabled %}
+                    <product-wishlist class="grid grid-cols-2 grid-spacing {%if layout_type.value == 'left-alignment'%} {% if filter_objects.size == 0 %}lg:grid-cols-4 {% else %}lg:grid-cols-3 {% endif %} {% else %} md:grid-cols-4 {% endif %} md:mt-8">
+                    {% else %}
+                    <div class="grid grid-cols-2 grid-spacing {%if layout_type.value == 'left-alignment'%} {% if filter_objects.size == 0 %}lg:grid-cols-4 {% else %}lg:grid-cols-3 {% endif %} {% else %} md:grid-cols-4 {% endif %} md:mt-8">
+                    {% endif %}
+                        {% for perProduct in page_type.products %}
+                            {% render "product-card", perProduct: perProduct %}
+                        {% endfor %}
+                    {% if wishlist_enabled %}
+                    </product-wishlist>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                    {% assign pagination_node = page_type.page_context %}
+                    {% render "pagination", paginationNode : pagination_node %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.collection_list.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "collection"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.collection_list.title.title"
+    },
+    {
+      "type": "select",
+      "id": "desktop_heading_size",
+      "options": [
+        {
+          "label": "t:sections.collection_list.settings.desktop_heading_size.option__1.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.desktop_heading_size.option__2.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.desktop_heading_size.option__3.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.desktop_heading_size.option__4.label",
+          "value": "text-4xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.desktop_heading_size.option__5.label",
+          "value": "text-5xl"
+        }
+      ],
+      "label": "t:sections.collection_list.settings.desktop_heading_size.label",
+      "default": {
+        "display_name": "t:sections.collection_list.settings.desktop_heading_size.default",
+        "value": "text-2xl"
+      }
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_size",
+      "options": [
+        {
+          "label": "t:sections.collection_list.settings.mobile_heading_size.option__1.label",
+          "value": "text-lg"
+        },
+        {
+          "label": "t:sections.collection_list.settings.mobile_heading_size.option__2.label",
+          "value": "text-xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.mobile_heading_size.option__3.label",
+          "value": "text-2xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.mobile_heading_size.option__4.label",
+          "value": "text-3xl"
+        },
+        {
+          "label": "t:sections.collection_list.settings.mobile_heading_size.option__5.label",
+          "value": "text-4xl"
+        }
+      ],
+      "label": "t:sections.collection_list.settings.mobile_heading_size.label",
+      "default": {
+        "display_name": "t:sections.collection_list.settings.mobile_heading_size.default",
+        "value": "text-lg"
+      }
+    },
+    {
+      "type": "select",
+      "id": "select_text_color",
+      "options": [
+        {
+          "label": "t:sections.collection_list.settings.select_text_color.option__1.label",
+          "value": "heading-text-color"
+        },
+        {
+          "label": "t:sections.collection_list.settings.select_text_color.option__2.label",
+          "value": "body-text-color"
+        },
+        {
+          "label": "t:sections.collection_list.settings.select_text_color.option__3.label",
+          "value": "alt-text-color"
+        }
+      ],
+      "label": "t:sections.collection_list.settings.select_text_color.label",
+      "default": {
+        "display_name": "t:sections.collection_list.settings.select_text_color.default",
+        "value": "body-text-color"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collection_list.title.padding_title"
+    },
+    {
+      "type": "range",
+      "id": "top_padding",
+      "step": 1,
+      "min": 0,
+      "max": 8,
+      "unit": "rem",
+      "default": 0,
+      "label": "t:sections.collection_list.settings.top_padding.label"
+    },
+    {
+      "type": "range",
+      "id": "bottom_padding",
+      "step": 1,
+      "min": 0,
+      "max": 8,
+      "unit": "rem",
+      "default": 0,
+      "label": "t:sections.collection_list.settings.bottom_padding.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_list.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

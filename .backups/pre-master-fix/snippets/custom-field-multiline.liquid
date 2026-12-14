@@ -1,0 +1,62 @@
+{% liquid
+  assign cf_max_length = nil
+  if field.max_length
+    assign cf_max_length = field.max_length
+  elsif field.field_preferences.value_length
+    assign cf_max_length = field.field_preferences.value_length
+  endif
+
+  assign cf_placeholder = block.settings.multiline_placeholder | default: '' | strip
+  assign cf_rows = block.settings.multiline_rows | default: 4
+  assign cf_border_radius = block.settings.multiline_border_radius | default: 8
+%}
+
+{% unless cf_is_editable %}
+  <div
+    data-zc-customfield-container="{{ cf_field_type }}-display"
+    data-zc-custom-field-display-id="{{ field.customfield_id }}"
+  >
+    {% if cf_show_block_label %}
+      <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+        <p class="{{ cf_field_label_class }}">{{ field.label | escape }}</p>
+      </div>
+    {% endif %}
+    <span class="{{ cf_field_label_class }} whitespace-pre-wrap" data-zc-customfield-display-value>
+      {{ field.value | escape }}
+    </span>
+  </div>
+{% else %}
+  <div data-zc-customfield-container="{{ cf_field_type }}">
+    <div class="mb-1 flex items-center gap-1" data-zc-customfield-label>
+      <p class="{{ cf_field_label_class }}">
+        {{ field.label | escape }}
+        {% if cf_mandatory %}<span class="text-error-color" aria-hidden="true"> *</span>{% endif %}
+      </p>
+      {% if field.help_text != blank %}
+        <div class="group relative ml-1 inline-flex items-center">
+          <span class="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-neutral-color text-xs" aria-hidden="true">?</span>
+          <span class="absolute left-6 top-0 z-10 hidden w-48 rounded bg-black p-2 text-xs text-white shadow-lg group-hover:block">{{ field.help_text | escape }}</span>
+        </div>
+      {% endif %}
+    </div>
+    <textarea
+      id="{{ cf_field_input_id }}"
+      aria-label="{{ field.label | escape }}"
+      rows="{{ cf_rows }}"
+      {% if cf_max_length %}maxlength="{{ cf_max_length }}"{% endif %}
+      {% if cf_placeholder != blank %}placeholder="{{ cf_placeholder | escape }}"{% endif %}
+      data-zc-default-value="{{ field.value | escape }}"
+      data-zc-field-type="{{ field.data_type | escape }}"
+      data-zc-label="{{ field.label | escape }}"
+      data-zc-custom-field-id="{{ field.customfield_id }}"
+      {% if cf_mandatory %}data-zc-validate="required"{% endif %}
+      class="w-full min-h-24 resize-y border border-color px-3 py-2 text-sm focus:border-primary-color focus:outline-none"
+      style="min-height: 6rem; width: 100%; border-radius: {{ cf_border_radius }}px;"
+    >{{ field.value | escape }}</textarea>
+    {% if cf_mandatory %}
+      <p class="mt-1 hidden text-xs text-error-color" data-zc-field-error="{{ cf_field_input_id }}" role="alert">
+        {{ 'product_custom_fields.cannot_be_empty' | t }}
+      </p>
+    {% endif %}
+  </div>
+{% endunless %}

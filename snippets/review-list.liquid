@@ -18,11 +18,12 @@
         </div> {% endcomment %}
 
         {% assign rating_stats = reviews.rating_stats %}
-        <p class="px-3 text-base font-medium">{% if rating <= 100 %} {{ rating_stats.total_reviews }}  {% else %} 100+  {% endif %}
-            {% if rating_stats.total_reviews > 1 %}
-                {{ "reviews_ratings.ratings" | t }}
-            {% else %}
+        {% assign total_reviews_count = rating_stats.total_reviews | default: reviews.total_count | default: 0 | plus: 0 %}
+        <p class="px-3 text-base font-medium">{% if total_reviews_count <= 100 %}{{ total_reviews_count }}{% else %}100+{% endif %}
+            {% if total_reviews_count == 1 %}
                 {{ "reviews_ratings.rating" | t }}
+            {% else %}
+                {{ "reviews_ratings.ratings" | t }}
             {% endif %}
         </p>
 

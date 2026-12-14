@@ -1,0 +1,23 @@
+{
+  "layout": "theme",
+  "sections": {
+    "main": {
+      "type": "orders",
+      "settings": {
+        "mobile_padding_size": 5,
+        "desktop_padding_size": 6
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "order_details": "Order Details",
+            "heading_alignment": { "display_name": "Left", "value": "left" }
+          }
+        }
+      },
+      "block_order": ["heading"]
+    }
+  },
+  "order": ["main"]
+}

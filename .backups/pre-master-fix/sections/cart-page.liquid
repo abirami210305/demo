@@ -1,0 +1,324 @@
+<script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "cart-items-345180654840628.js" | asset_url }}" defer></script>
+<script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
+{% liquid
+  assign save_for_later_enabled = false
+  if store.customer_portal.enabled and store.preferences.is_save_for_later_enabled
+    assign save_for_later_enabled = true
+  endif
+%}
+{% if save_for_later_enabled %}
+<script type="module" src="{{ "save-for-later-112468145749864.js" | asset_url }}" defer></script>
+{% endif %}
+
+<script defer>
+  window.cart_list = {{ cart | json }}
+</script>
+
+{% render 'iahe-classic-styles' %}
+<style>
+.iahe-cart-table{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px}
+.iahe-cart-table thead th{background:#f1f4f8;color:#282954;font-weight:700;text-align:left;padding:10px 12px;border-top:1px solid #d5dbe2;border-bottom:2px solid #cbd2dc;font-size:13px}
+.iahe-cart-table thead th.iahe-num,.iahe-cart-table tbody td.iahe-num{text-align:right}
+.iahe-cart-table thead th.iahe-center,.iahe-cart-table tbody td.iahe-center{text-align:center}
+.iahe-cart-table tbody td{padding:14px 12px;border-bottom:1px solid #dee2e6;vertical-align:top}
+.iahe-cart-item-cell{display:flex;align-items:flex-start;gap:12px}
+.iahe-cart-thumb-link{display:block;width:72px;height:72px;flex-shrink:0;border:1px solid #d5dbe2;border-radius:4px;background:#fff;padding:4px;overflow:hidden}
+.iahe-cart-thumb-link img{width:100%;height:100%;object-fit:contain;display:block}
+.iahe-cart-item-title{display:inline-block;font-size:14px;font-weight:600;color:#007cc2 !important;text-decoration:underline !important;line-height:1.35;margin-bottom:4px}
+.iahe-cart-item-title:hover{color:#005a8f !important}
+.iahe-cart-item-meta{font-size:12px;color:#555;margin-top:2px}
+.iahe-cart-qty-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.iahe-cart-qty-wrap quantity-counter{border:1px solid #ced4da !important;border-radius:4px !important;background:#fff;padding:2px 6px !important;width:96px !important;height:32px;display:inline-flex !important;align-items:center;justify-content:space-between}
+.iahe-cart-qty-wrap quantity-counter button{background:transparent;border:0;padding:2px 4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#282954}
+.iahe-cart-qty-wrap quantity-counter input.quantity-counter-input{width:34px !important;font-size:13px !important;font-weight:600 !important;text-align:center;color:#212529;border:0;outline:none;background:transparent;-moz-appearance:textfield}
+.iahe-cart-qty-wrap quantity-counter input.quantity-counter-input::-webkit-outer-spin-button,
+.iahe-cart-qty-wrap quantity-counter input.quantity-counter-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.iahe-cart-update-row-btn{background:#f1f4f8;color:#282954;border:1px solid #cbd2dc;border-radius:4px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer}
+.iahe-cart-update-row-btn:hover{background:#e2e8f0}
+.iahe-cart-remove-btn{background:#fff;color:#b42318;border:1px solid #f1b8b4;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.iahe-cart-remove-btn:hover{background:#fef2f2;border-color:#e08a84}
+.iahe-cart-footer{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start;padding-top:6px}
+.iahe-cart-actions-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.iahe-cart-update-all-btn{background:#f8f9fa;color:#282954;border:1px solid #cbd2dc;border-radius:4px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.iahe-cart-update-all-btn:hover{background:#e9ecef}
+.iahe-cart-continue-btn{display:inline-block;padding:8px 14px !important;font-size:13px !important;font-weight:600 !important;text-decoration:none !important;border-radius:4px}
+.iahe-cart-summary-box{border:1px solid #cbd2dc;border-radius:4px;background:#f8f9fa;padding:16px}
+.iahe-cart-summary-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:5px 0;color:#212529}
+.iahe-cart-summary-row.iahe-total-row{border-top:2px solid #cbd2dc;margin-top:8px;padding-top:10px;font-size:16px;font-weight:700;color:#282954}
+.iahe-cart-summary-note{font-size:12px;color:#555;margin:8px 0 14px;line-height:1.45}
+.iahe-checkout-btn{display:block;width:100%;text-align:center;background:#f5be41;color:#1b1e23 !important;border:1px solid #dea629;border-radius:4px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none !important;cursor:pointer}
+.iahe-checkout-btn:hover{background:#eab02c;color:#1b1e23 !important}
+.iahe-cart-empty-box{padding:12px 4px 18px;text-align:center}
+.iahe-cart-empty-sub{font-size:13.5px;color:#495057;margin:0 0 16px}
+.iahe-cart-empty-actions{display:flex;justify-content:center}
+@media(max-width:760px){
+  .iahe-cart-footer{grid-template-columns:1fr}
+  .iahe-cart-table thead{display:none}
+  .iahe-cart-table,.iahe-cart-table tbody,.iahe-cart-table tr,.iahe-cart-table td{display:block;width:100%}
+  .iahe-cart-table tr{border-bottom:1px solid #cbd2dc;padding:12px 0}
+  .iahe-cart-table tbody td{border-bottom:0;padding:6px 0;text-align:left !important}
+  .iahe-cart-table tbody td[data-label]::before{content:attr(data-label) ": ";font-weight:700;color:#282954;margin-right:6px}
+}
+</style>
+
+{% liquid
+  assign section_settings = section.settings
+  assign checkout_href = storefrontHomeUrl | default: '' | append: '/checkout'
+%}
+{% capture all_products_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign all_products_url = all_products_url | strip %}
+{% if all_products_url == blank %}
+  {% assign all_products_url = '/collections/all-products' %}
+{% endif %}
+
+<div data-zc-theme-page-loader class="hidden fixed inset-0 flex items-center justify-center bg-white bg-opacity-60 z-50">
+  <div class="flex items-center">
+    <span class="text-2xl mr-4 text-[#282954]">{{ "common.loader" | t | default: "Updating Cart..." }}</span>
+    {% render "icon-page-loader" %}
+  </div>
+</div>
+{% render 'status-message' %}
+
+<div id="section-{{ section.id }}" class="iahe-shell" data-zc-theme-section>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="{{ 'cart.my_cart' | t | default: 'Shopping Cart' }}" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>{{ 'cart.my_cart' | t | default: 'Shopping Cart' }}</h1>
+    </div>
+  </div>
+
+  <div class="iahe-breadcrumb">
+    <div>
+      <a href="{{ storefrontHomeUrl | default: '/' }}">Home</a> &gt; <span>{{ 'cart.my_cart' | t | default: 'Shopping Cart' }}</span>
+    </div>
+    <a href="{{ all_products_url }}">&laquo; {{ 'common.continue_shopping_btn' | t | default: 'Continue Shopping' }}</a>
+  </div>
+
+  <div class="iahe-layout">
+    {% render 'iahe-sidebar', nav_mode: 'product-list', menubarlist: menu.menu_items %}
+
+    <main>
+      <section class="iahe-panel" data-zc-cart-page>
+        <div class="iahe-panel-header flex items-center justify-between">
+          <span>{{ 'cart.my_cart' | t | default: 'Shopping Cart' }}</span>
+          {% if cart.item_count > 0 %}
+            <span class="text-xs font-normal opacity-90">{{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}</span>
+          {% endif %}
+        </div>
+
+        <div class="iahe-panel-body">
+          {% if cart.item_count > 0 %}
+            <cart-items>
+              <table class="iahe-cart-table">
+                <thead>
+                  <tr>
+                    <th>{{ 'cart.items' | t | default: 'Item' }}</th>
+                    <th class="iahe-num">{{ 'cart.price' | t | default: 'Price' }}</th>
+                    <th class="iahe-center">{{ 'cart.quantity' | t | default: 'Quantity' }}</th>
+                    <th class="iahe-num">{{ 'cart.amount' | t | default: 'Total' }}</th>
+                    <th class="iahe-center">Remove</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for lineItem in cart.items %}
+                    {% liquid
+                      assign variant_id = lineItem.selected_variant.id | default: lineItem.product.initial_variant.id
+                      assign line_item_id = lineItem.id
+                      assign item_url = lineItem.product.url | default: '#'
+                      assign item_title = lineItem.product.title | default: lineItem.selected_variant.title
+                      assign variant_title = lineItem.selected_variant.title
+                      assign cart_product_img = lineItem.selected_variant.cover_media
+                      if cart_product_img == blank or cart_product_img.url == blank or cart_product_img.url == '?'
+                        assign cart_product_img = lineItem.product.cover_media
+                      endif
+                      if cart_product_img == blank or cart_product_img.url == blank or cart_product_img.url == '?'
+                        assign cart_img_src = 'no-image-648470868736026.webp' | asset_url
+                      else
+                        assign cart_img_src = cart_product_img | image_url
+                      endif
+                    %}
+                    <tr data-zc-cart-item>
+                      <td>
+                        <div class="iahe-cart-item-cell">
+                          <a href="{{ item_url }}" class="iahe-cart-thumb-link">
+                            <img src="{{ cart_img_src }}" alt="{{ item_title | escape }}" loading="lazy">
+                          </a>
+                          <div>
+                            <a href="{{ item_url }}" class="iahe-cart-item-title">{{ item_title }}</a>
+                            {% if variant_title != blank and variant_title != item_title %}
+                              <div class="iahe-cart-item-meta">{{ variant_title }}</div>
+                            {% endif %}
+                            {% if lineItem.selected_variant.sku != blank %}
+                              <div class="iahe-cart-item-meta">Item #: {{ lineItem.selected_variant.sku }}</div>
+                            {% endif %}
+                            {% for option_value in lineItem.selected_variant.options %}
+                              {% assign product_option = lineItem.product.options[forloop.index0] %}
+                              <div class="iahe-cart-item-meta">
+                                <span>{{ product_option.name | default: 'Option' | capitalize }}: </span>
+                                {% if option_value contains '#' %}
+                                  {% assign color_parts = option_value | split: '#' %}
+                                  <strong>{{ color_parts[0] | capitalize }}</strong>
+                                {% else %}
+                                  <strong>{{ option_value | capitalize }}</strong>
+                                {% endif %}
+                              </div>
+                            {% endfor %}
+                            {% render 'order-item-custom-fields', orderItem: lineItem %}
+                            {% if save_for_later_enabled %}
+                              <div class="mt-2">
+                                <button type="button" data-zc-line-item-id="{{ line_item_id }}" data-zc-cart-save-later class="iahe-cart-update-row-btn">
+                                  {{ "cart.save_for_later" | t | default: "Save for Later" }}
+                                </button>
+                              </div>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="iahe-num" data-label="Price">
+                        <div><strong>{{ lineItem.rate_formatted }}</strong></div>
+                        {% if lineItem.label_rate > lineItem.rate and lineItem.label_rate > 0 %}
+                          <div class="text-xs text-gray-500"><s>{{ lineItem.label_rate_formatted }}</s></div>
+                        {% endif %}
+                      </td>
+
+                      <td class="iahe-center" data-label="Quantity">
+                        <div class="iahe-cart-qty-wrap">
+                          {% assign is_cart_page = true %}
+                          {% assign quantity_value = lineItem.quantity %}
+                          {% render "quantity-counter", quantity: quantity_value, variantId: variant_id, isCartPage: is_cart_page %}
+                          <button type="button" class="iahe-cart-update-row-btn" data-zc-cart-update-btn data-zc-update-variant-id="{{ variant_id }}">
+                            Update
+                          </button>
+                          <p class="hidden text-xs text-red-700 mt-1" data-zc-theme-qty-error-msg>
+                            Please enter a quantity of 1 or more.
+                          </p>
+                        </div>
+                      </td>
+
+                      <td class="iahe-num" data-label="Total">
+                        <strong>{{ lineItem.item_total_formatted }}</strong>
+                      </td>
+
+                      <td class="iahe-center" data-label="Remove">
+                        <button type="button"
+                          class="iahe-cart-remove-btn"
+                          data-zc-cart-remove-items
+                          data-zc-remove-variant-id="{{ variant_id }}">
+                          {{ "cart.remove" | t | default: "Remove" }}
+                        </button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+              <div class="iahe-cart-footer">
+                <div class="iahe-cart-actions-left">
+                  <a href="{{ all_products_url }}" class="iahe-btn-info iahe-cart-continue-btn">
+                    {{ "common.continue_shopping_btn" | t | default: "Continue Shopping" }}
+                  </a>
+                  <button type="button" class="iahe-cart-update-all-btn" data-zc-cart-update-all>
+                    Update Cart
+                  </button>
+                </div>
+
+                <div class="iahe-cart-summary-box">
+                  <div class="iahe-cart-summary-row">
+                    <span>{{ "cart.subtotal" | t | default: "Subtotal" }} ({{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}):</span>
+                    <strong>{{ cart.total_price_formatted }}</strong>
+                  </div>
+                  {% if cart.total_discount > 0 %}
+                    <div class="iahe-cart-summary-row text-green-800">
+                      <span>{{ "cart.discount_msg" | t | default: "Discount" }}:</span>
+                      <strong>-{{ cart.total_discount_formatted }}</strong>
+                    </div>
+                  {% endif %}
+                  <div class="iahe-cart-summary-row iahe-total-row">
+                    <span>Cart Total:</span>
+                    <span>{{ cart.total_price_formatted }}</span>
+                  </div>
+                  <p class="iahe-cart-summary-note">
+                    {{ "cart.shipping_tax_descp" | t | default: "Shipping and applicable taxes are calculated during checkout." }}
+                  </p>
+                  <a href="{{ checkout_href }}" class="iahe-checkout-btn">
+                    Proceed to Checkout
+                  </a>
+                </div>
+              </div>
+            </cart-items>
+          {% else %}
+            {% render "cart-empty", sectionSettings: section_settings, continueUrl: all_products_url %}
+          {% endif %}
+
+          {% if save_for_later_enabled %}
+            <save-for-later>
+              {% assign save_for_later = save_for_later %}
+              {% if save_for_later.size > 0 %}
+                {% render "save-for-later", saveForLater: save_for_later %}
+              {% endif %}
+            </save-for-later>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.cart.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "cart"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.cart.title"
+    },
+    {
+      "type": "range",
+      "id": "mobile_horizontal_margin",
+      "label": "t:sections.cart.settings.tab_horizontal_margin.label",
+      "min": 0,
+      "max": 5,
+      "unit": "rem",
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "desktop_horizontal_margin",
+      "label": "t:sections.cart.settings.desktop_horizontal_margin.label",
+      "min": 0,
+      "max": 7,
+      "unit": "rem",
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.cart.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

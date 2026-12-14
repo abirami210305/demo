@@ -1,0 +1,13 @@
+{
+  "layout": "theme",
+  "sections": {
+    "main": {
+      "type": "cart-page",
+      "settings": {
+        "mobile_horizontal_margin": 2,
+        "desktop_horizontal_margin": 5
+      }
+    }
+  },
+  "order": ["main"]
+}

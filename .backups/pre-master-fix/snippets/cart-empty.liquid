@@ -1,0 +1,19 @@
+{% liquid
+  assign continue_href = continueUrl | default: '/collections/all-products'
+  if continue_href == blank
+    assign continue_href = storefrontHomeUrl | append: '/'
+  endif
+%}
+<div class="iahe-cart-empty-box" data-zc-cart-empty>
+  <div class="iahe-alert-info" role="status">
+    {{ "cart.cart_empty_descp" | t | default: "Your Shopping Cart is currently empty." }}
+  </div>
+  <p class="iahe-cart-empty-sub">
+    Browse our textbooks, learning tools, and continuing education workshops to add items to your cart.
+  </p>
+  <div class="iahe-cart-empty-actions">
+    <a href="{{ continue_href }}" class="iahe-btn-info iahe-cart-continue-btn">
+      {{ "common.continue_shopping_btn" | t | default: "Continue Shopping" }}
+    </a>
+  </div>
+</div>

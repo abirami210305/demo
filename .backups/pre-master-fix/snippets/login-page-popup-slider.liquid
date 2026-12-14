@@ -1,0 +1,38 @@
+<script src="{{ "signin-slider-105384702309412.js" | asset_url }}" defer></script>
+{% assign accounts_url = store.customer_portal.signin_url %}
+<sign-in class="relative">
+    {% if login_settings == 'popup' %}
+    <cart-popup>
+        <div class="hidden popup">
+            <div data-zc-theme-overlay class="hidden fixed inset-0 bg-black bg-opacity-80 z-50"></div>
+            <div
+                class="fixed lg:top-50p lg:transform lg:-translate-y-50 lg:-translate-x-50 lg:left-50p bottom-0 z-50 left-0 flex flex-col gap-5 popup-animation">
+                <div class="relative bg-white p-20">
+                    <button type="button" data-zc-theme-btn-close
+                        class="hidden lg:block absolute top-0 right-0 pt-10 pr-10 cursor-pointer z-50">
+                        {% comment %} {% render 'icon-cross-black' %} {% endcomment %}X
+                    </button>
+                    {% render 'sign-in-page', accounts_url: accounts_url, login_settings:login_settings %}
+                </div>
+            </div>
+        </div>
+    </cart-popup>
+    {% elsif login_settings == 'slider' %}
+    <cart-popup>
+        <div class="hidden popup">
+            <div data-zc-theme-overlay
+                class="hidden fixed top-0 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-50 modal-backdrop">
+                <div class="h-full md:max-w-520 ml-auto relative">
+                    <div class="flex justify-center items-center p-10 bg-white h-full overflow-auto w-full" data-zc-cart-popup>
+                        <button type="button" data-zc-theme-btn-close
+                            class="hidden lg:block absolute top-0 right-0 pt-10 pr-10 cursor-pointer z-50">
+                            {% comment %} {% render 'icon-cross-black'%} {% endcomment %}X
+                        </button>
+                        {% render 'sign-in-page', accounts_url: accounts_url, login_settings:login_settings %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </cart-popup>
+    {% endif %}
+</sign-in>

@@ -1,0 +1,233 @@
+{% liquid
+  assign block_settings = block.settings
+  assign autoplay_enabled = block_settings.autoplay_enabled
+  assign autoplay_speed = block_settings.autoplay_speed | default: 5
+  assign show_arrows = block_settings.show_arrows
+  if show_arrows == nil
+    assign show_arrows = true
+  endif
+  assign arrow_color = block_settings.arrow_color | default: ''
+  assign dot_color = arrow_color
+  if dot_color == blank
+    assign dot_color = 'var(--heading-text-color)'
+  endif
+
+  assign slide_count = 0
+  for slide_block in block.blocks
+    if slide_block.type == 'zc_theme__split-content-carousel-slide'
+      assign slide_count = slide_count | plus: 1
+    endif
+  endfor
+%}
+
+<script src="{{ 'split-content-carousel-486922453482819.js' | asset_url }}" defer></script>
+
+{% style %}
+  #splitContentCarousel-{{ block.id }} split-content-carousel {
+    display: block;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-arrow {
+    color: {% if arrow_color != blank %}{{ arrow_color }}{% else %}var(--heading-text-color){% endif %};
+    border-color: {% if arrow_color != blank %}{{ arrow_color }}{% else %}var(--heading-text-color){% endif %};
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background-color: color-mix(in srgb, {{ dot_color }} 28%, transparent);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  #splitContentCarousel-{{ block.id }} .split-content-carousel-dot.is-active {
+    width: 20px;
+    background-color: {{ dot_color }};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #splitContentCarousel-{{ block.id }} .split-content-carousel-track {
+      transition: none !important;
+    }
+
+    #splitContentCarousel-{{ block.id }} .split-content-carousel-dot {
+      transition: none;
+    }
+  }
+{% endstyle %}
+
+<div
+  id="splitContentCarousel-{{ block.id }}"
+  class="split-content-carousel-root relative w-full overflow-hidden"
+  {{ block.zcommerce_attributes }}
+>
+  <split-content-carousel
+    class="relative w-full"
+    data-autoplay="{{ autoplay_enabled }}"
+    data-autoplay-speed="{{ autoplay_speed }}"
+    tabindex="0"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="{{ 'blocks.split_content_carousel.aria_label' | t | escape }}"
+  >
+    <div class="relative w-full overflow-hidden{% if slide_count > 1 %} max-lg:pb-10{% endif %}">
+      <div
+        class="split-content-carousel-track flex w-full will-change-transform"
+        data-zc-theme-scc-track
+      >
+        {% if slide_count > 0 %}
+          {% for slide_block in block.blocks %}
+            {% if slide_block.type == 'zc_theme__split-content-carousel-slide' %}
+              {% render 'split-content-carousel-slide', block: slide_block %}
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% assign dummy_image = 'home_banner-979085840682501.webp' | asset_url %}
+          <article
+            id="splitContentCarouselDummy{{ block.id }}"
+            class="split-content-carousel-slide"
+            data-zc-theme-scc-slide
+          >
+            {% style %}
+              #splitContentCarouselDummy{{ block.id }} {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                flex: 0 0 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+              }
+              #splitContentCarouselDummy{{ block.id }} .split-content-carousel-media {
+                position: relative;
+                width: 100%;
+                min-height: 280px;
+                overflow: hidden;
+              }
+              #splitContentCarouselDummy{{ block.id }} .split-content-carousel-media img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                min-height: 280px;
+                object-fit: cover;
+              }
+              #splitContentCarouselDummy{{ block.id }} .split-content-carousel-content {
+                box-sizing: border-box;
+                display: flex;
+                width: 100%;
+                flex-direction: column;
+                justify-content: center;
+                padding: 40px 32px 56px;
+                background-color: var(--background-color, #FFFAF3);
+              }
+              @media (min-width: 768px) {
+                #splitContentCarouselDummy{{ block.id }} {
+                  flex-direction: row;
+                  min-height: 560px;
+                }
+                #splitContentCarouselDummy{{ block.id }} .split-content-carousel-media {
+                  width: 50%;
+                  min-height: 560px;
+                }
+                #splitContentCarouselDummy{{ block.id }} .split-content-carousel-media img {
+                  position: absolute;
+                  inset: 0;
+                  min-height: 0;
+                }
+                #splitContentCarouselDummy{{ block.id }} .split-content-carousel-content {
+                  width: 50%;
+                  padding: 56px 64px;
+                }
+              }
+            {% endstyle %}
+            <div class="split-content-carousel-media">
+              <img
+                src="{{ dummy_image | escape }}"
+                alt="{{ 'blocks.split_content_carousel_slide.image_alt' | t | escape }}"
+                width="960"
+                height="1120"
+                loading="lazy"
+              >
+            </div>
+            <div class="split-content-carousel-content">
+              <div class="mx-auto flex w-full max-w-[520px] flex-col items-start gap-6 md:gap-8">
+                <h2 class="primary-font heading-text-color m-0 text-3xl font-medium md:text-5xl">
+                  {{ 'blocks.split_content_carousel.dummy_heading' | t }}
+                </h2>
+                <p class="body-text-color m-0 text-sm font-light md:text-base">
+                  {{ 'blocks.split_content_carousel.dummy_body' | t }}
+                </p>
+              </div>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+
+      {% if show_arrows and slide_count > 1 %}
+        <button
+          type="button"
+          class="split-content-carousel-arrow absolute left-3 top-1/2 z-[2] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-solid bg-transparent p-0 cursor-pointer lg:flex lg:left-5 lg:h-12 lg:w-12"
+          data-zc-theme-scc-prev
+          aria-label="{{ 'common.previous' | t | escape }}"
+        >
+          {% render 'icon-dark-left-arrow' %}
+        </button>
+        <button
+          type="button"
+          class="split-content-carousel-arrow absolute right-3 top-1/2 z-[2] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-solid bg-transparent p-0 cursor-pointer lg:flex lg:right-5 lg:h-12 lg:w-12"
+          data-zc-theme-scc-next
+          aria-label="{{ 'common.next' | t | escape }}"
+        >
+          {% render 'icon-dark-right-arrow' %}
+        </button>
+      {% endif %}
+
+      {% if slide_count > 1 %}
+        <div
+          class="split-content-carousel-dots absolute bottom-4 left-0 right-0 z-[2] flex items-center justify-center gap-2 lg:hidden md:bottom-8 md:left-1/2 md:right-0 md:w-1/2"
+          data-zc-theme-scc-dots
+          role="tablist"
+          aria-label="{{ 'blocks.split_content_carousel.aria_label' | t | escape }}"
+        >
+          {% assign slide_index = 0 %}
+          {% for slide_block in block.blocks %}
+            {% if slide_block.type == 'zc_theme__split-content-carousel-slide' %}
+              {% assign slide_number = slide_index | plus: 1 %}
+              <button
+                type="button"
+                class="split-content-carousel-dot{% if slide_index == 0 %} is-active{% endif %}"
+                data-zc-theme-scc-dot
+                data-zc-theme-scc-dot-index="{{ slide_index }}"
+                aria-label="{{ 'blocks.split_content_carousel.aria_slide' | t: number: slide_number }}"
+                aria-current="{% if slide_index == 0 %}true{% else %}false{% endif %}"
+              ></button>
+              {% assign slide_index = slide_index | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </split-content-carousel>
+</div>

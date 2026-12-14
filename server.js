@@ -577,6 +577,10 @@ app.get('/home/search', async (req, res, next) => {
 // Cart page & Cart APIs
 app.get('/cart', async (req, res, next) => {
   try {
+    if (String(req.query.format || '').toLowerCase() === 'json') {
+      const sid = getSessionId(req, res);
+      return res.json(buildCartObject(getCartItems(sid)));
+    }
     await renderPage(req, res, 'cart', {
       page_title: 'Shopping Cart',
     });
@@ -585,28 +589,64 @@ app.get('/cart', async (req, res, next) => {
   }
 });
 
+function findProductAndVariantByVariantId(vid) {
+  for (const p of PRODUCTS) {
+    for (const v of (p.variants || [])) {
+      if (String(v.id) === String(vid)) return { product: p, variant: v };
+    }
+  }
+  return null;
+}
+
 app.post('/addtocart', upload.none(), async (req, res, next) => {
   try {
     const sid = getSessionId(req, res);
     const items = getCartItems(sid);
     const variantId = req.body.variant_id;
+    const productId = req.body.product_id;
     const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
-    const found = findProductAndVariantByVariantId(variantId);
+    let found = variantId ? findProductAndVariantByVariantId(variantId) : null;
+    if (!found && productId) {
+      const product = PRODUCTS.find((p) => String(p.id) === String(productId) || String(p.handle) === String(productId));
+      const fallbackVariant = product?.initial_variant || product?.variants?.[0];
+      if (product && fallbackVariant) {
+        found = { product, variant: fallbackVariant };
+      }
+    }
 
     if (!found) {
       return res.status(404).json({ code: 1, message: 'Product variant not found.' });
     }
+    if (found.variant.available === false) {
+      return res.status(400).json({ code: 1, message: `${found.product.title} is currently out of stock.` });
+    }
 
-    const existing = items.find((item) => String(item.variant.id) === String(variantId));
+    const resolvedVariantId = found.variant.id;
+    const existing = items.find((item) => String(item.variant.id) === String(resolvedVariantId));
+    const currentQty = existing ? existing.quantity : 0;
+    const nextQty = currentQty + quantity;
+    if (found.variant.is_stock_managed && typeof found.variant.available_stock === 'number' && nextQty > found.variant.available_stock) {
+      return res.status(400).json({ code: 1, message: `Only ${found.variant.available_stock} unit(s) available.` });
+    }
+
+    let parsedCustomFields = [];
+    if (req.body.custom_fields) {
+      try {
+        const cf = typeof req.body.custom_fields === 'string' ? JSON.parse(req.body.custom_fields) : req.body.custom_fields;
+        if (Array.isArray(cf)) parsedCustomFields = cf;
+      } catch (_) {}
+    }
+
     if (existing) {
-      existing.quantity += quantity;
+      existing.quantity = nextQty;
+      if (parsedCustomFields.length) existing.custom_fields = parsedCustomFields;
     } else {
       items.push({
         lineId: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         product: found.product,
         variant: found.variant,
         quantity,
-        custom_fields: [],
+        custom_fields: parsedCustomFields,
       });
     }
 
@@ -631,14 +671,30 @@ app.put('/cart/change', upload.none(), async (req, res, next) => {
     const sid = getSessionId(req, res);
     let items = getCartItems(sid);
     const variantId = req.body.variant_id;
-    const quantity = parseInt(req.body.quantity, 10);
+    const delta = parseInt(req.body.quantity, 10);
 
-    if (quantity <= 0 || Number.isNaN(quantity)) {
-      items = items.filter((item) => String(item.variant.id) !== String(variantId));
-      sessionCarts.set(sid, items);
-    } else {
-      const target = items.find((item) => String(item.variant.id) === String(variantId));
-      if (target) target.quantity = quantity;
+    if (Number.isNaN(delta)) {
+      return res.status(400).json({ code: 1, message: 'Invalid quantity value.' });
+    }
+
+    const target = items.find((item) => String(item.variant.id) === String(variantId));
+    if (target) {
+      const nextQty = (Number(target.quantity) || 0) + delta;
+      if (nextQty <= 0) {
+        items = items.filter((item) => String(item.variant.id) !== String(variantId));
+        sessionCarts.set(sid, items);
+      } else if (
+        target.variant.is_stock_managed &&
+        typeof target.variant.available_stock === 'number' &&
+        nextQty > target.variant.available_stock
+      ) {
+        return res.status(400).json({
+          code: 1,
+          message: `Only ${target.variant.available_stock} unit(s) available.`,
+        });
+      } else {
+        target.quantity = nextQty;
+      }
     }
 
     const cart = buildCartObject(items);

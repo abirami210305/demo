@@ -1,0 +1,282 @@
+
+{% liquid
+  assign bracket_variant = variant | default: product.initial_variant | default: product.selected_or_first_available_variant
+  assign price_brackets = bracket_variant.price_brackets
+  assign bracket_product_price_formatted = bracket_variant.price_formatted
+  assign bracket_base_formatted = bracket_product_price_formatted
+  assign bracket_base_rate = blank
+  if bracket_variant.label_price_formatted != blank
+    assign bracket_base_formatted = bracket_variant.label_price_formatted
+  endif
+  assign save_prefix_label = 'product_details.bulk_pricing_save_prefix' | t
+  assign valid_brackets = 0
+  if price_brackets != blank
+    for bracket in price_brackets
+      if bracket.start_quantity != blank and bracket.pricebook_rate_formatted != blank
+        assign valid_brackets = valid_brackets | plus: 1
+        if valid_brackets == 1
+          assign bracket_base_formatted = bracket.pricebook_rate_formatted
+          if bracket.pricebook_rate != blank
+            assign bracket_base_rate = bracket.pricebook_rate
+          endif
+        endif
+      endif
+    endfor
+  endif
+  assign has_brackets = false
+  if valid_brackets > 0
+    assign has_brackets = true
+  endif
+  assign use_cards = false
+  if valid_brackets > 0 and valid_brackets <= 3
+    assign use_cards = true
+  endif
+  assign heading = 'product_details.bulk_pricing_heading' | t
+  assign quantity_label = 'product_details.bulk_pricing_quantity' | t
+  assign price_per_unit_label = 'product_details.bulk_pricing_price_per_unit' | t
+  assign you_save_label = 'product_details.bulk_pricing_you_save' | t
+  assign buy_label = 'product_details.bulk_pricing_buy' | t
+  assign units_label = 'product_details.bulk_pricing_units' | t
+  assign plus_label = 'product_details.bulk_pricing_plus' | t
+  assign regular_price_label = 'product_details.bulk_pricing_regular_price' | t
+  assign save_off_label = 'product_details.bulk_pricing_save_off' | t
+  assign table_no_save_label = 'product_details.bulk_pricing_no_save' | t
+%}
+<div
+  class="product-price-brackets w-full min-w-0 max-w-full overflow-hidden max-h-0 opacity-0 -translate-y-1.5 mt-0 pt-0 border-t-0 border-solid border-color
+    transition-[max-height,opacity,transform,padding-top,border-top-width] duration-[350ms] ease-in-out motion-reduce:transition-none motion-reduce:transform-none
+    [&.is-visible]:max-h-[min(80vh,48rem)] [&.is-visible]:opacity-100 [&.is-visible]:translate-y-0 [&.is-visible]:border-t [&.is-visible.is-cards]:pb-4 text-sm leading-normal heading-text-color{% if has_brackets %} is-visible{% endif %}{% if use_cards %} is-cards{% elsif has_brackets %} is-table{% endif %}"
+  data-zc-pricelist
+  data-zs-pricelist
+  data-zc-bracket-buy-label="{{ buy_label | escape }}"
+  data-zc-bracket-units-label="{{ units_label | escape }}"
+  data-zc-bracket-plus-label="{{ plus_label | escape }}"
+  data-zc-bracket-regular-price-label="{{ regular_price_label | escape }}"
+  data-zc-bracket-save-prefix="{{ 'product_details.bulk_pricing_save_prefix' | t | escape }}"
+  data-zc-bracket-save-off-label="{{ save_off_label | escape }}"
+  data-zc-bracket-table-no-save="{{ table_no_save_label | escape }}"
+  data-zc-bracket-base-formatted="{{ bracket_base_formatted | escape }}"
+  aria-hidden="{% if has_brackets %}false{% else %}true{% endif %}"
+>
+  {% style %}
+    .product-price-brackets.is-visible {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top-width: 1px;
+      border-top-style: solid;
+      border-top-color: var(--border-color, var(--color-border, currentColor));
+    }
+
+    /* Card + table layout lives here so themes work without compiled [.is-cards_&] Tailwind variants (e.g. Giordano). */
+    .product-price-brackets.is-visible.is-cards {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-list] {
+      display: flex;
+      flex-flow: row nowrap;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      gap: 0.75rem;
+      overflow-x: auto;
+      touch-action: pan-x;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-list]::-webkit-scrollbar {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .product-price-brackets.is-cards [data-zc-bracket-list] {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        scroll-snap-type: none;
+        gap: 1.25rem;
+      }
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-item] {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      min-width: 0;
+      max-width: 9.9375rem;
+      width: 9.9375rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color, var(--color-border, currentColor));
+      background: var(--background-color, var(--color-background, #fff));
+      padding: 18px 32px;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-item] > div:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 5.8125rem;
+      gap: 0.875rem;
+      text-align: center;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-discount] {
+      display: block;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-discount].is-bracket-save {
+      color: var(--heading-text-color, var(--primary-color, var(--color-heading, inherit)));
+      font-weight: 400;
+    }
+    .product-price-brackets.is-cards [data-zc-bracket-range],
+    .product-price-brackets.is-cards [data-zc-bracket-table-price],
+    .product-price-brackets.is-cards [data-zc-bracket-table-discount] {
+      display: none !important;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-table-head] {
+      display: grid !important;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-item] > div:first-child {
+      display: none !important;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-range],
+    .product-price-brackets.is-table [data-zc-bracket-table-price],
+    .product-price-brackets.is-table [data-zc-bracket-table-discount] {
+      display: block;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-table-head],
+    .product-price-brackets.is-table [data-zc-bracket-item] {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-table-head] {
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+      border-bottom-color: var(--border-color, var(--color-border, currentColor));
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-item] {
+      border-bottom: 1px solid var(--border-color, var(--color-border, currentColor));
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-radius: 0;
+      background: transparent;
+    }
+    .product-price-brackets.is-table [data-zc-bracket-item]:last-child {
+      border-bottom-width: 0;
+    }
+    .product-price-brackets:not(.is-table) [data-zc-bracket-table-head] {
+      display: none !important;
+    }
+  {% endstyle %}
+  <h3
+    class="m-0 hidden pb-2 text-base font-semibold heading-text-color [.is-visible_&]:block"
+    data-zc-bracket-heading
+  >
+    {{ heading }}
+  </h3>
+  <div
+    class="mb-2 hidden border-0 border-b border-solid border-color pb-2 text-sm font-medium heading-text-color [.is-table_&]:grid [.is-table_&]:w-full [.is-table_&]:grid-cols-3 [.is-table_&]:items-center"
+    data-zc-bracket-table-head
+  >
+    <span class="min-w-0 text-left">{{ quantity_label }}</span>
+    <span class="min-w-0 text-center">{{ price_per_unit_label }}</span>
+    <span class="hidden min-w-0 text-right [.is-table_&]:block">{{ you_save_label }}</span>
+  </div>
+  <ul
+    class="m-0 list-none p-0 [.is-cards_&]:flex [.is-cards_&]:flex-row [.is-cards_&]:flex-nowrap [.is-cards_&]:gap-3 [.is-cards_&]:overflow-x-auto [.is-cards_&]:scroll-smooth [.is-cards_&]:snap-x [.is-cards_&]:snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:[.is-cards_&]:flex-wrap md:[.is-cards_&]:overflow-x-visible md:[.is-cards_&]:snap-none md:[.is-cards_&]:gap-5 [.is-table_&]:flex [.is-table_&]:flex-col [.is-table_&]:gap-0"
+    data-zc-bracket-list
+    aria-label="{{ heading | escape }}"
+  >
+    {% if has_brackets %}
+      {% for bracket in price_brackets %}
+        {% if bracket.start_quantity != blank and bracket.pricebook_rate_formatted != blank %}
+          {% liquid
+            assign start_qty = bracket.start_quantity | plus: 0 | round
+            assign bracket_end = bracket.end_quantity
+            assign range_text = '(' | append: start_qty | append: plus_label | append: ')'
+            assign card_qty_label = start_qty
+            if bracket_end != blank
+              assign end_qty = bracket_end | plus: 0 | round
+              assign range_text = '(' | append: start_qty | append: '-' | append: end_qty | append: ')'
+              if end_qty != start_qty
+                assign card_qty_label = start_qty | append: '-' | append: end_qty
+              endif
+            endif
+            assign compare_price = bracket_base_formatted
+            assign card_discount_label = regular_price_label
+            assign card_discount_is_save = false
+            assign table_discount_label = table_no_save_label
+            if bracket_base_rate != blank and bracket.pricebook_rate != blank
+              assign bracket_base_num = bracket_base_rate | plus: 0
+              assign tier_rate_num = bracket.pricebook_rate | plus: 0
+              if bracket_base_num > tier_rate_num and bracket_base_num > 0
+                assign discount_diff = bracket_base_num | minus: tier_rate_num
+                assign discount_pct = discount_diff | times: 100 | divided_by: bracket_base_num | round
+                assign card_discount_label = save_prefix_label | append: ' ' | append: discount_pct | append: '% ' | append: save_off_label
+                assign card_discount_is_save = true
+                assign table_discount_label = discount_pct | append: '%'
+              endif
+            endif
+          %}
+          <li
+            class="m-0 min-w-0 [.is-cards_&]:flex [.is-cards_&]:flex-col [.is-cards_&]:items-center [.is-cards_&]:justify-center [.is-cards_&]:shrink-0 [.is-cards_&]:snap-start [.is-cards_&]:w-[9.9375rem] max-md:[.is-cards_&]:max-w-[min(9.9375rem,78vw)] md:[.is-cards_&]:flex-1 md:[.is-cards_&]:min-w-0 md:[.is-cards_&]:basis-0 md:[.is-cards_&]:max-w-[9.9375rem] [.is-cards_&]:rounded-xl [.is-cards_&]:bg-page-bg [.is-table_&]:grid [.is-table_&]:w-full [.is-table_&]:grid-cols-3 [.is-table_&]:items-center [.is-table_&]:rounded-none [.is-table_&]:border-0 [.is-table_&]:border-b [.is-table_&]:border-solid [.is-table_&]:border-color [.is-table_&]:bg-transparent [.is-table_&]:px-0 [.is-table_&]:py-3 [.is-table_&]:last:border-b-0"
+            data-zc-bracket-item
+            data-zc-bracket-tier-formatted="{{ bracket.pricebook_rate_formatted | escape }}"
+          >
+            <div class="hidden w-full max-w-[5.8125rem] flex-col items-center gap-[14px] text-center [.is-cards_&]:flex">
+              <div class="flex w-full flex-col items-center gap-1">
+                <p class="m-0 w-full text-base font-semibold leading-normal heading-text-color">
+                  {{ buy_label }}
+                  <span data-zc-bracket-card-range>{{ card_qty_label }}</span>
+                </p>
+                <p class="m-0 hidden w-full text-sm font-light leading-normal body-text-color [.is-cards_&]:block{% if card_discount_is_save %} is-bracket-save font-normal{% endif %}" data-zc-bracket-discount>{{ card_discount_label }}</p>
+              </div>
+              <div class="flex w-full flex-col items-center gap-0.5">
+                <p class="m-0 w-full text-base font-semibold leading-normal heading-text-color" data-zc-bracket-price>{{ bracket.pricebook_rate_formatted }}</p>
+                <s class="w-full text-sm font-normal leading-normal body-text-color opacity-50{% if compare_price == blank or compare_price == bracket.pricebook_rate_formatted %} hidden{% endif %}" data-zc-bracket-compare>{{ compare_price }}</s>
+              </div>
+            </div>
+            <span class="hidden min-w-0 text-left text-sm heading-text-color [.is-table_&]:block" data-zc-bracket-range>{{ range_text }}</span>
+            <span class="hidden min-w-0 text-center text-sm body-text-color [.is-table_&]:block" data-zc-bracket-table-price>{{ bracket.pricebook_rate_formatted }}</span>
+            <span class="hidden min-w-0 text-right text-sm font-semibold text-primary-color [.is-table_&]:block" data-zc-bracket-table-discount>{{ table_discount_label }}</span>
+            <span class="hidden" data-zc-bracket-end>{{ bracket.end_quantity }}</span>
+          </li>
+        {% endif %}
+      {% else %}
+      {% endfor %}
+    {% endif %}
+  </ul>
+  <template data-zc-bracket-template>
+    <li
+      class="m-0 min-w-0 [.is-cards_&]:flex [.is-cards_&]:flex-col [.is-cards_&]:items-center [.is-cards_&]:justify-center [.is-cards_&]:shrink-0 [.is-cards_&]:snap-start [.is-cards_&]:w-[9.9375rem] max-md:[.is-cards_&]:max-w-[min(9.9375rem,78vw)] md:[.is-cards_&]:flex-1 md:[.is-cards_&]:min-w-0 md:[.is-cards_&]:basis-0 md:[.is-cards_&]:max-w-[9.9375rem] [.is-cards_&]:rounded-xl [.is-cards_&]:bg-page-bg [.is-table_&]:grid [.is-table_&]:w-full [.is-table_&]:grid-cols-3 [.is-table_&]:items-center [.is-table_&]:rounded-none [.is-table_&]:border-0 [.is-table_&]:border-b [.is-table_&]:border-solid [.is-table_&]:border-color [.is-table_&]:bg-transparent [.is-table_&]:px-0 [.is-table_&]:py-3 [.is-table_&]:last:border-b-0"
+      data-zc-bracket-item
+    >
+      <div class="hidden w-full max-w-[5.8125rem] flex-col items-center gap-[14px] text-center [.is-cards_&]:flex">
+        <div class="flex w-full flex-col items-center gap-1">
+          <p class="m-0 w-full text-base font-semibold leading-normal heading-text-color">
+            {{ buy_label }}
+            <span data-zc-bracket-card-range></span>
+          </p>
+          <p class="m-0 hidden w-full text-sm font-light leading-normal body-text-color [.is-cards_&]:block" data-zc-bracket-discount></p>
+        </div>
+        <div class="flex w-full flex-col items-center gap-0.5">
+          <p class="m-0 w-full text-base font-semibold leading-normal heading-text-color" data-zc-bracket-price></p>
+          <s class="hidden w-full text-sm font-normal leading-normal body-text-color opacity-50" data-zc-bracket-compare></s>
+        </div>
+      </div>
+      <span class="hidden min-w-0 text-left text-sm heading-text-color [.is-table_&]:block" data-zc-bracket-range></span>
+      <span class="hidden min-w-0 text-center text-sm body-text-color [.is-table_&]:block" data-zc-bracket-table-price></span>
+      <span class="hidden min-w-0 text-right text-sm font-semibold text-primary-color [.is-table_&]:block" data-zc-bracket-table-discount></span>
+      <span class="hidden" data-zc-bracket-end></span>
+    </li>
+  </template>
+</div>

@@ -28,14 +28,17 @@ function resolveUrl(resource) {
 
 function buildStorefrontSecurityHeaders() {
   const row = document.cookie.split('; ').find((r) => r.startsWith('zoscscook='));
-  const val = row ? row.split('=')[1] : null;
-  return { 'x-zcsrf-token': 'zoscsparam=' + val };
+  const val = row ? row.split('=').slice(1).join('=') : null;
+  return val ? { 'x-zcsrf-token': 'zoscsparam=' + val } : {};
 }
 
 function fetch(resource, init) {
   init = init ? Object.assign({}, init) : {};
   const method = String(init.method || 'GET').toUpperCase();
   init.method = method;
+  if (!init.credentials) {
+    init.credentials = getStorefrontBaseOrigin() ? 'include' : 'same-origin';
+  }
   if (method !== 'GET') {
     init.headers = Object.assign({}, buildStorefrontSecurityHeaders(), init.headers || {});
   }

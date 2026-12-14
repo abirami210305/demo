@@ -1,0 +1,59 @@
+{% liquid
+  # Nested block children resolve into a flat ordered array, not a name-keyed map,
+  # so address question/answer by position (first row block, second row block).
+  for child_block in block.blocks
+    if forloop.first
+      assign question_block = child_block
+    elsif forloop.index == 2
+      assign answer_block = child_block
+    endif
+  endfor
+%}
+{% style %}
+  #accordion-row-{{ block.id }} .accordion-row__question p {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  #accordion-row-{{ block.id }} .accordion-row__answer {
+    padding-top: 1.5rem;
+  }
+
+  #accordion-row-{{ block.id }} .accordion-row__answer p {
+    margin: 0;
+    font-weight: 200;
+  }
+
+  @media screen and (min-width: 1024px) {
+    #accordion-row-{{ block.id }} .accordion-row__answer p {
+      font-weight: 400;
+    }
+  }
+{% endstyle %}
+<div id="accordion-row-{{ block.id }}" class="py-6 border-b border-color last:border-b-0" data-zc-theme-faq-item {{ block.zcommerce_attributes }}>
+  <button
+    type="button"
+    class="expand-answer w-full text-left cursor-pointer"
+    data-zc-theme-expand-answer
+    aria-expanded="false"
+    aria-controls="accordion-row-descp-{{ block.id }}">
+    <div class="flex items-center justify-between">
+      <span class="accordion-row__question flex font-medium text-base items-center">
+        {% if question_block != blank %}
+          {% render 'theme-text-block', block: question_block %}
+        {% endif %}
+      </span>
+      <div class="p-2 text-xl">
+        <span data-zc-theme-expand-answer-icon class="w-5 h-5">{% render 'icon-plus-black' %}</span>
+        <span data-zc-theme-collapse-answer class="hidden">{% render 'icon-minus-black' %}</span>
+      </div>
+    </div>
+  </button>
+  <div id="accordion-row-descp-{{ block.id }}" data-zc-theme-descp class="max-h-0 opacity-0 lg:opacity-100 overflow-hidden lg:block">
+    <div class="accordion-row__answer md:w-125">
+      {% if answer_block != blank %}
+        {% render 'theme-text-block', block: answer_block %}
+      {% endif %}
+    </div>
+  </div>
+</div>

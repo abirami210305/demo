@@ -1,0 +1,90 @@
+<script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "account-tab-navigation-246934148706082.js" | asset_url }}" defer></script>
+
+{% comment %} current_user is now fetched via /portal/user API {% endcomment %}
+
+{% render 'status-message' %}
+
+<tab-navigation class="py-4 md:py-6 border-b border-[#ccb8a3]" data-zc-fallback-name="{{ 'accounts.common.fallback_name' | t }}">
+  <div class="w-[90%] mx-auto page-max-width relative">
+    <!-- Mobile Menu -->
+    <div class="md:hidden flex items-center gap-4">
+      <button data-zc-theme-account-menu-toggle class="flex items-center justify-center w-10 h-10 rounded-full border border-color">
+        <span data-zc-theme-account-menu-open-icon>
+          {% render "icon-hamburger" %}
+        </span>
+        <span data-zc-theme-account-menu-close-icon class="hidden w-5 h-5">
+          {% render "icon-header-close" %}
+        </span>
+      </button>
+      <p>{{ 'accounts.common.menu' | t }}</p>
+    </div>
+
+    <div data-zc-theme-account-menu-dropdown class="md:hidden hidden absolute right-0 top-full mt-3 w-full bg-white border border-color rounded-2xl shadow-md overflow-hidden z-50">
+      <div class="px-5 py-4 border-b border-color text-sm font-medium">
+        <span>{{ 'accounts.common.greeting' | t }} <span data-zc-theme-account-user-name></span></span>
+        <a data-zc-theme-account-signout-url href="#" class="border-l border-color pl-2 no-underline text-blue-500">{{ 'header.sign_out' | t }}</a>
+      </div>
+      <a href="/account/profile" class="flex items-center gap-3 px-5 py-3 text-sm">
+        <span>{% render "icon-black-profile" %}</span>
+        <span>{{ 'accounts.common.my_profile' | t }}</span>
+      </a>
+      <a href="/account/orders" class="flex items-center gap-3 px-5 py-3 text-sm">
+        <span>{% render "icon-black-trolley" %}</span>
+        <span>{{ 'accounts.common.my_orders' | t }}</span>
+      </a>
+      {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
+        <a href="/account/quotes" class="flex items-center gap-3 px-5 py-3 text-sm">
+          <span>{% render "icon-black-quotes" %}</span>
+          <span>{{ 'accounts.common.my_quotes' | t }}</span>
+        </a>
+      {% endif %}
+      <a href="/account/addresses" class="flex items-center gap-3 px-5 py-3 text-sm">
+        <span>{% render "icon-black-location" %}</span>
+        <span>{{ 'accounts.common.my_address_list' | t }}</span>
+      </a>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <div class="hidden md:flex">
+      <a href="/account/profile" data-zc-theme-profile-tab
+          class="flex items-center gap-3 px-8 py-5 rounded-full text-base">
+        <span data-zc-theme-tab-icon-white class="white-profile-icon hiiden">{% render "icon-white-profile" %}</span>
+        <span data-zc-theme-tab-icon-black class="black-profile-icon">{% render "icon-black-profile" %}</span>
+        <span>
+          {{ 'accounts.common.my_profile' | t }}
+        </span>
+      </a>
+
+      <a href="/account/orders" data-zc-theme-orders-tab
+          class="flex items-center gap-3 px-8 py-5 rounded-full text-base">
+        <span data-zc-theme-tab-icon-white class="white-orders-icon hidden">{% render "icon-white-trolley" %}</span>
+        <span data-zc-theme-tab-icon-black class="black-orders-icon">{% render "icon-black-trolley" %}</span>
+        <span>
+          {{ 'accounts.common.my_orders' | t }}
+        </span>
+      </a>
+
+      {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
+        <a href="/account/quotes" data-zc-theme-quotes-tab
+            class="flex items-center gap-3 px-8 py-5 rounded-full text-base">
+          <span data-zc-theme-tab-icon-white class="white-address-icon hidden">{% render "icon-white-quotes" %}</span>
+          <span data-zc-theme-tab-icon-black class="black-address-icon">{% render "icon-black-quotes" %}</span>
+          <span>
+            {{ 'accounts.common.my_quotes' | t }}
+          </span>
+        </a>
+      {% endif %}
+
+      <a href="/account/addresses" data-zc-theme-address-tab
+          class="flex items-center gap-3 px-8 py-5 rounded-full text-base">
+        <span data-zc-theme-tab-icon-white class="white-address-icon hidden">{% render "icon-white-location" %}</span>
+        <span data-zc-theme-tab-icon-black class="black-address-icon">{% render "icon-black-location" %}</span>
+        <span>
+          {{ 'accounts.common.my_address_list' | t }}
+        </span>
+      </a>
+    </div>
+  </div>
+</tab-navigation>
+  

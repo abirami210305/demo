@@ -1,0 +1,15 @@
+{% if image != blank and style_class != blank %}
+  {% liquid
+    assign editor_scale_x = image.scale_x | default: image.scale | default: 1
+    assign editor_scale_y = image.scale_y | default: image.scale | default: 1
+  %}
+  {% style %}
+    {% if scope_selector != blank %}{{ scope_selector }} {% endif %}.{{ style_class }} {
+      object-position: {{ image.position_x | default: 50 }}% {{ image.position_y | default: 50 }}%;
+      transform: rotate({{ image.rotate | default: 0 }}deg) scale({{ editor_scale_x }}, {{ editor_scale_y }});
+      transform-origin: center center;
+      filter: {% if image.filter != blank %}{{ image.filter }}{% else %}grayscale({{ image.grayscale | default: 0 }}%) blur({{ image.blur | default: 0 }}px){% endif %};
+      opacity: {{ image.opacity | default: 1 }};
+    }
+  {% endstyle %}
+{% endif %}

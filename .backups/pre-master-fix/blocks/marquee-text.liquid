@@ -1,0 +1,23 @@
+{% render 'marquee-text', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.marquee_text.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "content",
+      "label": "t:blocks.marquee_text.settings.content.label",
+      "default": "t:blocks.marquee_text.settings.content.default"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.marquee_text.presets.default.name",
+      "settings": {
+        "content": "t:blocks.marquee_text.settings.content.default"
+      }
+    }
+  ]
+}
+{% endschema %}

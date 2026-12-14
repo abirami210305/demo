@@ -88,8 +88,10 @@
   assign page_title_l = page_title | default: '' | downcase
   if handle_l == 'workshops' or handle_l == 'workshops-list' or handle_l == 'workshop-list' or handle_l == 'categories/workshops' or page_title_l == 'workshops' or page_title_l == 'workshops list' or page_title_l == 'workshop list'
     assign is_workshops_root = true
-  elsif handle_l == 'product-list' or handle_l == 'all-products' or page_title_l == 'product list' or page_title_l == 'all products'
-    assign is_product_list_root = true
+  elsif list_resource_type == 'category' and page_type.subcategories.size > 0
+    if handle_l == 'products' or handle_l == 'product-list' or page_title_l == 'product list' or page_title_l == 'all products'
+      assign is_product_list_root = true
+    endif
   endif
 
   assign is_directory_root = false
@@ -116,7 +118,7 @@
 {% assign breadcrumb_product_list_url = breadcrumb_product_list_url | strip %}
 
 {% capture schedule_locator_url %}
-  {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menu.menu_items, fallbackUrl: '/pages/seminar-locator' %}
+  {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menu.menu_items, fallbackUrl: '/page/seminar-locator' %}
 {% endcapture %}
 {% assign schedule_locator_url = schedule_locator_url | strip %}
 

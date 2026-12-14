@@ -1,0 +1,185 @@
+{% liquid
+  assign block_settings = block.settings
+  assign text_content = block_settings.text.value | default: block_settings.text
+  assign text_color_setting = block_settings.select_text_color.value | default: block_settings.select_text_color
+
+  if text_color_setting == blank
+    assign text_color = 'heading-text-color'
+  elsif text_color_setting == 'heading-text-color' or text_color_setting == 'heading'
+    assign text_color = 'heading-text-color'
+  elsif text_color_setting == 'body-text-color' or text_color_setting == 'body'
+    assign text_color = 'body-text-color'
+  elsif text_color_setting == 'alt-text-color' or text_color_setting == 'alternative' or text_color_setting == 'alt'
+    assign text_color = 'alt-text-color'
+  else
+    assign text_color = 'heading-text-color'
+  endif
+
+  assign font_family = block_settings.select_font_family.value | default: block_settings.select_font_family | default: 'primary'
+  assign mobile_text_size = block_settings.mobile_text_size.value | default: block_settings.mobile_text_size | default: 16
+  assign desktop_text_size = block_settings.desktop_text_size.value | default: block_settings.desktop_text_size | default: 16
+
+  if mobile_text_size >= 48
+    assign mobile_line_height = '1'
+  else
+    assign mobile_line_height = 'calc(1em + 0.5rem)'
+  endif
+
+  if desktop_text_size >= 48
+    assign desktop_line_height = '1'
+  else
+    assign desktop_line_height = 'calc(1em + 0.5rem)'
+  endif
+
+  assign width_desktop = block_settings.width.value | default: block_settings.width | default: 'fit-content'
+  assign width_mobile = block_settings.width_mobile.value | default: block_settings.width_mobile | default: 'fit-content'
+  assign max_width_desktop = block_settings.max_width.value | default: block_settings.max_width | default: 'normal'
+  assign max_width_mobile = block_settings.max_width_mobile.value | default: block_settings.max_width_mobile | default: 'normal'
+  assign alignment_desktop = block_settings.alignment.value | default: block_settings.alignment | default: 'left'
+  assign alignment_mobile = block_settings.alignment_mobile.value | default: block_settings.alignment_mobile | default: 'left'
+
+  assign enable_background = block_settings.background
+  assign background_color = block_settings.background_color | default: '#00000026'
+  assign corner_radius = block_settings.corner_radius | default: 0
+
+  assign padding_block_start_desktop = block_settings.padding_block_start | default: 0
+  assign padding_block_end_desktop = block_settings.padding_block_end | default: 0
+  assign padding_inline_start_desktop = block_settings.padding_inline_start | default: 0
+  assign padding_inline_end_desktop = block_settings.padding_inline_end | default: 0
+  assign padding_block_start_mobile = block_settings.padding_block_start_mobile | default: padding_block_start_desktop
+  assign padding_block_end_mobile = block_settings.padding_block_end_mobile | default: padding_block_end_desktop
+  assign padding_inline_start_mobile = block_settings.padding_inline_start_mobile | default: padding_inline_start_desktop
+  assign padding_inline_end_mobile = block_settings.padding_inline_end_mobile | default: padding_inline_end_desktop
+
+  if width_desktop == 'fill' or width_desktop == '100%'
+    assign width_desktop_style = '100%'
+  else
+    assign width_desktop_style = 'fit-content'
+  endif
+
+  if width_mobile == 'fill' or width_mobile == '100%'
+    assign width_mobile_style = '100%'
+  else
+    assign width_mobile_style = 'fit-content'
+  endif
+
+  case max_width_desktop
+    when 'narrow'
+      assign max_width_desktop_style = '28rem'
+    when 'none'
+      assign max_width_desktop_style = '100%'
+    else
+      assign max_width_desktop_style = '45rem'
+  endcase
+
+  case max_width_mobile
+    when 'narrow'
+      assign max_width_mobile_style = '28rem'
+    when 'none'
+      assign max_width_mobile_style = '100%'
+    else
+      assign max_width_mobile_style = '45rem'
+  endcase
+
+  if width_mobile_style == '100%'
+    if alignment_mobile == 'center'
+      assign margin_mobile = '0 auto'
+    elsif alignment_mobile == 'right'
+      assign margin_mobile = '0 0 0 auto'
+    else
+      assign margin_mobile = '0'
+    endif
+    assign text_align_mobile = alignment_mobile
+  else
+    assign margin_mobile = '0'
+    assign text_align_mobile = 'inherit'
+  endif
+
+  if width_desktop_style == '100%'
+    if alignment_desktop == 'center'
+      assign margin_desktop = '0 auto'
+    elsif alignment_desktop == 'right'
+      assign margin_desktop = '0 0 0 auto'
+    else
+      assign margin_desktop = '0'
+    endif
+    assign text_align_desktop = alignment_desktop
+  else
+    assign margin_desktop = '0'
+    assign text_align_desktop = 'inherit'
+  endif
+
+  assign content_classes = 'theme-text-block__content'
+
+  if font_family == 'primary'
+    assign content_classes = content_classes | append: ' primary-font'
+  else
+    assign content_classes = content_classes | append: ' secondary-font'
+  endif
+
+  if text_color == 'heading-text-color'
+    assign content_classes = content_classes | append: ' heading-text-color'
+  elsif text_color == 'body-text-color'
+    assign content_classes = content_classes | append: ' body-text-color'
+  else
+    assign content_classes = content_classes | append: ' alt-text-color'
+  endif
+%}
+{% if text_content != blank %}
+  {% style %}
+    #theme-block-text-{{ block.id }} {
+      box-sizing: border-box;
+      width: {{ width_mobile_style }};
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-top: {{ padding_block_start_mobile }}px;
+      padding-bottom: {{ padding_block_end_mobile }}px;
+      padding-left: {{ padding_inline_start_mobile }}px;
+      padding-right: {{ padding_inline_end_mobile }}px;
+      {% if enable_background %}
+        background-color: {{ background_color }};
+        border-radius: {{ corner_radius }}px;
+      {% endif %}
+    }
+
+    #theme-block-text-{{ block.id }} .theme-text-block__content {
+      box-sizing: border-box;
+      width: {{ width_mobile_style }};
+      max-width: min(100%, {{ max_width_mobile_style }});
+      margin: {{ margin_mobile }};
+      text-align: {{ text_align_mobile }};
+      font-size: {{ mobile_text_size }}px;
+      line-height: {{ mobile_line_height }};
+    }
+
+    #theme-block-text-{{ block.id }} .theme-text-block__content :is(p, h1, h2, h3, h4, h5, h6, li, span, a, div) {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    @media (min-width: 768px) {
+      #theme-block-text-{{ block.id }} {
+        width: {{ width_desktop_style }};
+        padding-top: {{ padding_block_start_desktop }}px;
+        padding-bottom: {{ padding_block_end_desktop }}px;
+        padding-left: {{ padding_inline_start_desktop }}px;
+        padding-right: {{ padding_inline_end_desktop }}px;
+      }
+
+      #theme-block-text-{{ block.id }} .theme-text-block__content {
+        width: {{ width_desktop_style }};
+        max-width: min(100%, {{ max_width_desktop_style }});
+        margin: {{ margin_desktop }};
+        text-align: {{ text_align_desktop }};
+        font-size: {{ desktop_text_size }}px;
+        line-height: {{ desktop_line_height }};
+      }
+    }
+  {% endstyle %}
+  <div id="theme-block-text-{{ block.id }}" class="theme-text-block{% if enable_background %} theme-text-block--background{% endif %}" {{ block.zcommerce_attributes }}>
+    <div class="{{ content_classes }}">
+      {{ text_content }}
+    </div>
+  </div>
+{% endif %}

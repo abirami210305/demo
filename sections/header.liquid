@@ -139,8 +139,7 @@
                         role="status"
                         aria-live="polite"
                         aria-label="Cart items count"
-                        class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6] hidden">
-                    </span>
+                        class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6]{% if cart.item_count <= 0 %} hidden{% endif %}">{{ cart.item_count | default: 0 }}</span>
                 </a>
 
                 <div class="hidden lg:block">
@@ -201,7 +200,7 @@
             "type": "select",
             "id": "navigation_source",
             "label": "Header Navigation Source",
-            "default": { "display_name": "Original shop.iahe.com Navigation", "value": "iahe_original" },
+            "default": { "display_name": "Zoho Online Store Menu (All Items)", "value": "zoho_menu" },
             "options": [
                 {
                     "label": "Original shop.iahe.com Navigation",

@@ -1,0 +1,18 @@
+{% liquid
+  if aura_product_card_assets_loaded == nil
+    assign aura_product_card_assets_loaded = false
+  endif
+%}
+
+{% unless aura_product_card_assets_loaded %}
+  {% assign aura_product_card_assets_loaded = true %}
+  <script src="{{ 'product-images-625107232447030.js' | asset_url }}" defer></script>
+  <script src="{{ 'product-card-675137442164081.js' | asset_url }}" defer></script>
+  <script type="module" src="{{ 'product-wishlist-846116174922664.js' | asset_url }}" defer></script>
+  <script src="{{ 'status-message-737031601788875.js' | asset_url }}" defer></script>
+  {% render 'status-message' %}
+  <script type="module" src="{{ 'quick-view-387920198923935.js' | asset_url }}" defer></script>
+  <script type="module" src="{{ 'add-to-cart-754294724053178.js' | asset_url }}" defer></script>
+  <script src="{{ 'quantity-counter-750955858487466.js' | asset_url }}" defer></script>
+  <script src="{{ 'variant-radios-413818916608331.js' | asset_url }}" defer></script>
+{% endunless %}

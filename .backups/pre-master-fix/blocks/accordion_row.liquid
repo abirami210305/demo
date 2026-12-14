@@ -1,0 +1,132 @@
+{% comment %}
+  Theme block: accordion row
+  Nested inside zc_theme__accordion only.
+  Question and answer use nested zc_theme__text blocks.
+{% endcomment %}
+{% render 'theme-accordion-row', block: block %}
+
+{% schema %}
+{
+    "name": "t:blocks.accordion_row.name",
+    "blocks": [
+        {
+            "type": "zc_theme__text",
+            "name": "t:blocks.text.name",
+            "limit": 2
+        }
+    ],
+    "presets": [
+        {
+            "name": "t:blocks.accordion_row.presets.default.name",
+            "blocks": {
+                "question": {
+                    "type": "zc_theme__text",
+                    "settings": {
+                        "text": "t:blocks.accordion_row.settings.question.default",
+                        "select_font_family": {
+                            "display_name": "t:blocks.text.settings.select_font_family.options.secondary.label",
+                            "value": "secondary"
+                        },
+                        "select_text_color": {
+                            "display_name": "t:blocks.text.settings.select_text_color.options.heading_text_color.label",
+                            "value": "heading-text-color"
+                        },
+                        "desktop_text_size": 16,
+                        "mobile_text_size": 16,
+                        "width": {
+                            "display_name": "Fit",
+                            "value": "fit-content"
+                        },
+                        "width_mobile": {
+                            "display_name": "Fit",
+                            "value": "fit-content"
+                        },
+                        "max_width": {
+                            "display_name": "None",
+                            "value": "none"
+                        },
+                        "max_width_mobile": {
+                            "display_name": "None",
+                            "value": "none"
+                        },
+                        "alignment": {
+                            "display_name": "Left",
+                            "value": "left"
+                        },
+                        "alignment_mobile": {
+                            "display_name": "Left",
+                            "value": "left"
+                        },
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding_block_start": 0,
+                        "padding_block_end": 0,
+                        "padding_inline_start": 0,
+                        "padding_inline_end": 0,
+                        "padding_block_start_mobile": 0,
+                        "padding_block_end_mobile": 0,
+                        "padding_inline_start_mobile": 0,
+                        "padding_inline_end_mobile": 0
+                    }
+                },
+                "answer": {
+                    "type": "zc_theme__text",
+                    "settings": {
+                        "text": "t:blocks.accordion_row.settings.answer.default",
+                        "select_font_family": {
+                            "display_name": "t:blocks.text.settings.select_font_family.options.secondary.label",
+                            "value": "secondary"
+                        },
+                        "select_text_color": {
+                            "display_name": "t:blocks.text.settings.select_text_color.options.body_text_color.label",
+                            "value": "body-text-color"
+                        },
+                        "desktop_text_size": 16,
+                        "mobile_text_size": 14,
+                        "width": {
+                            "display_name": "Fit",
+                            "value": "fit-content"
+                        },
+                        "width_mobile": {
+                            "display_name": "Fit",
+                            "value": "fit-content"
+                        },
+                        "max_width": {
+                            "display_name": "None",
+                            "value": "none"
+                        },
+                        "max_width_mobile": {
+                            "display_name": "None",
+                            "value": "none"
+                        },
+                        "alignment": {
+                            "display_name": "Left",
+                            "value": "left"
+                        },
+                        "alignment_mobile": {
+                            "display_name": "Left",
+                            "value": "left"
+                        },
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding_block_start": 0,
+                        "padding_block_end": 0,
+                        "padding_inline_start": 0,
+                        "padding_inline_end": 0,
+                        "padding_block_start_mobile": 0,
+                        "padding_block_end_mobile": 0,
+                        "padding_inline_start_mobile": 0,
+                        "padding_inline_end_mobile": 0
+                    }
+                }
+            },
+            "block_order": [
+                "question",
+                "answer"
+            ]
+        }
+    ]
+}
+{% endschema %}

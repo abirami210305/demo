@@ -28,7 +28,7 @@
     {% assign patient_info_url = patient_info_url | strip %}
 
     {% capture distributors_url %}
-      {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/page/distributors' %}
+      {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/pages/distributors' %}
     {% endcapture %}
     {% assign distributors_url = distributors_url | strip %}
     <div class="mx-auto w-[90%] page-max-width h-full flex justify-start">
@@ -71,8 +71,10 @@
                     {% endif %}
 
                     {% assign use_zoho_menu = false %}
-                    {% if navigationSource == 'zoho_menu' and menubarlist.size > 0 %}
-                        {% assign use_zoho_menu = true %}
+                    {% if menubarlist.size > 0 %}
+                        {% if navigationSource == 'zoho_menu' or navigationSource == blank or navigationSource == null %}
+                            {% assign use_zoho_menu = true %}
+                        {% endif %}
                     {% endif %}
 
                     {% if use_zoho_menu %}

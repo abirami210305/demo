@@ -1,0 +1,440 @@
+<div id="headerSidebar" data-zc-theme-header-sidebar class="hidden fixed inset-x-0 bottom-4 z-[60] pointer-events-none"
+    style="top: calc(var(--header-height, 6rem) + 1rem);"
+    role="dialog" aria-modal="false" aria-label="Main menu">
+    {% assign menu_sidebar_item_spacing_class = menuSidebarItemSpacingClass | default: 'py-4' %}
+    {% capture all_products_url %}
+      {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menubarlist, fallbackUrl: '/collections/all-products' %}
+    {% endcapture %}
+    {% assign all_products_url = all_products_url | strip %}
+
+    {% capture workshops_url %}
+      {% render 'iahe-resolve-url', target: 'workshops', menubarlist: menubarlist, fallbackUrl: '/workshops' %}
+    {% endcapture %}
+    {% assign workshops_url = workshops_url | strip %}
+
+    {% capture seminar_locator_url %}
+      {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menubarlist, fallbackUrl: '/page/seminar-locator' %}
+    {% endcapture %}
+    {% assign seminar_locator_url = seminar_locator_url | strip %}
+
+    {% capture iahp_url %}
+      {% render 'iahe-resolve-url', target: 'iahp', menubarlist: menubarlist, fallbackUrl: '/page/iahp' %}
+    {% endcapture %}
+    {% assign iahp_url = iahp_url | strip %}
+
+    {% capture patient_info_url %}
+      {% render 'iahe-resolve-url', target: 'patient-info', menubarlist: menubarlist, fallbackUrl: '/page/patient-info' %}
+    {% endcapture %}
+    {% assign patient_info_url = patient_info_url | strip %}
+
+    {% capture distributors_url %}
+      {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/pages/distributors' %}
+    {% endcapture %}
+    {% assign distributors_url = distributors_url | strip %}
+    <div class="mx-auto w-[90%] page-max-width h-full flex justify-start">
+        <div class="pointer-events-auto relative h-full w-full max-w-sm bg-white shadow-lg rounded-3xl border border-[#EEEEEE] overflow-hidden flex flex-col">
+
+            <div data-zc-theme-main-view class="flex-1 flex flex-col overflow-y-auto hide-scrollbar">
+
+                    {% assign divider_count = 0 %}
+
+                    {% if org.customer_portal.enabled %}
+                        <div data-zc-theme-mobile-before-sign-in class="hidden items-center justify-between px-5 py-4 body-text-color">
+                            <div class="flex items-center gap-3 text-sm font-medium min-w-0">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-full shrink-0 bg-gray-100">
+                                    {% render "icon-profile-photo" %}
+                                </span>
+                                <span class="flex items-center gap-2 whitespace-nowrap">
+                                    <a href="/signin" class="hover:underline">{{ "header.sign_in" | t }}</a>
+                                    {% if org.customer_portal.signup_enabled %}
+                                        <span class="opacity-60">|</span>
+                                        <a href="/signup" class="hover:underline">{{ "header.sign_up" | t }}</a>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <a href="/signin" aria-label="{{ 'header.sign_in' | t }}" class="body-text-color">
+                                {% render "icon-greater-than" %}
+                            </a>
+                        </div>
+
+                        <button type="button" data-zc-theme-mobile-after-sign-in data-zc-theme-sidebar-open-profile
+                            class="hidden w-full items-center justify-between px-5 py-4 hover:bg-gray-50 text-left body-text-color"
+                            aria-label="Open account details">
+                            <span class="flex items-center gap-3 text-sm font-medium">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-gray-100">
+                                    {% render "icon-profile-photo" %}
+                                </span>
+                                <span>{{ 'accounts.common.greeting' | t }} <span data-zc-theme-user-greeting></span></span>
+                            </span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </button>
+                    {% endif %}
+
+                    {% assign use_zoho_menu = false %}
+                    {% if menubarlist.size > 0 %}
+                        {% if navigationSource == 'zoho_menu' or navigationSource == blank or navigationSource == null %}
+                            {% assign use_zoho_menu = true %}
+                        {% endif %}
+                    {% endif %}
+
+                    {% if use_zoho_menu %}
+                        {% if org.customer_portal.enabled %}
+                            {% if divider_count == 0 %}
+                                <div class="border-b border-[#EEEEEE]"></div>
+                            {% else %}
+                                <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                            {% endif %}
+                            {% assign divider_count = divider_count | plus: 1 %}
+                        {% endif %}
+                        {% for menu in menubarlist %}
+                            {% liquid
+                              assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and'
+                              assign menu_url = menu.url | default: '/' | strip
+                              assign menu_is_external = false
+                              if menu_url contains 'http://' or menu_url contains 'https://'
+                                assign menu_is_external = true
+                              endif
+                            %}
+                            {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
+                            {% unless forloop.first %}
+                                <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                            {% endunless %}
+                            {% if menu.child_items.size > 0 %}
+                                <button type="button" data-zc-theme-sidebar-open-menu="{{ menu_key }}"
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                    <span class="text-base font-medium" style="color: #1F3864;">{{ menu.name | escape }}</span>
+                                    <span>{% render "icon-greater-than" %}</span>
+                                </button>
+                            {% else %}
+                                <a href="{{ menu_url }}"{% if menu_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
+                                    <span class="text-base font-medium" style="color: #1F3864;">{{ menu.name | escape }}</span>
+                                    <span>{% render "icon-greater-than" %}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="border-b border-[#EEEEEE]"></div>
+                        <a href="/" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Home</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ workshops_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Workshops</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ seminar_locator_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Seminar Locator</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ all_products_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>All Products</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ iahp_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>IAHP</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ patient_info_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Patient Info</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="{{ distributors_url }}" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Distributors</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="https://www.iahe.com/therapies/" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>IAHE Network</span>
+                            <span>&nearr;</span>
+                        </a>
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/cart" class="flex w-full items-center justify-between px-5 py-3.5 hover:bg-gray-50 font-semibold text-base" style="color: #1F3864;">
+                            <span>Shopping Cart</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if org.customer_portal.enabled or use_zoho_menu %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                    {% endif %}
+                    <button type="button" data-zc-theme-open-currency-view
+                        class="flex w-full cursor-pointer items-center justify-between px-5 py-4 hover:bg-gray-50 text-left body-text-color"
+                        aria-label="Change currency">
+                        <span class="flex items-center gap-2 text-sm">
+                            <span data-zc-theme-currency-label>{{ "header.select_currency" | t | default: "Select currency" }}</span>
+                        </span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </button>
+
+                    {% if org.phone != "" and org.phone != null %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <a href="tel:{{ org.phone | escape }}"
+                            class="flex items-center gap-3 px-5 py-4 text-sm hover:bg-gray-50 body-text-color">
+                            <span class="flex items-center">{% render "icon-phone" %}</span>
+                            <span>{{ org.phone | escape }}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if org.email != "" and org.email != null %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <a href="mailto:{{ org.email | escape }}"
+                            class="flex items-center gap-3 px-5 py-4 text-sm hover:bg-gray-50 body-text-color">
+                            <span class="flex items-center">{% render "icon-mail" %}</span>
+                            <span>{{ org.email | escape }}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if org.social_profiles.size > 0 %}
+                        {% if divider_count == 0 %}
+                            <div class="border-b border-[#EEEEEE]"></div>
+                        {% else %}
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% assign divider_count = divider_count | plus: 1 %}
+                        <div class="px-5 py-4">
+                            <div class="flex flex-row gap-4 flex-wrap items-center body-text-color [&_svg]:w-5 [&_svg]:h-5">
+                                {% for socialMedia in org.social_profiles %}
+                                    {% render "footer-social-media", socialMedia: socialMedia %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+            <currency-converter>
+                <div data-zc-theme-currency-view class="hidden absolute inset-0 bg-white flex-col overflow-hidden z-10 rounded-3xl pointer-events-none">
+                    <div class="flex items-center gap-3 px-5 py-4">
+                        <button type="button" data-zc-theme-currency-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                            {% render "icon-chevron-left" %}
+                        </button>
+                        <h2 class="text-base font-semibold body-text-color">{{ "header.currency" | t | default: "Currency" }}</h2>
+                    </div>
+                    <div class="border-b border-[#EEEEEE]"></div>
+                    <ul data-zc-theme-currency-list class="flex-1 overflow-y-auto hide-scrollbar" role="radiogroup" aria-label="Currency options">
+                        <li class="px-5 py-4 text-sm body-text-color" data-zc-theme-currency-empty>{{ "header.loading" | t | default: "Loading…" }}</li>
+                    </ul>
+                    <div class="p-5 border-t border-[#EEEEEE]">
+                        <button type="button" data-zc-theme-currency-apply
+                            class="btn-primary btn-primary-color btn-primary-hover w-full flex items-center justify-between px-6 py-4 text-sm font-semibold tracking-wide disabled:cursor-not-allowed">
+                            <span>{{ "header.apply" | t | default: "APPLY" }}</span>
+                            {% render "icon-arrow-right-long" %}
+                        </button>
+                    </div>
+                </div>
+                <select data-zc-theme-currency-trigger class="hidden" aria-hidden="true" tabindex="-1"></select>
+            </currency-converter>
+
+            {% for menu in menubarlist %}
+                {% assign menu_slug = menu.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
+                {% capture menu_key %}menu-{{ forloop.index }}-{{ menu_slug }}{% endcapture %}
+                {% if menu.child_items.size > 0 %}
+                    {% liquid
+                      assign menu_url = menu.url | default: '' | strip
+                      assign menu_has_url = false
+                      if menu_url != blank and menu_url != '#' and menu_url != 'javascript:void(0)' and menu_url != 'javascript:;'
+                        assign menu_has_url = true
+                      endif
+                      assign menu_is_external = false
+                      if menu_url contains 'http://' or menu_url contains 'https://'
+                        assign menu_is_external = true
+                      endif
+                    %}
+                    <div data-zc-theme-sidebar-menu-view="{{ menu_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
+                        <div class="flex items-center gap-3 px-5 py-4">
+                            <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                                {% render "icon-chevron-left" %}
+                            </button>
+                            <h2 class="text-base font-semibold body-text-color">{{ menu.name | escape }}</h2>
+                        </div>
+                        <div class="border-b border-[#EEEEEE]"></div>
+                        {% if menu_has_url %}
+                            <a href="{{ menu_url }}"{% if menu_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 font-semibold" style="color: #1F3864;">
+                                <span class="text-sm">{{ menu.name | escape }}</span>
+                                <span>{% render "icon-greater-than" %}</span>
+                            </a>
+                            <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        {% endif %}
+                        {% for child in menu.child_items %}
+                            {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
+                            {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
+                            {% liquid
+                              assign child_url = child.url | default: '#' | strip
+                              assign child_is_external = false
+                              if child_url contains 'http://' or child_url contains 'https://'
+                                assign child_is_external = true
+                              endif
+                            %}
+                            {% if child.child_items.size > 0 %}
+                                <button type="button" data-zc-theme-sidebar-open-menu="{{ child_key }}"
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                    <span class="text-sm">{{ child.name | escape }}</span>
+                                    <span>{% render "icon-greater-than" %}</span>
+                                </button>
+                            {% else %}
+                                <a href="{{ child_url }}"{% if child_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                    class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
+                                    <span class="text-sm">{{ child.name | escape }}</span>
+                                    <span>{% render "icon-greater-than" %}</span>
+                                </a>
+                            {% endif %}
+                            {% unless forloop.last %}
+                                <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                            {% endunless %}
+                        {% endfor %}
+                    </div>
+
+                    {% for child in menu.child_items %}
+                        {% assign child_slug = child.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
+                        {% capture child_key %}{{ menu_key }}-{{ forloop.index }}-{{ child_slug }}{% endcapture %}
+                        {% if child.child_items.size > 0 %}
+                            <div data-zc-theme-sidebar-menu-view="{{ child_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
+                                <div class="flex items-center gap-3 px-5 py-4">
+                                    <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                                        {% render "icon-chevron-left" %}
+                                    </button>
+                                    <h2 class="text-base font-semibold body-text-color">{{ child.name | escape }}</h2>
+                                </div>
+                                <div class="border-b border-[#EEEEEE]"></div>
+                                {% for sub in child.child_items %}
+                                    {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
+                                    {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
+                                    {% liquid
+                                      assign sub_url = sub.url | default: '#' | strip
+                                      assign sub_is_external = false
+                                      if sub_url contains 'http://' or sub_url contains 'https://'
+                                        assign sub_is_external = true
+                                      endif
+                                    %}
+                                    {% if sub.child_items.size > 0 %}
+                                        <button type="button" data-zc-theme-sidebar-open-menu="{{ sub_key }}"
+                                            class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} text-left hover:bg-gray-50 body-text-color">
+                                            <span class="text-sm">{{ sub.name | escape }}</span>
+                                            <span>{% render "icon-greater-than" %}</span>
+                                        </button>
+                                    {% else %}
+                                        <a href="{{ sub_url }}"{% if sub_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                            class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
+                                            <span class="text-sm">{{ sub.name | escape }}</span>
+                                            <span>{% render "icon-greater-than" %}</span>
+                                        </a>
+                                    {% endif %}
+                                    {% unless forloop.last %}
+                                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                                    {% endunless %}
+                                {% endfor %}
+                            </div>
+
+                            {% for sub in child.child_items %}
+                                {% assign sub_slug = sub.name | default: '' | downcase | strip | replace: ' ', '-' | replace: '&', 'and' %}
+                                {% capture sub_key %}{{ child_key }}-{{ forloop.index }}-{{ sub_slug }}{% endcapture %}
+                                {% if sub.child_items.size > 0 %}
+                                    <div data-zc-theme-sidebar-menu-view="{{ sub_key }}" class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
+                                        <div class="flex items-center gap-3 px-5 py-4">
+                                            <button type="button" data-zc-theme-sidebar-menu-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                                                {% render "icon-chevron-left" %}
+                                            </button>
+                                            <h2 class="text-base font-semibold body-text-color">{{ sub.name | escape }}</h2>
+                                        </div>
+                                        <div class="border-b border-[#EEEEEE]"></div>
+                                        {% for grand in sub.child_items %}
+                                            {% liquid
+                                              assign grand_url = grand.url | default: '#' | strip
+                                              assign grand_is_external = false
+                                              if grand_url contains 'http://' or grand_url contains 'https://'
+                                                assign grand_is_external = true
+                                              endif
+                                            %}
+                                            <a href="{{ grand_url }}"{% if grand_is_external %} target="_blank" rel="noopener noreferrer"{% endif %}
+                                                class="flex w-full items-center justify-between px-5 {{ menu_sidebar_item_spacing_class }} hover:bg-gray-50 body-text-color">
+                                                <span class="text-sm">{{ grand.name | escape }}</span>
+                                                <span>{% render "icon-greater-than" %}</span>
+                                            </a>
+                                            {% unless forloop.last %}
+                                                <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                                            {% endunless %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+
+            {% if org.customer_portal.enabled %}
+                <div data-zc-theme-sidebar-profile-view class="hidden absolute inset-0 bg-white flex-col overflow-y-auto hide-scrollbar z-20 rounded-3xl">
+                    <div class="flex items-center gap-3 px-5 py-4">
+                        <button type="button" data-zc-theme-sidebar-profile-back class="cursor-pointer p-1 body-text-color" aria-label="Back">
+                            {% render "icon-chevron-left" %}
+                        </button>
+                        <span class="flex items-center justify-center w-11 h-11 rounded-full shrink-0 bg-gray-100">
+                            {% render "icon-profile-photo" %}
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                            <span class="text-base font-semibold truncate body-text-color">{{ 'accounts.common.greeting' | t }} <span data-zc-theme-mobile-user-name></span></span>
+                        </div>
+                    </div>
+                    <div class="border-b border-[#EEEEEE]"></div>
+                    <a href="/account/profile" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_profile" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a href="/account/orders" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_orders" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a href="/account/addresses" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.my_addresses" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                    {% if org.preferences.is_wishlist_enabled and quotes_enabled %}
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/wishlists" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                            <span class="text-sm font-medium">{{ "header.my_wishlist" | t }}</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                    {% endif %}
+                    {% if quotes_enabled %}
+                        <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                        <a href="/account/quotes" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                            <span class="text-sm font-medium">{{ 'accounts.common.my_quotes' | t }}</span>
+                            <span>{% render "icon-greater-than" %}</span>
+                        </a>
+                    {% endif %}
+                    <div class="mx-5 border-b border-[#EEEEEE]"></div>
+                    <a data-zc-theme-signout-url href="/signin" class="flex items-center justify-between px-5 py-4 hover:bg-gray-50 body-text-color">
+                        <span class="text-sm font-medium">{{ "header.sign_out" | t }}</span>
+                        <span>{% render "icon-greater-than" %}</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div data-zc-theme-sidebar-overlay class="hidden fixed inset-0 bg-transparent z-[55]"></div>

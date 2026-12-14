@@ -1,0 +1,1455 @@
+{% liquid assign section_settings = section.settings %}
+
+<div class="flex justify-center mx-auto border-y border-color {% if section_settings.content_alignment.value =="left" %} lg:h-[660px] lg:py-0 {% endif %} py-20
+  mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem]
+  md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem]">
+  <div class="flex flex-col w-[90%] page-max-width {% if section_settings.content_alignment.value =="left" %} lg:grid lg:grid-cols-[50%,50%] {% endif %}">
+    <div class="{% if section_settings.content_alignment.value =="left" %} lg:flex items-center lg:border-r border-color pb-7 lg:pb-0 lg:pr-14
+    {% else %} pb-7 md:pb-10 lg:pb-14 {% endif %}">
+      {% for block in section.blocks %}
+        {% unless block.type == 'zc_theme__accordion' %}
+          {% render block %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col justify-center {% if section_settings.content_alignment.value =="left" %} overflow-y-scroll
+      overflow-x-hidden scroll-smooth snap-y snap-mandatory mobile-custom-scrollbar desktop-custom-scrollbar lg:pl-14
+      {% else %} lg:py-8 {% endif %}">
+      <div class="{% if section_settings.content_alignment.value =="left" %} lg:py-8 {% else %} mx-auto max-w-[1000px] {% endif %}">
+        {% for per_block in section.blocks %}
+          {% if per_block.type == 'zc_theme__accordion' %}
+            {% render 'theme-accordion', block: per_block %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.faq.name",
+  "tag": "section",
+  "class": "section",
+  "category": "Faq",
+  "available_in": {
+    "templates": [
+      "blog",
+      "blogs",
+      "index",
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.faq.title.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "options": [
+        {
+          "label": "t:sections.faq.settings.content_alignment.option__1.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.faq.settings.content_alignment.option__2.label",
+          "value": "top"
+        }
+      ],
+      "label": "t:sections.faq.settings.content_alignment.label",
+      "default": {
+        "display_name": "t:sections.faq.settings.content_alignment.default",
+        "value": "left"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.faq.section_alignment_title",
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_top_margin",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.faq.settings.section_margin.top_margin.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bottom_margin",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.faq.settings.section_margin.bottom_margin.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.faq.section_alignment_title",
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_top_margin",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.faq.settings.section_margin.top_margin.label",
+      "default": 5,
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_bottom_margin",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.faq.settings.section_margin.bottom_margin.label",
+      "default": 5,
+      "meta": "desktop"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    },
+    {
+      "type": "zc_theme__media",
+      "name": "t:blocks.media.name"
+    },
+    {
+      "type": "zc_theme__accordion",
+      "name": "t:blocks.accordion.name"
+    },
+    {
+      "type": "zc_theme__media-with-text",
+      "name": "t:blocks.media_with_text.name"
+    },
+    {
+      "type": "zc_theme__icon-with-text",
+      "name": "t:blocks.icon_with_text.name"
+    },
+    {
+      "type": "zc_theme__content-tabs",
+      "name": "t:blocks.content_tabs.name"
+    },
+    {
+      "type": "zc_theme__split-content-carousel",
+      "name": "t:blocks.split_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__overlay-content-carousel",
+      "name": "t:blocks.overlay_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__marquee-banner",
+      "name": "t:blocks.marquee_banner.name"
+    },
+    {
+      "type": "zc_theme__product-widget-carousel",
+      "name": "t:blocks.product_widget_carousel.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq.presets.left.name",
+      "settings": {
+        "content_alignment": {
+          "display_name": "t:sections.faq.settings.content_alignment.option__1.label",
+          "value": "left"
+        },
+        "desktop_top_margin": 5,
+        "desktop_bottom_margin": 5,
+        "mobile_top_margin": 3,
+        "mobile_bottom_margin": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Frequently Asked Questions",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "accordion": {
+          "type": "zc_theme__accordion",
+          "blocks": {
+            "faq-1": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Are Aura's products suitable for all skin types?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-2": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "How should I store Aura's skincare products?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-3": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Are Aura's products vegan and cruelty-free?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-4": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "How often should I use Aura's skincare products?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-5": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Do Aura products contain any parabens or sulfates?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            }
+          },
+          "block_order": [
+            "faq-1",
+            "faq-2",
+            "faq-3",
+            "faq-4",
+            "faq-5"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "accordion"
+      ]
+    },
+    {
+      "name": "t:sections.faq.presets.top.name",
+      "settings": {
+        "content_alignment": {
+          "display_name": "t:sections.faq.settings.content_alignment.option__2.label",
+          "value": "top"
+        },
+        "desktop_top_margin": 5,
+        "desktop_bottom_margin": 5,
+        "mobile_top_margin": 3,
+        "mobile_bottom_margin": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Frequently Asked Questions",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "accordion": {
+          "type": "zc_theme__accordion",
+          "blocks": {
+            "faq-1": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Are Aura's products suitable for all skin types?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-2": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "How should I store Aura's skincare products?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-3": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Are Aura's products vegan and cruelty-free?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-4": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "How often should I use Aura's skincare products?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            },
+            "faq-5": {
+              "type": "zc_theme__accordion_row",
+              "blocks": {
+                "question": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Do Aura products contain any parabens or sulfates?",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Heading text color",
+                      "value": "heading-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 16,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                },
+                "answer": {
+                  "type": "zc_theme__text",
+                  "settings": {
+                    "text": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin.",
+                    "select_font_family": {
+                      "display_name": "Secondary",
+                      "value": "secondary"
+                    },
+                    "select_text_color": {
+                      "display_name": "Body text color",
+                      "value": "body-text-color"
+                    },
+                    "desktop_text_size": 16,
+                    "mobile_text_size": 14,
+                    "width": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "width_mobile": {
+                      "display_name": "Fit",
+                      "value": "fit-content"
+                    },
+                    "max_width": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "max_width_mobile": {
+                      "display_name": "None",
+                      "value": "none"
+                    },
+                    "alignment": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "alignment_mobile": {
+                      "display_name": "Left",
+                      "value": "left"
+                    },
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding_block_start": 0,
+                    "padding_block_end": 0,
+                    "padding_inline_start": 0,
+                    "padding_inline_end": 0,
+                    "padding_block_start_mobile": 0,
+                    "padding_block_end_mobile": 0,
+                    "padding_inline_start_mobile": 0,
+                    "padding_inline_end_mobile": 0
+                  }
+                }
+              },
+              "block_order": [
+                "question",
+                "answer"
+              ]
+            }
+          },
+          "block_order": [
+            "faq-1",
+            "faq-2",
+            "faq-3",
+            "faq-4",
+            "faq-5"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "accordion"
+      ]
+    }
+  ]
+}
+{% endschema %}

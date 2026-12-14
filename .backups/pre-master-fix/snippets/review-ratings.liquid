@@ -1,0 +1,49 @@
+<div class="lg:px-10 max-w-[100rem] pb-10 mx-auto">
+    <div class="flex flex-col lg:px-6">
+        <p class="text-xl lg:text-5xl py-4 font-medium text-yellow-900">{{ block_settings.title }}</p>
+    </div>
+    <div class="flex flex-col lg:flex-row justify-between p-4 lg:p-6 items-center">
+        <div>
+            <p>{{ block_settings.description }}</p>
+        </div>
+    </div>
+   
+    <div class="lg:mx-6 pb-6 border-b border-yellow-600">
+        {% for review in customer_reviews.reviews %}
+            <div class="border-t border-yellow-600">
+                <div class="flex flex-row justify-between">
+                    <div class="flex flex-row">
+                        <div class="py-8">
+                            <div class="flex flex-row justify-start">
+                            {% assign customer_image_url = review.customer_img.url | default: staticAssetsUrl | append: '/' | append: review.customer_img %}
+                            {% assign customer_image_obj = review.customer_img | default: customer_image_url %}
+                            <picture class="block w-9 h-9 rounded-full overflow-hidden">
+                                {% render 'image-resolutions', firstImage: customer_image_obj %}
+                                <img src="{{ customer_image_url }}" alt="{{ review.customer_name | escape }}" height="36" loading="lazy" class="rounded-full h-9 w-auto min-w-full object-cover object-center">
+                            </picture>
+                            </div>
+                        </div>
+                        <div class="py-8 w-full lg:w-65-percent">
+                            <div class="px-3 lg:px-6">
+                                <div class="flex lg:hidden flex-row justify-between">
+                                    <p class="pb-8 text-xs lg:text-2xl">{{ review.customer_name }}</p>
+                                    <p class="text-xs md:text-sm lg:text-base">{{ review.date }}</p>
+                                </div>
+                                <p class="hidden lg:block pb-8 text-xs lg:text-2xl">{{ review.customer_name }}</p>
+                                <p class="text-xs lg:text-base text-slate-500 font-extralight">{{ review.comments }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block py-8">
+                        <p class="text-xs md:text-sm lg:text-base">{{ review.date }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="cursor-pointer m-6">
+        <a href="{{storefrontRootUrl}}/signin" class="text-base text-yellow-900">
+            {{ block_settings.button_text }}
+        </a>
+    </div>
+</div>

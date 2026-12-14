@@ -1,0 +1,3021 @@
+{
+  "settings_schema": {
+    "colors": {
+      "name": "Colors",
+      "settings": {
+        "background": {
+          "label": "Background"
+        },
+        "background_color": {
+          "label": "Background color"
+        },
+        "primary_btn_header": {
+          "label": "Primary button"
+        },
+        "secondary_btn": {
+          "label": "Secondary button"
+        },
+        "button_background": {
+          "label": "Button color"
+        },
+        "button_text": {
+          "label": "Button text color"
+        },
+        "btn_hover_color": {
+          "label": "Button hover color"
+        },
+        "btn_hover_text_color": {
+          "label": "Button text hover color"
+        },
+        "secondary_btn_header": {
+          "label": "Secondary button"
+        },
+        "secondary_button": {
+          "label": "Button color"
+        },
+        "secondary_btn_text_color": {
+          "label": "Button text color"
+        },
+        "secondary_hover_btn": {
+          "label": "Button hover color"
+        },
+        "secondary_hover_btn_text": {
+          "label": "Button text hover color"
+        },
+        "border_header": {
+          "label": "Border"
+        },
+        "border_color": {
+          "label": "Border color"
+        },
+        "text_header": {
+          "label": "Text Color"
+        },
+        "heading_text_color": {
+          "label": "Heading text color"
+        },
+        "body_text_color": {
+          "label": "Body text color"
+        },
+        "alt_text_color": {
+          "label": "Alternate Body text color"
+        }
+      }
+    },
+    "font_family": {
+      "name": "Font family",
+      "settings": {
+        "primary_font_family": {
+          "label": "Primary font",
+          "default": "Cormorant Garamond",
+          "options": {
+            "option__1": {
+              "label": "Serif"
+            },
+            "option__2": {
+              "label": "Roboto Slab"
+            },
+            "option__3": {
+              "label": "Arvo"
+            },
+            "option__4": {
+              "label": "Lora"
+            },
+            "option__5": {
+              "label": "Poppins"
+            },
+            "option__6": {
+              "label": "Cormorant Garamond"
+            },
+            "option__7": {
+              "label": "Montserrat"
+            },
+            "option__8": {
+              "label": "Courier Prime"
+            }
+          }
+        },
+        "secondary_font_family": {
+          "label": "Secondary font",
+          "default": "Montserrat",
+          "options": {
+            "option__1": {
+              "label": "Serif"
+            },
+            "option__2": {
+              "label": "Roboto Slab"
+            },
+            "option__3": {
+              "label": "Arvo"
+            },
+            "option__4": {
+              "label": "Lora"
+            },
+            "option__5": {
+              "label": "Poppins"
+            },
+            "option__6": {
+              "label": "Cormorant Garamond"
+            },
+            "option__7": {
+              "label": "Montserrat"
+            },
+            "option__8": {
+              "label": "Courier Prime"
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": {
+          "label": "Page width"
+        },
+        "spacing_sections": {
+          "label": "Space between template sections"
+        },
+        "header__grid": {
+          "content": "Grid"
+        },
+        "spacing_grid_horizontal": {
+          "label": "Horizontal space"
+        },
+        "spacing_grid_vertical": {
+          "label": "Vertical space"
+        }
+      }
+    },
+    "buttons": {
+      "name": "Buttons",
+      "settings": {
+        "border": {
+          "label": "Border"
+        },
+        "button_border_color": {
+          "label": "Border color"
+        },
+        "button_border_thickness": {
+          "label": "Thickness"
+        },
+        "button_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "button_shadow_color": {
+          "label": "Shadow color"
+        },
+        "button_shadow_blur": {
+          "label": "Blur"
+        },
+        "button_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "button_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    },
+    "product_card": {
+      "name": "Product cards",
+      "settings": {
+        "product_card_color": {
+          "label": "Background color"
+        },
+        "border": {
+          "label": "Border"
+        },
+        "product_card_border_color": {
+          "label": "Border color"
+        },
+        "product_card_border_thickness": {
+          "label": "Thickness"
+        },
+        "product_card_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "product_card_shadow_color": {
+          "label": "Shadow color"
+        },
+        "product_card_shadow_blur": {
+          "label": "Blur"
+        },
+        "product_card_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "product_card_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    },
+    "blog_card": {
+      "name": "Blog cards",
+      "settings": {
+        "blog_card_color": {
+          "label": "Background color"
+        },
+        "border": {
+          "label": "Border"
+        },
+        "blog_card_border_color": {
+          "label": "Border color"
+        },
+        "blog_card_border_thickness": {
+          "label": "Thickness"
+        },
+        "blog_card_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "blog_card_shadow_color": {
+          "label": "Shadow color"
+        },
+        "blog_card_shadow_blur": {
+          "label": "Blur"
+        },
+        "blog_card_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "blog_card_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    },
+    "content_container": {
+      "name": "Content containers",
+      "settings": {
+        "content_container_color": {
+          "label": "Background color"
+        },
+        "border": {
+          "label": "Border"
+        },
+        "content_container_border_color": {
+          "label": "Border color"
+        },
+        "content_container_border_thickness": {
+          "label": "Thickness"
+        },
+        "content_container_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "content_container_shadow_color": {
+          "label": "Shadow color"
+        },
+        "content_container_shadow_blur": {
+          "label": "Blur"
+        },
+        "content_container_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "content_container_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    },
+    "category_card": {
+      "name": "Category Card",
+      "settings": {
+        "category_card_color": {
+          "label": "Background color"
+        },
+        "border": {
+          "label": "Border"
+        },
+        "category_card_border_color": {
+          "label": "Border color"
+        },
+        "category_card_border_thickness": {
+          "label": "Thickness"
+        },
+        "category_card_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "category_card_shadow_color": {
+          "label": "Shadow color"
+        },
+        "category_card_shadow_blur": {
+          "label": "Blur"
+        },
+        "category_card_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "category_card_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    },
+    "media": {
+      "name": "Media",
+      "settings": {
+        "media_object_fit": {
+          "label": "Object fit",
+          "options": {
+            "cover": {
+              "label": "Cover"
+            },
+            "contain": {
+              "label": "Contain"
+            }
+          }
+        },
+        "border": {
+          "label": "Border"
+        },
+        "media_border_color": {
+          "label": "Border color"
+        },
+        "media_border_thickness": {
+          "label": "Thickness"
+        },
+        "media_border_radius": {
+          "label": "Corner radius"
+        },
+        "shadow": {
+          "label": "Shadow"
+        },
+        "media_shadow_color": {
+          "label": "Shadow color"
+        },
+        "media_shadow_blur": {
+          "label": "Blur"
+        },
+        "media_horizontal_offset": {
+          "label": "Horizontal offset"
+        },
+        "media_vertical_offset": {
+          "label": "Vertical offset"
+        }
+      }
+    }
+  },
+  "sections": {
+    "header_announcement_bar": {
+      "name": "Announcement Bar",
+      "blocks": {
+        "announcement": {
+          "name": "Announcement",
+          "settings": {
+            "announcement_text": {
+              "label": "Text",
+              "default": "This is a test demonstration store. No orders will be fulfilled."
+            },
+            "cta_text": {
+              "label": "CTA text",
+              "default": "Shop now."
+            },
+            "cta_url": {
+              "label": "CTA link"
+            }
+          }
+        }
+      },
+      "close_label": "Close announcement bar",
+      "settings": {
+        "section_width": {
+          "label": "Section width",
+          "option__1": {
+            "label": "Full Width"
+          },
+          "option__2": {
+            "label": "Page Width"
+          }
+        },
+        "padding_header": {
+          "label": "Spacing"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        },
+        "autoplay_header": {
+          "label": "Autoplay"
+        },
+        "autoplay_speed": {
+          "label": "Speed"
+        }
+      }
+    },
+    "header": {
+      "name": "Header",
+      "title": "Menu",
+      "mobile_layout_title": "Mobile Layout",
+      "store_logo_title": "Logo",
+      "store_name_title": "Store Name",
+      "store_tag_line_title": "Store Tagline",
+      "settings": {
+        "is_show_search": {
+          "title": "Search Engine",
+          "label": "Show Search Icon",
+          "default": "true"
+        },
+        "search": {
+          "title": "Search overlay"
+        },
+        "initial_collection": {
+          "label": "Initial product collection"
+        },
+        "initial_list_heading": {
+          "label": "Initial list heading",
+          "default": "Trending Now"
+        },
+        "desktop_store_name_size": {
+          "label": "Desktop Font Size"
+        },
+        "desktop_tag_line_size": {
+          "label": "Desktop Font Size"
+        },
+        "mobile_tag_line_size": {
+          "label": "Mobile Font Size"
+        },
+        "menu_padding": {
+          "title": "Section Padding",
+          "desktop_padding": {
+            "horizontal_padding": {
+              "label": "Desktop Horizontal Padding"
+            },
+            "vertical_padding": {
+              "label": "Desktop Vertical Padding"
+            }
+          },
+          "mobile_padding": {
+            "horizontal_padding": {
+              "label": "Mobile Horizontal Padding"
+            },
+            "vertical_padding": {
+              "label": "Mobile vertical Padding"
+            }
+          }
+        },
+        "menu_type": {
+          "label": "Menu type",
+          "default": "Drill Down",
+          "option__1": {
+            "label": "Drill Down"
+          },
+          "option__2": {
+            "label": "Mega Menu"
+          }
+        },
+        "contact_info_padding": {
+          "title": "Contact Info",
+          "alignment": {
+            "label": "Position",
+            "default": "Left",
+            "option__1": {
+              "label": "Left"
+            },
+            "option__2": {
+              "label": "Right"
+            }
+          },
+          "top_padding": {
+            "label": "Desktop Horizontal Padding"
+          },
+          "bottom_padding": {
+            "label": "Desktop Vertical Padding"
+          }
+        },
+        "menu_gap": {
+          "label": "Menu gap",
+          "default": "Medium",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          }
+        },
+        "mail": {
+          "label": "Mail Id",
+          "default": "contact@example.com"
+        },
+        "phone": {
+          "label": "Phone Number",
+          "default": "999999999"
+        },
+        "mobile_layout_details": {
+          "label": "Display Preference",
+          "default": "Show Logo",
+          "option__1": {
+            "label": "Show Logo"
+          },
+          "option__2": {
+            "label": "Show Store Name"
+          }
+        },
+        "mobile_store_name_size": {
+          "label": "Mobile Font Size"
+        },
+        "mobile_store_logo_size": {
+          "label": "Mobile Logo Width"
+        },
+        "desktop_store_logo_size": {
+          "label": "Desktop Logo Width"
+        },
+        "mega_menu": {
+          "title": "Mega Menu"
+        },
+        "mega_menu_image": {
+          "label": "Mega Menu Promotional Image"
+        },
+        "mega_menu_url": {
+          "label": "Mega Menu CTA Link",
+          "default": "Explore more"
+        }
+      }
+    },
+    "banner": {
+      "name": "Banner",
+      "section_alignment_title": "Section Margin",
+      "color_title": "Color",
+      "title": {
+        "desktop_background_title": "Desktop Background",
+        "mobile_background_title": "Mobile Background",
+        "layout": "Layout",
+        "size": "Size"
+      },
+      "settings": {
+        "desktop_banner_img": {
+          "label": "Image"
+        },
+        "mobile_banner_img": {
+          "label": "Image"
+        },
+        "desktop_content_alignment": {
+          "label": "Desktop content alignment",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Center"
+          },
+          "option__3": {
+            "label": "Right"
+          }
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        },
+        "background_color": {
+          "label": "Background Color"
+        }
+      },
+      "presets": {
+        "left": {
+          "name": "Banner — Left"
+        },
+        "center": {
+          "name": "Banner — Center"
+        },
+        "right": {
+          "name": "Banner — Right"
+        },
+        "default": {
+          "name": "Banner"
+        }
+      }
+    },
+    "product_banner": {
+      "name": "Product Banner",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "desktop_background_title": "Desktop Background",
+        "mobile_background_title": "Mobile Background",
+        "layout": "Layout",
+        "size": "Size"
+      },
+      "settings": {
+        "desktop_banner_img": {
+          "label": "Image"
+        },
+        "mobile_banner_img": {
+          "label": "Image"
+        },
+        "desktop_content_alignment": {
+          "label": "Content Alignment",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Center"
+          },
+          "option__3": {
+            "label": "Right"
+          }
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "presets": {
+        "left": {
+          "name": "Product Banner — Left"
+        },
+        "center": {
+          "name": "Product Banner — Center"
+        },
+        "right": {
+          "name": "Product Banner — Right"
+        }
+      }
+    },
+    "home_section_banner": {
+      "name": "Blog Banner",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "size": "Size"
+      },
+      "settings": {
+        "blog_img_url": {
+          "label": "Image"
+        },
+        "desktop_blog_img_url": {
+          "label": "Image"
+        },
+        "mobile_blog_img_url": {
+          "label": "Image"
+        },
+        "desktop_image_position": {
+          "label": "Image Position",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Right"
+          }
+        },
+        "mobile_content_alignment": {
+          "label": "Content Alignment",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Center"
+          }
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "presets": {
+        "left": {
+          "name": "Blog Banner — Left"
+        },
+        "right": {
+          "name": "Blog Banner — Right"
+        }
+      }
+    },
+    "explore-banner": {
+      "name": "Explore Banner",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "size": "Size"
+      },
+      "settings": {
+        "title": {
+          "desktop_background_title": "Desktop Background",
+          "mobile_background_title": "Mobile Background"
+        },
+        "desktop_explore_img": {
+          "label": "Image"
+        },
+        "mobile_explore_img": {
+          "label": "Image"
+        },
+        "desktop_image_position": {
+          "label": "Image position",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Right"
+          }
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "presets": {
+        "left": {
+          "name": "Explore Banner — Left"
+        },
+        "right": {
+          "name": "Explore Banner — Right"
+        }
+      }
+    },
+    "collections": {
+      "name": "Collections",
+      "settings": {
+        "collections_title": {
+          "label": "Collections title",
+          "default": "Shop by Collection"
+        },
+        "collections_descp": {
+          "label": "Collections description",
+          "default": "Explore our latest collection"
+        },
+        "collection_img_url": {
+          "label": "Collections Image"
+        }
+      }
+    },
+    "blogs": {
+      "name": "Blogs",
+      "section_alignment_title": "Section Padding",
+      "title": {
+        "size": "Size",
+        "padding_title": "Section Padding"
+      },
+      "settings": {
+        "show_blog": {
+          "label": "Show Blogs",
+          "default": "true"
+        },
+        "layout_type": {
+          "label": "Blog Heading Alignment",
+          "default": "Top",
+          "option__1": {
+            "label": "Top"
+          },
+          "option__2": {
+            "label": "Left"
+          }
+        },
+        "section_padding": {
+          "top_padding": {
+            "label": "Top padding"
+          },
+          "bottom_padding": {
+            "label": "Bottom padding"
+          }
+        },
+        "top_padding": {
+          "label": "Top padding"
+        },
+        "bottom_padding": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "blog_title": {
+          "name": "Title",
+          "label": "Alignment",
+          "default": "Left",
+          "settings": {
+            "label": "Heading",
+            "default": "Blogs",
+            "option__1": {
+              "label": "Left"
+            },
+            "option__2": {
+              "label": "Center"
+            }
+          }
+        },
+        "blog_blocks": {
+          "name": "Blog Card",
+          "settings": {
+            "label": "Select Blog",
+            "default": ""
+          }
+        }
+      },
+      "presets": {
+        "top": {
+          "name": "Blogs — Top"
+        },
+        "left": {
+          "name": "Blogs — Left"
+        }
+      }
+    },
+    "blog": {
+      "name": "Blog Page",
+      "title": "Blog",
+      "settings": {
+        "tag_title": {
+          "label": "Tag title",
+          "default": "Tags"
+        },
+        "blog_img": {
+          "label": "Blog Image"
+        },
+        "show_blog": {
+          "label": "Show Latest Blog Posts"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Blog Page"
+        }
+      }
+    },
+    "blog-comments": {
+      "name": "Blog comments",
+      "settings": {
+        "title": {
+          "label": "Comments title",
+          "default": "Comments"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Blog comments"
+        }
+      }
+    },
+    "blog-banner": {
+      "title": "Blog Banner",
+      "settings": {
+        "blog_img_url": {
+          "label": "Blog image"
+        },
+        "blog_heading": {
+          "label": "Blog heading",
+          "default": "Pure Radiance and Beauty."
+        },
+        "blog_descp": {
+          "label": "Blog description",
+          "default": "Aura's skincare products are crafted with natural ingredients that smooth, nourish, and rejuvenate your skin. Our unique formulations wrap your body in a soft, luxurious touch, leaving you with a radiant glow and a pleasant scent."
+        },
+        "blog_btn_text": {
+          "label": "Blog button text",
+          "default": "Learn More"
+        },
+        "blog_banner_landing_pg_url": {
+          "label": "Blog banner landing page url",
+          "default": "all-products"
+        }
+      }
+    },
+    "product_collection": {
+      "name": "Product collection",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "layout": "Layout",
+        "scrolling_style": "Scrolling style",
+        "heading_size": "Size",
+        "button": "Button",
+        "collection_list": "Collection list"
+      },
+      "settings": {
+        "collections": {
+          "label": "Select collection",
+          "default": "All Products"
+        },
+        "desktop_scrolling_type": {
+          "label": "Type",
+          "default": "Buttons",
+          "option__1": {
+            "label": "Scrollbar"
+          },
+          "option__2": {
+            "label": "Buttons"
+          }
+        },
+        "content_alignment": {
+          "label": "Content alignment",
+          "default": "Center",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Center"
+          }
+        },
+        "max_product_card": {
+          "label": "Number of product to show"
+        },
+        "heading_text": {
+          "label": "Title",
+          "default": "Essential care for your skin"
+        },
+        "select_text_color": {
+          "label": "Color",
+          "default": "Heading text color",
+          "option__1": {
+            "label": "Heading text color"
+          },
+          "option__2": {
+            "label": "Body text color"
+          },
+          "option__3": {
+            "label": "Alternate body text color"
+          }
+        },
+        "desktop_heading_size": {
+          "label": "Text size",
+          "default": "Large",
+          "options": {
+            "option__1": {
+              "label": "Large"
+            },
+            "option__2": {
+              "label": "Medium"
+            },
+            "option__3": {
+              "label": "Small"
+            }
+          }
+        },
+        "mobile_heading_size": {
+          "label": "Text size",
+          "default": "Large",
+          "options": {
+            "option__1": {
+              "label": "Large"
+            },
+            "option__2": {
+              "label": "Medium"
+            },
+            "option__3": {
+              "label": "Small"
+            }
+          }
+        },
+        "button_text": {
+          "label": "Label",
+          "default": "View all"
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "presets": {
+        "scrollbar": {
+          "name": "Product collection — Scrollbar"
+        },
+        "buttons": {
+          "name": "Product collection — Buttons"
+        }
+      }
+    },
+    "category_collection": {
+      "name": "All Categories",
+      "section_alignment_title": "Section Padding",
+      "title": {
+        "layout": "Layout"
+      },
+      "settings": {
+        "category_collection": {
+          "label": "Category",
+          "default": "Category"
+        },
+        "is_show_category": {
+          "label": "Show Category",
+          "default": "Show Category"
+        },
+        "grid_style": {
+          "label": "Grid style",
+          "default": "Style 1",
+          "option__1": {
+            "label": "Style 1"
+          },
+          "option__2": {
+            "label": "Style 2"
+          },
+          "option__3": {
+            "label": "Style 3"
+          }
+        },
+        "section_padding": {
+          "top_padding": {
+            "label": "Top padding"
+          },
+          "bottom_padding": {
+            "label": "Bottom padding"
+          }
+        }
+      },
+      "blocks": {
+        "category": {
+          "name": "Category",
+          "title": "Category",
+          "settings": {
+            "category": {
+              "label": "Select Category",
+              "default": ""
+            },
+            "image": {
+              "label": "Image"
+            }
+          }
+        }
+      },
+      "presets": {
+        "style_1": {
+          "name": "All Categories — Style 1"
+        },
+        "style_2": {
+          "name": "All Categories — Style 2"
+        },
+        "style_3": {
+          "name": "All Categories — Style 3"
+        }
+      }
+    },
+    "category-collection": {
+      "name": "All Categories"
+    },
+    "faq": {
+      "name": "Faq",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "layout": "Layout",
+        "heading_size": "Size",
+        "faq": "FAQ",
+        "color_title": "Color"
+      },
+      "settings": {
+        "content_alignment": {
+          "label": "Heading position",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Top"
+          }
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "presets": {
+        "left": {
+          "name": "FAQ — Left"
+        },
+        "top": {
+          "name": "FAQ — Top"
+        }
+      }
+    },
+    "product_list": {
+      "name": "Product list",
+      "title": {
+        "filter_layout": "Filter layout",
+        "title": "Title",
+        "padding_title": "Section Padding"
+      },
+      "settings": {
+        "layout_type": {
+          "label": "Select Filter Layout",
+          "default": "left-alignment",
+          "option__1": {
+            "label": "Left Alignment"
+          },
+          "option__2": {
+            "label": "Drawer"
+          }
+        },
+        "top_padding": {
+          "label": "Top padding"
+        },
+        "bottom_padding": {
+          "label": "Bottom padding"
+        },
+        "desktop_heading_size": {
+          "label": "Desktop",
+          "default": "Medium",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "mobile_heading_size": {
+          "label": "Mobile",
+          "default": "Small",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "select_text_color": {
+          "label": "Color",
+          "default": "Body text color",
+          "option__1": {
+            "label": "Heading text color"
+          },
+          "option__2": {
+            "label": "Body text color"
+          },
+          "option__3": {
+            "label": "Alternate body text color"
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Product list"
+        }
+      }
+    },
+    "search_list": {
+      "name": "Search",
+      "title": {
+        "title": "Title",
+        "padding_title": "Section Padding"
+      },
+      "settings": {
+        "desktop_heading_size": {
+          "label": "Desktop",
+          "default": "Small",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "top_padding": {
+          "label": "Top padding"
+        },
+        "bottom_padding": {
+          "label": "Bottom padding"
+        },
+        "mobile_heading_size": {
+          "label": "Mobile",
+          "default": "Small",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "select_text_color": {
+          "label": "Color",
+          "default": "Body text color",
+          "option__1": {
+            "label": "Heading text color"
+          },
+          "option__2": {
+            "label": "Body text color"
+          },
+          "option__3": {
+            "label": "Alternate body text color"
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Search"
+        }
+      }
+    },
+    "collection_list": {
+      "name": "Collection",
+      "title": {
+        "title": "Title",
+        "padding_title": "Section Padding"
+      },
+      "settings": {
+        "desktop_heading_size": {
+          "label": "Desktop",
+          "default": "Medium",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "top_padding": {
+          "label": "Top padding"
+        },
+        "bottom_padding": {
+          "label": "Bottom padding"
+        },
+        "mobile_heading_size": {
+          "label": "Mobile",
+          "default": "Small",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "XL"
+          },
+          "option__5": {
+            "label": "2XL"
+          }
+        },
+        "select_text_color": {
+          "label": "Color",
+          "default": "Body text color",
+          "option__1": {
+            "label": "Heading text color"
+          },
+          "option__2": {
+            "label": "Body text color"
+          },
+          "option__3": {
+            "label": "Alternate body text color"
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Collection"
+        }
+      }
+    },
+    "product_details": {
+      "name": "Product details",
+      "product_price_title": "Product Price",
+      "product_name_title": "Product Name",
+      "thumbnail_title": "Thumbnail",
+      "product_image_title": "Product Image",
+      "section_alignment_title": "Section Padding",
+      "settings": {
+        "desktop_product_name_size": {
+          "label": "Desktop Name Size",
+          "default": "3xl",
+          "option__1": {
+            "label": "4xl"
+          },
+          "option__2": {
+            "label": "3xl"
+          },
+          "option__3": {
+            "label": "2xl"
+          },
+          "option__4": {
+            "label": "xl"
+          }
+        },
+        "mobile_product_name_size": {
+          "label": "Mobile Name Size",
+          "default": "2xl",
+          "option__1": {
+            "label": "2xl"
+          },
+          "option__2": {
+            "label": "xl"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "Small"
+          }
+        },
+        "desktop_product_price_size": {
+          "label": "Desktop Price Size",
+          "default": "2XL",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "xl"
+          },
+          "option__5": {
+            "label": "2xl"
+          }
+        },
+        "mob_product_price_size": {
+          "label": "Mobile Price Size",
+          "default": "Small",
+          "option__1": {
+            "label": "Small"
+          },
+          "option__2": {
+            "label": "Medium"
+          },
+          "option__3": {
+            "label": "Large"
+          },
+          "option__4": {
+            "label": "xl"
+          },
+          "option__5": {
+            "label": "2xl"
+          }
+        },
+        "thumbnail_alignment": {
+          "label": "Alignment",
+          "default": "Left",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Down"
+          }
+        },
+        "sticky_feature": {
+          "label": "Enable sticky image on desktop",
+          "default": "true"
+        },
+        "image_alignment": {
+          "label": "Desktop image alignment",
+          "default": "Right",
+          "option__1": {
+            "label": "Left"
+          },
+          "option__2": {
+            "label": "Right"
+          }
+        },
+        "show_thumbnails": {
+          "label": "Show thumbnail",
+          "default": "true"
+        },
+        "section_padding": {
+          "top_padding": {
+            "label": "Top padding"
+          },
+          "bottom_padding": {
+            "label": "Bottom padding"
+          }
+        }
+      },
+      "blocks": {
+        "product-variant-picker": {
+          "name": "Product variant picker"
+        },
+        "quantity-counter": {
+          "name": "Quantity Counter"
+        },
+        "request-quote": {
+          "name": "Request quote"
+        },
+        "review_and_ratings": {
+          "name": "Ratings and Reviews",
+          "settings": {
+            "title": {
+              "label": "Title",
+              "default": "Ratings & Reviews"
+            }
+          }
+        },
+        "product-info": {
+          "name": "Product info",
+          "settings": {
+            "title": {
+              "label": "Title",
+              "default": "Description"
+            }
+          }
+        },
+        "product_custom_fields": {
+          "name": "Custom Fields",
+          "settings": {
+            "title": {
+              "label": "Heading",
+              "default": "Custom Fields"
+            },
+            "typography_header": {
+              "content": "Typography"
+            },
+            "label_font_size": {
+              "label": "Font size",
+              "options": {
+                "sm": {
+                  "label": "Small"
+                },
+                "md": {
+                  "label": "Medium"
+                },
+                "lg": {
+                  "label": "Large"
+                },
+                "xl": {
+                  "label": "Extra large"
+                }
+              }
+            },
+            "label_font_family": {
+              "label": "Font family",
+              "options": {
+                "primary": {
+                  "label": "Primary"
+                },
+                "secondary": {
+                  "label": "Secondary"
+                }
+              }
+            },
+            "label_text_color": {
+              "label": "Heading color",
+              "options": {
+                "heading": {
+                  "label": "Heading"
+                },
+                "body": {
+                  "label": "Body"
+                },
+                "alternative": {
+                  "label": "Alternative"
+                }
+              }
+            },
+            "text_header": {
+              "content": "Text field"
+            },
+            "text_placeholder": {
+              "label": "Placeholder",
+              "default": "Enter text"
+            },
+            "text_border_radius": {
+              "label": "Corner radius"
+            },
+            "multiline_header": {
+              "content": "Multiline"
+            },
+            "multiline_placeholder": {
+              "label": "Placeholder",
+              "default": "Enter details"
+            },
+            "multiline_rows": {
+              "label": "Rows"
+            },
+            "multiline_border_radius": {
+              "label": "Corner radius"
+            },
+            "attachment_header": {
+              "content": "Attachment"
+            },
+            "attachment_button_text": {
+              "label": "Button text",
+              "default": "Choose file"
+            },
+            "attachment_change_file_text": {
+              "label": "Change file text",
+              "default": "Change file"
+            },
+            "show_attachment_file_size_text": {
+              "label": "Show file size text"
+            },
+            "attachment_file_size_text": {
+              "label": "File size text",
+              "default": "Recommended file size is maximum of 7 MB"
+            },
+            "attachment_select_button_style": {
+              "label": "Button style",
+              "options": {
+                "primary": {
+                  "label": "Primary"
+                },
+                "secondary": {
+                  "label": "Secondary"
+                }
+              }
+            },
+            "attachment_border_radius": {
+              "label": "Corner radius"
+            },
+            "dropdown_header": {
+              "content": "Dropdown"
+            },
+            "dropdown_border_radius": {
+              "label": "Corner radius"
+            },
+            "date_header": {
+              "content": "Date"
+            },
+            "date_border_radius": {
+              "label": "Corner radius"
+            }
+          }
+        },
+        "product_specifications": {
+          "name": "Product Specifications",
+          "settings": {
+            "title": {
+              "label": "Title",
+              "default": "Specifications"
+            }
+          }
+        },
+        "product_coupons": {
+          "name": "Product Coupons"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Product details"
+        }
+      }
+    },
+    "error": {
+      "name": "Error",
+      "blocks": {
+        "error_img": {
+          "name": "Image",
+          "title": "404 page",
+          "settings": {
+            "label": "Image"
+          }
+        },
+        "error_heading": {
+          "name": "Heading",
+          "title": "404 page",
+          "settings": {
+            "label": "Heading",
+            "default": "Page not Found"
+          }
+        },
+        "error_sub_heading": {
+          "name": "Sub heading",
+          "title": "404 page",
+          "settings": {
+            "label": "Sub heading",
+            "default": "Sorry, there is no webpage matching your request"
+          }
+        },
+        "error_description": {
+          "name": "Description",
+          "title": "404 page",
+          "settings": {
+            "label": "Description",
+            "default": "You would have typed the wrong address. Web page you are looking for has been moved or does not exist"
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Error"
+        }
+      }
+    },
+    "testimonial": {
+      "name": "Testimonial",
+      "section_alignment_title": "Section Padding",
+      "title": {
+        "layout": "Layout",
+        "heading_size": "Size",
+        "sub_heading_size": "Size",
+        "product": "Product",
+        "customer": "Customer",
+        "review": "Review",
+        "color_title": "Color"
+      },
+      "settings": {
+        "testimonial_scrollbar": {
+          "label": "Scrollbar position",
+          "default": "Top",
+          "option__1": {
+            "label": "Top"
+          },
+          "option__2": {
+            "label": "Right"
+          },
+          "option__3": {
+            "label": "Bottom"
+          }
+        },
+        "section_padding": {
+          "top_padding": {
+            "label": "Top padding"
+          },
+          "bottom_padding": {
+            "label": "Bottom padding"
+          }
+        }
+      },
+      "blocks": {
+        "testimonial-card": {
+          "name": "Testimonial card",
+          "settings": {
+            "content_alignment": {
+              "label": "Content alignment",
+              "default": "Right",
+              "option__1": {
+                "label": "Right"
+              },
+              "option__2": {
+                "label": "Left"
+              }
+            },
+            "rounded_corners": {
+              "label": "Rounded corners",
+              "default": "None",
+              "option__1": {
+                "label": "None"
+              },
+              "option__2": {
+                "label": "Small"
+              },
+              "option__3": {
+                "label": "Medium"
+              },
+              "option__4": {
+                "label": "Large"
+              }
+            },
+            "product_img_url": {
+              "label": "Image"
+            },
+            "show_image": {
+              "label": "Show image",
+              "default": "true"
+            },
+            "review_title": {
+              "label": "Title",
+              "default": "Glowing Skin, All Day!"
+            },
+            "desktop_title_size": {
+              "label": "Title Size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              },
+              "default": "Large"
+            },
+            "mobile_title_size": {
+              "label": "Title Size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              },
+              "default": "Large"
+            },
+            "show_title": {
+              "label": "Show title",
+              "default": "true"
+            },
+            "customer_img_url": {
+              "label": "Image"
+            },
+            "customer_name": {
+              "label": "Name",
+              "default": "John Doe"
+            },
+            "desktop_customer_name_size": {
+              "label": "Name Size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              },
+              "default": "Medium"
+            },
+            "mobile_customer_name_size": {
+              "label": "Name Size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              },
+              "default": "Medium"
+            },
+            "show_customer_name": {
+              "label": "Show customer name",
+              "default": "true"
+            },
+            "customer_review": {
+              "label": "Review",
+              "default": "I've been using Aura's face serum for just a few weeks, and the difference is incredible! My skin feels hydrated, smooth, and I have a natural glow that lasts all day. It's become an essential part of my skincare routine!"
+            },
+            "review_title_color": {
+              "label": "Title",
+              "default": "Heading text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "customer_name_color": {
+              "label": "Customer name",
+              "default": "Body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "review_content_color": {
+              "label": "Content",
+              "default": "Body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "desktop_review_size": {
+              "label": "Review Size",
+              "default": "Small",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              }
+            },
+            "mobile_review_size": {
+              "label": "Review Size",
+              "default": "Small",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                },
+                "option__3": {
+                  "label": "Large"
+                }
+              }
+            },
+            "review_rating": {
+              "label": "Ratings"
+            }
+          }
+        }
+      },
+      "presets": {
+        "top": {
+          "name": "Testimonial — Top"
+        },
+        "right": {
+          "name": "Testimonial — Right"
+        },
+        "bottom": {
+          "name": "Testimonial — Bottom"
+        }
+      }
+    },
+    "subscribe": {
+      "name": "To Subscribe",
+      "section_alignment_title": "Section Padding",
+      "settings": {
+        "header_layout": {
+          "layout": "Layout"
+        },
+        "placeholder_txt": {
+          "title": "Placeholder",
+          "label": "Text",
+          "default": "Enter your email"
+        },
+        "placeholder_txt_size": {
+          "label": "Text size",
+          "options": {
+            "option__1": {
+              "label": "Large"
+            },
+            "option__2": {
+              "label": "Medium"
+            },
+            "option__3": {
+              "label": "Small"
+            }
+          },
+          "default": "Large"
+        },
+        "button_txt": {
+          "title": "Button",
+          "label": "Text",
+          "default": "Subscribe"
+        },
+        "content_alignment": {
+          "label": "Desktop heading position",
+          "default": "Top",
+          "option__1": {
+            "label": "Top"
+          },
+          "option__2": {
+            "label": "Left"
+          }
+        },
+        "section_padding": {
+          "top_padding": {
+            "label": "Top padding"
+          },
+          "bottom_padding": {
+            "label": "Bottom padding"
+          }
+        }
+      },
+      "presets": {
+        "top": {
+          "name": "Subscribe — Top"
+        },
+        "left": {
+          "name": "Subscribe — Left"
+        }
+      }
+    },
+    "quote": {
+      "name": "Quote"
+    },
+    "checkout": {
+      "name": "Checkout",
+      "title": "Checkout Layout Alignment",
+      "settings": {
+        "desktop_horizontal_margin": {
+          "label": "Desktop horizontal margin"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Checkout"
+        }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "title": "Cart Page Alignment",
+      "settings": {
+        "tab_horizontal_margin": {
+          "label": "Mobile horizontal margin"
+        },
+        "desktop_horizontal_margin": {
+          "label": "Desktop horizontal margin"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Cart"
+        }
+      }
+    },
+    "orders": {
+      "name": "Order",
+      "title": "Orders Page Alignment",
+      "settings": {
+        "mobile_padding_size": {
+          "label": "Mobile alignment"
+        },
+        "desktop_padding_size": {
+          "label": "Desktop alignment"
+        }
+      },
+      "blocks": {
+        "order_details": {
+          "name": "Heading",
+          "settings": {
+            "label": "Heading",
+            "default": "Order Details",
+            "heading_alignment": {
+              "label": "Alignment",
+              "default": "Left",
+              "option__1": {
+                "label": "Left"
+              },
+              "option__2": {
+                "label": "Center"
+              }
+            }
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Order"
+        }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "section_alignment_title": "Section Margin",
+      "title": {
+        "color": "Color"
+      },
+      "settings": {
+        "background_color": {
+          "label": "Background color"
+        },
+        "section_margin": {
+          "top_margin": {
+            "label": "Top margin"
+          },
+          "bottom_margin": {
+            "label": "Bottom margin"
+          }
+        }
+      },
+      "blocks": {
+        "image": {
+          "name": "Image",
+          "settings": {
+            "label": "Image",
+            "logo_width_title": "Logo width",
+            "display_priority": {
+              "label": "Display priority",
+              "options": {
+                "option__1": {
+                  "label": "Show Logo"
+                },
+                "option__2": {
+                  "label": "Show Image"
+                }
+              },
+              "default": "Show Image"
+            },
+            "alignment": {
+              "label": "Mobile Alignment",
+              "default": "Left",
+              "option__1": {
+                "label": "Left"
+              },
+              "option__2": {
+                "label": "Center"
+              }
+            },
+            "desktop_logo_width": {
+              "label": "Logo Width"
+            },
+            "mobile_logo_width": {
+              "label": "Logo Width"
+            }
+          }
+        },
+        "description": {
+          "name": "Description",
+          "settings": {
+            "content": {
+              "label": "Content",
+              "default": "Our innovative skincare line leverages cutting-edge green science and premium ingredients to enhance your natural aura."
+            },
+            "select_text_color": {
+              "label": "Color",
+              "default": "Alternate body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "desktop_description_size": {
+              "label": "Text size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                }
+              },
+              "default": "Medium"
+            },
+            "mobile_description_size": {
+              "label": "Text size",
+              "options": {
+                "option__1": {
+                  "label": "Small"
+                },
+                "option__2": {
+                  "label": "Medium"
+                }
+              },
+              "default": "Small"
+            }
+          }
+        },
+        "contact": {
+          "name": "Contact",
+          "settings": {
+            "title": {
+              "label": "Title",
+              "default": "Have questions & suggestions? or Need assistance?"
+            },
+            "contact_number": {
+              "label": "Contact number",
+              "default": "Give us a call 999999999"
+            },
+            "select_color": {
+              "label": "Name",
+              "default": "Alternate body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "select_contact_info_color": {
+              "label": "Info",
+              "default": "Alternate body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            }
+          }
+        },
+        "footer_menu": {
+          "name": "Menu",
+          "settings": {
+            "footer_menu": {
+              "label": "Menu name",
+              "default": "Default menu"
+            },
+            "select_menu_color": {
+              "label": "Name",
+              "default": "Alternate body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            },
+            "select_menu_item_color": {
+              "label": "Items",
+              "default": "Alternate body text color",
+              "option__1": {
+                "label": "Heading text color"
+              },
+              "option__2": {
+                "label": "Body text color"
+              },
+              "option__3": {
+                "label": "Alternate body text color"
+              }
+            }
+          }
+        }
+      }
+    },
+    "review_ratings": {
+      "name": "Review Ratings",
+      "presets": {
+        "default": {
+          "name": "Review Ratings"
+        }
+      }
+    },
+    "page": {
+      "name": "Page",
+      "presets": {
+        "default": {
+          "name": "Page"
+        }
+      }
+    },
+    "recommended_products": {
+      "name": "Recommended Products",
+      "presets": {
+        "default": {
+          "name": "Recommended Products"
+        }
+      }
+    }
+  },
+  "blocks": {
+    "media": {
+      "name": "Media",
+      "settings": {
+        "media": {
+          "label": "Media"
+        },
+        "link": {
+          "label": "Link",
+          "default": ""
+        },
+        "image_header": {
+          "content": "Image"
+        },
+        "video_header": {
+          "content": "Video"
+        },
+        "enable_video_autoplay": {
+          "label": "Autoplay"
+        },
+        "enable_video_loop": {
+          "label": "Loop"
+        },
+        "enable_video_muted": {
+          "label": "Muted"
+        },
+        "enable_video_controls": {
+          "label": "Show controls"
+        },
+        "size_header": {
+          "content": "Size"
+        },
+        "image_ratio": {
+          "label": "Aspect ratio",
+          "default": "Auto",
+          "options": {
+            "adapt": {
+              "label": "Auto"
+            },
+            "portrait": {
+              "label": "Portrait"
+            },
+            "square": {
+              "label": "Square"
+            },
+            "landscape": {
+              "label": "Landscape"
+            }
+          }
+        },
+        "width": {
+          "label": "Width",
+          "default": "Fill",
+          "options": {
+            "fit_content": {
+              "label": "Fit"
+            },
+            "fill": {
+              "label": "Fill"
+            },
+            "custom": {
+              "label": "Custom"
+            }
+          }
+        },
+        "custom_width": {
+          "label": "Custom width"
+        },
+        "width_mobile": {
+          "label": "Width",
+          "default": "Fill",
+          "options": {
+            "fit_content": {
+              "label": "Fit"
+            },
+            "fill": {
+              "label": "Fill"
+            },
+            "custom": {
+              "label": "Custom"
+            }
+          }
+        },
+        "custom_width_mobile": {
+          "label": "Custom width"
+        },
+        "alignment": {
+          "label": "Alignment",
+          "default": "Left",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "center": {
+              "label": "Center"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "alignment_mobile": {
+          "label": "Alignment",
+          "default": "Left",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "center": {
+              "label": "Center"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "height": {
+          "label": "Height",
+          "default": "Fit",
+          "options": {
+            "fit": {
+              "label": "Fit"
+            },
+            "fill": {
+              "label": "Fill"
+            }
+          }
+        },
+        "padding_header": {
+          "content": "Padding"
+        },
+        "padding_block_start": {
+          "label": "Top"
+        },
+        "padding_block_end": {
+          "label": "Bottom"
+        },
+        "padding_inline_start": {
+          "label": "Left"
+        },
+        "padding_inline_end": {
+          "label": "Right"
+        }
+      },
+      "presets": {
+        "name": "Media"
+      }
+    },
+    "text": {
+      "name": "Text",
+      "settings": {
+        "text": {
+          "label": "Text",
+          "default": "We make things that work better and last longer."
+        },
+        "select_font_family": {
+          "label": "Font",
+          "default": "Primary",
+          "options": {
+            "primary": {
+              "label": "Primary"
+            },
+            "secondary": {
+              "label": "Secondary"
+            }
+          }
+        },
+        "select_text_color": {
+          "label": "Text color",
+          "default": "Body",
+          "options": {
+            "heading_text_color": {
+              "label": "Heading"
+            },
+            "body_text_color": {
+              "label": "Body"
+            },
+            "alt_text_color": {
+              "label": "Alternate"
+            }
+          }
+        },
+        "desktop_text_size": {
+          "label": "Size"
+        },
+        "mobile_text_size": {
+          "label": "Size"
+        },
+        "layout_header": {
+          "content": "Layout"
+        },
+        "width": {
+          "label": "Width",
+          "default": "Fit",
+          "options": {
+            "fit": {
+              "label": "Fit"
+            },
+            "fill": {
+              "label": "Fill"
+            }
+          }
+        },
+        "width_mobile": {
+          "label": "Width",
+          "default": "Fit",
+          "options": {
+            "fit": {
+              "label": "Fit"
+            },
+            "fill": {
+              "label": "Fill"
+            }
+          }
+        },
+        "max_width": {
+          "label": "Max width",
+          "default": "Normal",
+          "options": {
+            "narrow": {
+              "label": "Narrow"
+            },
+            "normal": {
+              "label": "Normal"
+            },
+            "none": {
+              "label": "None"
+            }
+          }
+        },
+        "max_width_mobile": {
+          "label": "Max width",
+          "default": "Normal",
+          "options": {
+            "narrow": {
+              "label": "Narrow"
+            },
+            "normal": {
+              "label": "Normal"
+            },
+            "none": {
+              "label": "None"
+            }
+          }
+        },
+        "alignment": {
+          "label": "Alignment",
+          "default": "Left",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "center": {
+              "label": "Center"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "alignment_mobile": {
+          "label": "Alignment",
+          "default": "Left",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "center": {
+              "label": "Center"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "appearance_header": {
+          "content": "Appearance"
+        },
+        "background": {
+          "label": "Background"
+        },
+        "background_color": {
+          "label": "Background color"
+        },
+        "corner_radius": {
+          "label": "Corner radius"
+        },
+        "padding_header": {
+          "content": "Padding"
+        },
+        "padding_block_start": {
+          "label": "Top"
+        },
+        "padding_block_end": {
+          "label": "Bottom"
+        },
+        "padding_inline_start": {
+          "label": "Left"
+        },
+        "padding_inline_end": {
+          "label": "Right"
+        },
+        "padding_block_start_mobile": {
+          "label": "Top"
+        },
+        "padding_block_end_mobile": {
+          "label": "Bottom"
+        },
+        "padding_inline_start_mobile": {
+          "label": "Left"
+        },
+        "padding_inline_end_mobile": {
+          "label": "Right"
+        }
+      },
+      "presets": {
+        "heading": {
+          "name": "Heading",
+          "settings": {
+            "text": "Embrace Your Inner Glow"
+          }
+        },
+        "text": {
+          "name": "Text"
+        },
+        "paragraph": {
+          "name": "Paragraph",
+          "settings": {
+            "text": "We make things that work better and last longer."
+          }
+        }
+      }
+    },
+    "button": {
+      "name": "Button",
+      "settings": {
+        "button_text": {
+          "label": "Button text",
+          "default": "Shop Now"
+        },
+        "button_url": {
+          "label": "Button link",
+          "default": "All Products"
+        },
+        "select_button_style": {
+          "label": "Button style",
+          "options": {
+            "primary": {
+              "label": "Primary"
+            },
+            "secondary": {
+              "label": "Secondary"
+            }
+          }
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Button"
+        }
+      }
+    },
+    "accordion": {
+      "name": "Accordion",
+      "presets": {
+        "default": {
+          "name": "Accordion",
+          "settings": {
+            "row_2_question": "How should I store Aura's skincare products?",
+            "row_3_question": "Are Aura's products vegan and cruelty-free?",
+            "row_4_question": "How often should I use Aura's skincare products?",
+            "row_5_question": "Do Aura products contain any parabens or sulfates?"
+          }
+        }
+      }
+    },
+    "accordion_row": {
+      "name": "Accordion row",
+      "settings": {
+        "question": {
+          "label": "Question",
+          "default": "Are Aura's products suitable for all skin types?"
+        },
+        "answer": {
+          "label": "Answer",
+          "default": "Aura's products are carefully formulated to be gentle and effective for all skin types, including sensitive skin. We use natural, non-irritating ingredients that nourish and protect your skin."
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Accordion row"
+        }
+      }
+    },
+    "product_widget": {
+      "name": "Product widget",
+      "settings": {
+        "layout_header": {
+          "content": "Layout"
+        },
+        "column_order": {
+          "label": "Column order",
+          "option__1": {
+            "label": "Product left, promotion right"
+          },
+          "option__2": {
+            "label": "Promotion left, product right"
+          }
+        },
+        "promo_content_alignment": {
+          "label": "Promotion content alignment",
+          "option__1": {
+            "label": "Top"
+          },
+          "option__2": {
+            "label": "Center"
+          },
+          "option__3": {
+            "label": "Bottom"
+          }
+        },
+        "column_gap": {
+          "label": "Column gap"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Product widget"
+        }
+      }
+    },
+    "split_content_carousel": {
+      "name": "Split content carousel",
+      "settings": {
+        "autoplay_enabled": {
+          "label": "Auto-play slides"
+        },
+        "autoplay_speed": {
+          "label": "Auto-play speed"
+        },
+        "show_arrows": {
+          "label": "Show navigation arrows"
+        },
+        "arrow_color": {
+          "label": "Arrow color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Split content carousel"
+        }
+      }
+    },
+    "split_content_carousel_slide": {
+      "name": "Carousel slide",
+      "settings": {
+        "image": {
+          "label": "Image"
+        },
+        "image_position": {
+          "label": "Image position",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "content_background": {
+          "label": "Content background"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Carousel slide"
+        }
+      }
+    },
+    "overlay_content_carousel": {
+      "name": "Overlay content carousel",
+      "settings": {
+        "autoplay_enabled": {
+          "label": "Auto-play slides"
+        },
+        "autoplay_speed": {
+          "label": "Auto-play speed"
+        },
+        "show_arrows": {
+          "label": "Show navigation arrows"
+        },
+        "arrow_color": {
+          "label": "Arrow color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Overlay content carousel"
+        }
+      }
+    },
+    "overlay_content_carousel_slide": {
+      "name": "Overlay carousel slide",
+      "settings": {
+        "image": {
+          "label": "Background image"
+        },
+        "overlay_color": {
+          "label": "Overlay color"
+        },
+        "overlay_opacity": {
+          "label": "Overlay opacity"
+        },
+        "content_color": {
+          "label": "Content color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Overlay carousel slide"
+        }
+      }
+    },
+    "marquee_banner": {
+      "name": "Marquee text",
+      "settings": {
+        "background_color": {
+          "label": "Background color"
+        },
+        "text_color": {
+          "label": "Text color"
+        },
+        "show_separator": {
+          "label": "Show separators"
+        },
+        "separator_color": {
+          "label": "Separator color"
+        },
+        "marquee_direction": {
+          "label": "Scroll direction",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "marquee_duration": {
+          "label": "Scroll speed"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Marquee text",
+          "text_1": "Free shipping on all orders",
+          "text_2": "New arrivals every week",
+          "text_3": "Designed for everyday style"
+        }
+      }
+    },
+    "marquee_text": {
+      "name": "Marquee text item",
+      "settings": {
+        "content": {
+          "label": "Text",
+          "default": "Free shipping on all orders"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Marquee text"
+        }
+      }
+    },
+    "media_with_text": {
+      "name": "Media with text",
+      "settings": {
+        "media": {
+          "label": "Media"
+        },
+        "link": {
+          "label": "Link",
+          "default_display_name": "Home"
+        },
+        "show_heading": {
+          "label": "Show heading"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "New collection"
+        },
+        "show_arrow": {
+          "label": "Show arrow"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "label_background": {
+          "label": "Label background"
+        },
+        "heading_color": {
+          "label": "Heading color"
+        },
+        "text_color": {
+          "label": "Text color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Media with text"
+        }
+      }
+    },
+    "content_tabs": {
+      "name": "Content tabs",
+      "settings": {
+        "active_tab_color": {
+          "label": "Active tab color"
+        },
+        "inactive_tab_color": {
+          "label": "Inactive tab color"
+        },
+        "border_color": {
+          "label": "Border color"
+        },
+        "background_color": {
+          "label": "Background color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Content tabs",
+          "tab_1_content": "<p>Explore our newest arrivals—elevated essentials and statement pieces.</p>",
+          "tab_2_content": "<p>Soft fabrics, durable hardware, and carefully finished seams.</p>",
+          "tab_3_content": "<p>Pair with your favorite basics, layer for cooler days, and make it yours.</p>"
+        }
+      }
+    },
+    "content_tab": {
+      "name": "Tab",
+      "settings": {
+        "title": {
+          "label": "Tab title",
+          "default": "New Arrivals"
+        },
+        "content": {
+          "label": "Tab content",
+          "default": "<p>Explore our newest arrivals.</p>"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Tab"
+        }
+      }
+    },
+    "icon_with_text": {
+      "name": "Icon with text",
+      "settings": {
+        "show_heading": {
+          "label": "Show heading"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Why shop with us"
+        },
+        "heading_color": {
+          "label": "Heading color"
+        },
+        "title_color": {
+          "label": "Item title color"
+        },
+        "text_color": {
+          "label": "Item text color"
+        },
+        "icon_ring_color": {
+          "label": "Icon ring color"
+        },
+        "background_color": {
+          "label": "Background color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Icon with text"
+        }
+      }
+    },
+    "icon_with_text_item": {
+      "name": "Icon item",
+      "settings": {
+        "icon": {
+          "label": "Icon"
+        },
+        "title": {
+          "label": "Title",
+          "default": "Free Shipping"
+        },
+        "text": {
+          "label": "Text"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Icon item"
+        }
+      }
+    },
+    "product_widget_carousel": {
+      "name": "Product widget carousel",
+      "settings": {
+        "show_heading": {
+          "label": "Show heading"
+        },
+        "heading": {
+          "label": "Heading",
+          "default": "Featured picks"
+        },
+        "heading_color": {
+          "label": "Heading color"
+        },
+        "show_arrows": {
+          "label": "Show navigation arrows"
+        },
+        "autoplay_enabled": {
+          "label": "Auto-play slides"
+        },
+        "autoplay_speed": {
+          "label": "Auto-play speed"
+        },
+        "card_border_color": {
+          "label": "Product card border"
+        },
+        "arrow_color": {
+          "label": "Arrow color"
+        },
+        "dot_active_color": {
+          "label": "Active dot color"
+        },
+        "discount_color": {
+          "label": "Discount color"
+        },
+        "background_color": {
+          "label": "Background color"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Product widget carousel"
+        }
+      }
+    },
+    "product_widget_carousel_slide": {
+      "name": "Product slide",
+      "settings": {
+        "product": {
+          "label": "Product"
+        },
+        "image": {
+          "label": "Promotional image"
+        },
+        "image_link": {
+          "label": "Image link"
+        },
+        "product_position": {
+          "label": "Product position",
+          "options": {
+            "left": {
+              "label": "Left"
+            },
+            "right": {
+              "label": "Right"
+            }
+          }
+        },
+        "promo_link": {
+          "default_display_name": "Home"
+        }
+      },
+      "presets": {
+        "default": {
+          "name": "Product slide"
+        }
+      }
+    }
+  }
+}

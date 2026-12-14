@@ -1,0 +1,150 @@
+<script src="{{ "product-images-625107232447030.js" | asset_url }}" defer></script>
+<script src="{{ "shimmer-effect-975818950088452.js" | asset_url }}" defer></script>
+<script type="module" src="{{ "quick-view-387920198923935.js" | asset_url }}" defer></script>
+
+{% liquid
+  assign product_id = perProduct.id
+  assign product_url = perProduct.url
+  assign variant = perProduct.initial_variant
+  assign fallback_image = 'no-image-648470868736026.webp' | asset_url
+
+  assign featured_image = perProduct.cover_media
+  assign product_image = featured_image.url
+
+  if product_image == blank or product_image == null or product_image == '?' or product_image == ''
+    assign featured_image = nil
+    if perProduct.variants != blank and perProduct.variants.size > 0
+      for v in perProduct.variants
+        assign variant_media = v.cover_media
+        assign variant_image_url = variant_media.url
+        if variant_image_url != blank and variant_image_url != null and variant_image_url != '?'
+          assign featured_image = variant_media
+          assign product_image = variant_image_url
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  if product_image == blank or product_image == null or product_image == '?' or product_image == ''
+    assign product_image = fallback_image
+  endif
+%}
+
+{% if variant.label_price > variant.price %}
+  {% assign has_discount = true %}
+{% else %}
+  {% assign has_discount = false %}
+{% endif %}
+
+{% liquid
+  assign channel_prefs = variant.channel_preferences
+  assign hide_price = channel_prefs.hide_price
+  assign discount_percentage = 0
+  if has_discount and variant.discount_percentage
+    assign discount_percentage = variant.discount_percentage | round
+  elsif has_discount and variant.label_price > 0
+    assign discount_percentage = variant.label_price | minus: variant.price | times: 100.0 | divided_by: variant.label_price | round
+  endif
+%}
+
+<div data-zc-product>
+    <div
+      data-zc-theme-product-card
+      data-zc-product-id="{{ product_id }}"
+      data-zs-product-id="{{ product_id }}"
+      {% if variant %}data-zc-variant-id="{{ variant.id }}" data-zs-variant-id="{{ variant.id }}"{% endif %}
+      class="trigger-div group w-full relative product-card card md:min-h-130 md:h-auto">
+        {% if perProduct.on_sale %}
+            <div class="text-xs font-medium bg-[#DFDFDF] absolute top-4 left-4 z-40 text-black px-4 py-2 rounded-2xl">{{ 'product_details.on_sale' | t }}</div>
+        {% endif %}
+
+        <a href="{{ product_url }}" class="card-link" aria-label="{{ perProduct.title | escape }}"></a>
+
+        <div class="overflow-hidden w-full relative md:h-86">
+
+            {% comment %} Wishlist {% endcomment %}
+            {% if store.customer_portal.enabled and store.preferences.is_wishlist_enabled %}
+                {% render 'wishlist-container', perProduct: perProduct %}
+            {% endif %}
+
+            <shimmer-effect>
+                <div class="img-loader hidden" data-zc-theme-img-loader></div>
+
+                <picture>
+                    {% render "image-resolutions", firstImage: featured_image %}
+                    <img src="{{ product_image }}" alt="{{ perProduct.title | escape }}"
+                         class="h-full w-full object-contain object-center bg-white p-1 duration-500 group-hover:scale-105 relative z-0">
+                </picture>
+            </shimmer-effect>
+
+            <product-quick-view class="hidden md:block">
+                {% render "quick-view-btn", productId: product_id, perProduct: perProduct %}
+            </product-quick-view>
+        </div>
+
+        <div class="p-2 md:p-4 flex flex-col gap-2">
+            <p class="text-sm md:text-base font-medium overflow-hidden line-clamp-1 md:line-clamp-2 md:min-h-12" style="color: #1F3864;">{{ perProduct.title | escape }}</p>
+            <p class="text-xs font-thin overflow-hidden line-clamp-2">{{ perProduct.short_description | strip_html }}</p>
+            <div class="flex gap-1">
+                {% for i in (1..5) %}
+                    {% if i <= perProduct.average_rating %}
+                        {% assign fill = "black" %}
+                        {% render "icon-rating-star", fill: fill %}
+                    {% else %}
+                        {% render "icon-rating-star" %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% unless hide_price %}
+            <div
+              class="flex max-md:flex-col md:gap-2 md:items-center justify-between max-md:min-h-12"
+              data-zs-pricing-container
+              aria-live="polite"
+              aria-atomic="true">
+                <div
+                  data-zs-pricings
+                  data-zs-variant-id="{% if variant %}{{ variant.id }}{% else %}-1{% endif %}"
+                  class="flex flex-wrap items-center gap-1 md:gap-2">
+                    <span
+                      class="truncate text-base md:text-lg font-semibold"
+                      data-zs-selling-price="{% if variant %}{{ variant.price }}{% else %}{{ perProduct.price_min }}{% endif %}">
+                      {% if variant %}
+                        {{ variant.price_formatted }}
+                      {% elsif perProduct.price_min == perProduct.price_max %}
+                        {{ perProduct.price_min_formatted }}
+                      {% else %}
+                        {{ perProduct.price_min_formatted }} - {{ perProduct.price_max_formatted }}
+                      {% endif %}
+                    </span>
+                    <span
+                      class="text-sm font-normal{% unless has_discount %} hidden{% endunless %}"
+                      data-zs-label-price="{% if has_discount %}{{ variant.label_price }}{% endif %}"
+                      {% unless has_discount %}aria-hidden="true"{% endunless %}>
+                      <s>{% if has_discount %}{{ variant.label_price_formatted }}{% endif %}</s>
+                    </span>
+                    <span
+                      class="text-sm font-normal text-red-800{% unless has_discount and discount_percentage > 0 %} hidden{% endunless %}"
+                      data-zc-product-card-discount
+                      data-zc-discount-suffix="{{ 'product_details.discount_off' | t | escape }}"
+                      {% if has_discount and discount_percentage > 0 %}
+                        aria-label="{{ discount_percentage }}% {{ 'product_details.discount_off' | t }}"
+                      {% else %}
+                        aria-hidden="true"
+                      {% endif %}>
+                      {% if has_discount and discount_percentage > 0 %}({{ discount_percentage }}% {{ 'product_details.discount_off' | t }}){% endif %}
+                    </span>
+                </div>
+                <div class="flex items-center gap-3 text-xs mt-1">
+                  {% if perProduct.available or variant.available %}
+                    <span class="font-medium text-green-700">In Stock</span>
+                  {% else %}
+                    <span class="font-medium text-red-700">Out of Stock</span>
+                  {% endif %}
+                  <a href="{{ product_url }}" class="relative z-10 px-2.5 py-1 rounded text-[11px] font-semibold border border-[#c6c8d8] text-[#1F3864] bg-[#f4f5fa] hover:bg-[#e8eaf3]">Details</a>
+                </div>
+            </div>
+            {% endunless %}
+        </div>
+    </div>
+</div>

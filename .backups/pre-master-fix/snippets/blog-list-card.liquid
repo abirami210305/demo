@@ -1,0 +1,39 @@
+<div class="{% if isBlogFlexLayout and isHomePage != true %}w-full max-w-[432px] md:w-[432px] h-auto min-h-0 md:h-[566px] p-4 gap-5 !bg-[#FFFAF4] !border !border-[#7C5637] md:!border-transparent hover:!border hover:!border-[#7C5637] opacity-100 flex flex-col {% elsif isBlogFlexLayout and isHomePage %}shrink-0 snap-start w-full md:w-[50%] lg:w-full gap-4 {% else %}shrink-0 snap-start w-full md:w-[50%] lg:w-[33%] gap-4 {% endif %} group blog-card card">
+  <a href="/blog/{{per_blog.handle}}" class="flex flex-col flex-1 min-h-0 gap-5 {% unless isBlogFlexLayout and isHomePage != true %}m-4{% endunless %}">
+    {% liquid
+      assign image_object = per_blog.image | default: per_blog.banner | default: per_blog.featuredImage | default: per_blog.featured_image
+      assign image_url = per_blog.image.url
+      if image_url == blank or image_url == null
+        assign image_url = per_blog.banner.url | default: per_blog.featuredImage.url | default: per_blog.featured_image.url
+      endif
+      if image_url == blank or image_url == '?' or image_url == null
+        assign image_url = 'no-image-648470868736026.webp' | asset_url
+        assign image_object = image_url
+      endif
+    %}
+    <div class="overflow-hidden w-full">
+      <picture class="block w-full h-full">
+        {% assign blog_card_image = image_object %}
+        {% render 'image-resolutions', firstImage: blog_card_image %}
+        <img src="{{ image_url }}" alt="{{ per_blog.title | escape }}" height="358" loading="lazy" class="h-[220px] sm:h-[280px] md:h-[358px] w-auto min-w-full object-cover object-center duration-700 group-hover:scale-125"/>
+      </picture>
+    </div>
+    <div class="w-full flex flex-col gap-4 overflow-hidden">
+      <div class="{% if isBlogFlexLayout and isHomePage != true %}flex flex-nowrap gap-4 overflow-x-auto overflow-y-hidden min-w-0 hide-scrollbar{% else %}flex flex-wrap{% endif %}">
+        {% for tag in per_blog.tags limit: 2 %}
+          <div class="bg-[#EBEBEB] text-[#7C5637] p-2 rounded-2xl flex items-center {% if isBlogFlexLayout and isHomePage != true %}flex-shrink-0{% else %}mt-2 ml-2{% endif %}">
+            <p class="text-xs text-center break-words uppercase {% if isBlogFlexLayout and isHomePage != true %}whitespace-nowrap{% endif %}">{{ tag.name }}</p>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="tracking-wide font-normal text-left overflow-hidden">
+        <p class="text-[24px] md:text-2xl overflow-hidden whitespace-nowrap text-ellipsis primary-font">
+          {{ per_blog.title }}
+        </p>
+      </div>
+      <div class="text-sm tracking-wide font-normal text-left line-clamp-2 overflow-hidden">
+        {{ per_blog.content }}
+      </div>
+    </div>
+  </a>
+</div>

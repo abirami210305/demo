@@ -1,0 +1,46 @@
+{% unless cf_is_editable %}
+  <div
+    data-zc-customfield-container="{{ cf_field_type }}-display"
+    data-zc-custom-field-display-id="{{ field.customfield_id }}"
+  >
+    <div class="flex items-center gap-2">
+      <input
+        id="{{ cf_field_input_id }}"
+        type="checkbox"
+        {% if field.value == 'true' %}checked{% endif %}
+        disabled
+        class="w-4 h-4 accent-primary-color"
+      />
+      <label for="{{ cf_field_input_id }}" class="text-sm body-text-color" data-zc-customfield-label>
+        {{ field.label | escape }}
+      </label>
+    </div>
+  </div>
+{% else %}
+  <div data-zc-customfield-container="{{ cf_field_type }}">
+    <div class="flex items-center gap-2">
+      <input
+        id="{{ cf_field_input_id }}"
+        type="checkbox"
+        data-zc-default-value="{{ field.value | escape }}"
+        data-zc-field-type="{{ field.data_type | escape }}"
+        data-zc-label="{{ field.label | escape }}"
+        data-zc-custom-field-id="{{ field.customfield_id }}"
+        {% if cf_mandatory %}data-zc-validate="required"{% endif %}
+        value="{{ field.value | escape }}"
+        {% if field.value == 'true' %}checked{% endif %}
+        data-zc-onchange-event
+        class="w-4 h-4 accent-primary-color"
+      />
+      <label for="{{ cf_field_input_id }}" class="{{ cf_field_label_class }}" data-zc-customfield-label>
+        {{ field.label | escape }}
+        {% if cf_mandatory %}<span class="text-error-color" aria-hidden="true"> *</span>{% endif %}
+      </label>
+    </div>
+    {% if cf_mandatory %}
+      <p class="mt-1 hidden text-xs text-error-color" data-zc-field-error="{{ cf_field_input_id }}" role="alert">
+        {{ 'product_custom_fields.cannot_be_empty' | t }}
+      </p>
+    {% endif %}
+  </div>
+{% endunless %}

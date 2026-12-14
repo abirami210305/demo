@@ -1,0 +1,811 @@
+{% liquid assign section_settings = section.settings
+%}
+
+{% if section_settings.is_show_category %}
+    <div class="w-[90%] mx-auto page-max-width md:pt-[{{ section_settings.desktop_top_padding }}rem] md:pb-[{{ section_settings.desktop_bottom_padding }}rem] pt-[{{ section_settings.mobile_top_padding }}rem] pb-[{{ section_settings.mobile_bottom_padding }}rem]" data-zc-theme-scroll-to-fade-in>
+        <div class="flex flex-col justify-center lg:items-center lg:text-center pb-14 {% if section_settings.grid_style.value =="style-3" %}hidden{% endif %}">
+             {% render_blocks %}
+        </div>
+        <div class="pb-10 flex flex-col gap-5">
+            {% assign  length_of_blocks = section.blocks.size %}
+
+            {% comment %} Grid style 1 {% endcomment %}
+
+            {% if section_settings.grid_style.value == "style-1" %}
+                {% comment %} For Large screens: Max of first three blocks at 1st row {% endcomment %}
+                <div class="hidden lg:flex justify-center w-full overflow-hidden gap-5">
+                    {% for perBlock in section.blocks %}
+                        {% assign category_block = perBlock %}
+                        {% if perBlock.type contains 'category-' %}
+                                {% if forloop.index <= 4 %}
+                                    {% assign category_card_size = 'lg:w-[432px]' %}
+                                    {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                                {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% comment %} 4th and 5th block at 2nd row {% endcomment %}
+                <div class="hidden lg:flex flex-row justify-center w-full overflow-hidden gap-5">
+                    {% for perBlock in section.blocks %}
+                        {% assign category_block = perBlock %}
+                        {% assign index_of = forloop.index %}
+                        {% if perBlock.type contains 'category-' %}
+                                {% if index_of == 5 %}
+                                    {% assign category_card_size = 'lg:w-[758px]' %}
+                                    {% render "category", categoryBlock: category_block, index: index_of, widthAndHeight: category_card_size %}
+                                {% elsif index_of == 6 %}
+                                    {% assign category_card_size = 'lg:w-[554px]' %}
+                                    {% render "category", categoryBlock: category_block, index: index_of, widthAndHeight: category_card_size %}
+                                {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% comment %} Grid style 2 {% endcomment %}
+
+            {% if section_settings.grid_style.value == "style-2" %}
+                <div class="hidden lg:flex justify-center w-full overflow-hidden gap-5">
+                    <div class="flex flex-col gap-5">
+                        {% comment %} ist and 2nd block at 1st row {% endcomment %}
+                        <div class="flex justify-center gap-3">
+                            {% for perBlock in section.blocks %}
+                                {% assign category_block = perBlock %}
+                                {% if perBlock.type contains 'category-' %}
+                                        {% if forloop.index == 2 or forloop.index == 3 %}
+                                            {% assign category_card_size = 'lg:w-[432px]' %}
+                                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                                        {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% comment %} 3th and 4th block at 2nd row {% endcomment %}
+                        <div class="flex justify-center gap-3">
+                            {% for perBlock in section.blocks %}
+                                {% assign category_block = perBlock %}
+                                {% if perBlock.type contains 'category-' %}
+                                        {% if forloop.index == 4 or forloop.index == 5 %}
+                                            {% assign category_card_size = 'lg:w-[432px]' %}
+                                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                                        {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div>
+                        {% comment %} 5th block at right side {% endcomment %}
+                        <div class="flex justify-center">
+                            {% for perBlock in section.blocks %}
+                                {% assign category_block = perBlock %}
+                                {% if perBlock.type contains 'category-' %}
+                                        {% if forloop.index == 6 %}
+                                            {% assign category_card_size = 'lg:w-[432px]' %}
+                                            {%  assign category_card_height = 'lg:h-[654px]' %} 
+                                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size, cardHeight: category_card_height %}
+                                        {% endif %}
+                                    {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% comment %} Grid style 3 {% endcomment %}
+            
+            {% if section_settings.grid_style.value == "style-3" %}
+                <div class="hidden lg:flex justify-center w-full overflow-hidden gap-5">
+                    <div class="flex flex-col justify-center items-center">
+                        <div class="w-[437px]">
+                            {% render_blocks %}
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-5">
+                         {% assign category_card_size = 'lg:w-[413px]' %}
+                        {% comment %} ist and 2nd block at 1st row {% endcomment %}
+                        <div class="flex justify-center gap-5">
+                            {% for perBlock in section.blocks %}
+                                {% assign category_block = perBlock %}
+                                {% if perBlock.type contains 'category-' %}
+                                        {% if forloop.index == 2 or forloop.index == 3 %}
+                                            {% assign category_card_size = 'lg:w-[413px]' %}
+                                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                                        {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% comment %} 3th and 4th block at 2nd row {% endcomment %}
+                        <div class="flex justify-center gap-5">
+                            {% for perBlock in section.blocks %}
+                                {% assign category_block = perBlock %}
+                                {% if perBlock.type contains 'category-' %}
+                                        {% if forloop.index == 4 or forloop.index == 5 %}
+                                            {% assign category_card_size = 'lg:w-[413px]' %}
+                                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                                        {% endif %}
+                                    {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% comment %} For Mobile & tab scroll {% endcomment %}
+
+            <div class="lg:hidden flex pb-7 border-b border-color lg:border-none {% if length_of_blocks > 3 %} custom-scrollbar overflow-x-scroll overflow-y-hidden scroll-smooth gap-3 snap-x snap-mandatory {% else %} justify-center {% endif %}">
+                {% if length_of_blocks > 3 %}
+                    {% assign category_card_size = 'lg:w-[420px]' %}
+                {% else %}
+                    {% assign category_card_size = 100 | divided_by: length_of_blocks %}
+                    {% assign category_card_size = 'lg:w-[' | append: category_card_size | append: '%]' %}
+                {% endif %}
+                {% for perBlock in section.blocks %}
+                    {% assign category_block = perBlock %}
+                    {% if perBlock.type contains 'category-' %}
+                            {% render "category", categoryBlock: category_block, widthAndHeight: category_card_size %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+{% endif %}
+{% schema %}
+{
+  "name": "t:sections.category_collection.name",
+  "tag": "section",
+  "class": "section",
+  "category": "All categories",
+  "available_in": {
+    "templates": [
+      "index"
+    ]
+  },
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.category-collection.name"
+    },
+    {
+      "type": "checkbox",
+      "id": "is_show_category",
+      "label": "t:sections.category_collection.settings.is_show_category.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.category_collection.title.layout",
+      "visible_if": "{{ section.settings.is_show_category.value == true }}"
+    },
+    {
+      "type": "select",
+      "id": "grid_style",
+      "options": [
+        {
+          "label": "t:sections.category_collection.settings.grid_style.option__1.label",
+          "value": "style-1"
+        },
+        {
+          "label": "t:sections.category_collection.settings.grid_style.option__2.label",
+          "value": "style-2"
+        },
+        {
+          "label": "t:sections.category_collection.settings.grid_style.option__3.label",
+          "value": "style-3"
+        }
+      ],
+      "label": "t:sections.category_collection.settings.grid_style.label",
+      "default": {
+        "display_name": "t:sections.category_collection.settings.grid_style.default",
+        "value": "style-1"
+      },
+      "visible_if": "{{ section.settings.is_show_category == true }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.category_collection.section_alignment_title",
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_top_padding",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.category_collection.settings.section_padding.top_padding.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bottom_padding",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.category_collection.settings.section_padding.bottom_padding.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.category_collection.section_alignment_title",
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_top_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.category_collection.settings.section_padding.top_padding.label",
+      "default": 5,
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_bottom_padding",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.category_collection.settings.section_padding.bottom_padding.label",
+      "default": 5,
+      "meta": "desktop"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    },
+    {
+      "type": "zc_theme__media",
+      "name": "t:blocks.media.name"
+    },
+    {
+      "type": "zc_theme__accordion",
+      "name": "t:blocks.accordion.name"
+    },
+    {
+      "type": "zc_theme__media-with-text",
+      "name": "t:blocks.media_with_text.name"
+    },
+    {
+      "type": "zc_theme__icon-with-text",
+      "name": "t:blocks.icon_with_text.name"
+    },
+    {
+      "type": "zc_theme__content-tabs",
+      "name": "t:blocks.content_tabs.name"
+    },
+    {
+      "type": "zc_theme__split-content-carousel",
+      "name": "t:blocks.split_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__overlay-content-carousel",
+      "name": "t:blocks.overlay_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__marquee-banner",
+      "name": "t:blocks.marquee_banner.name"
+    },
+    {
+      "type": "zc_theme__product-widget-carousel",
+      "name": "t:blocks.product_widget_carousel.name"
+    },
+    {
+      "type": "category-1",
+      "name": "t:sections.category_collection.blocks.category.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.category_collection.blocks.category.title"
+        },
+        {
+          "type": "category",
+          "id": "category_landing_pg_url",
+          "label": "t:sections.category_collection.blocks.category.settings.category.label",
+          "default": {
+            "display_name": "t:sections.category_collection.blocks.category.settings.category.default",
+            "handle": ""
+          }
+        },
+        {
+          "type": "image_picker",
+          "id": "category_image",
+          "label": "t:sections.category_collection.blocks.category.settings.image.label",
+          "default": {
+            "url": "",
+            "enable_customisation": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "category-2",
+      "name": "t:sections.category_collection.blocks.category.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.category_collection.blocks.category.title"
+        },
+        {
+          "type": "category",
+          "id": "category_landing_pg_url",
+          "label": "t:sections.category_collection.blocks.category.settings.category.label",
+          "default": {
+            "display_name": "t:sections.category_collection.blocks.category.settings.category.default",
+            "handle": ""
+          }
+        },
+        {
+          "type": "image_picker",
+          "id": "category_image",
+          "label": "t:sections.category_collection.blocks.category.settings.image.label",
+          "default": {
+            "url": "",
+            "enable_customisation": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "category-3",
+      "name": "t:sections.category_collection.blocks.category.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.category_collection.blocks.category.title"
+        },
+        {
+          "type": "category",
+          "id": "category_landing_pg_url",
+          "label": "t:sections.category_collection.blocks.category.settings.category.label",
+          "default": {
+            "display_name": "t:sections.category_collection.blocks.category.settings.category.default",
+            "handle": ""
+          }
+        },
+        {
+          "type": "image_picker",
+          "id": "category_image",
+          "label": "t:sections.category_collection.blocks.category.settings.image.label",
+          "default": {
+            "url": "",
+            "enable_customisation": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "category-4",
+      "name": "t:sections.category_collection.blocks.category.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.category_collection.blocks.category.title"
+        },
+        {
+          "type": "category",
+          "id": "category_landing_pg_url",
+          "label": "t:sections.category_collection.blocks.category.settings.category.label",
+          "default": {
+            "display_name": "t:sections.category_collection.blocks.category.settings.category.default",
+            "handle": ""
+          }
+        },
+        {
+          "type": "image_picker",
+          "id": "category_image",
+          "label": "t:sections.category_collection.blocks.category.settings.image.label",
+          "default": {
+            "url": "",
+            "enable_customisation": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "category-5",
+      "name": "t:sections.category_collection.blocks.category.name",
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.category_collection.blocks.category.title"
+        },
+        {
+          "type": "category",
+          "id": "category_landing_pg_url",
+          "label": "t:sections.category_collection.blocks.category.settings.category.label",
+          "default": {
+            "display_name": "t:sections.category_collection.blocks.category.settings.category.default",
+            "handle": ""
+          }
+        },
+        {
+          "type": "image_picker",
+          "id": "category_image",
+          "label": "t:sections.category_collection.blocks.category.settings.image.label",
+          "default": {
+            "url": "",
+            "enable_customisation": true
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.category_collection.presets.style_1.name",
+      "settings": {
+        "is_show_category": true,
+        "grid_style": {
+          "display_name": "t:sections.category_collection.settings.grid_style.option__1.label",
+          "value": "style-1"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Shop by Categories",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 72,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "category-1": {
+          "type": "category-1",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-2": {
+          "type": "category-2",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-3": {
+          "type": "category-3",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-4": {
+          "type": "category-4",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-5": {
+          "type": "category-5",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "category-1",
+        "category-2",
+        "category-3",
+        "category-4",
+        "category-5"
+      ]
+    },
+    {
+      "name": "t:sections.category_collection.presets.style_2.name",
+      "settings": {
+        "is_show_category": true,
+        "grid_style": {
+          "display_name": "t:sections.category_collection.settings.grid_style.option__2.label",
+          "value": "style-2"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Shop by Categories",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 72,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "category-1": {
+          "type": "category-1",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-2": {
+          "type": "category-2",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-3": {
+          "type": "category-3",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-4": {
+          "type": "category-4",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-5": {
+          "type": "category-5",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "category-1",
+        "category-2",
+        "category-3",
+        "category-4",
+        "category-5"
+      ]
+    },
+    {
+      "name": "t:sections.category_collection.presets.style_3.name",
+      "settings": {
+        "is_show_category": true,
+        "grid_style": {
+          "display_name": "t:sections.category_collection.settings.grid_style.option__3.label",
+          "value": "style-3"
+        },
+        "desktop_top_padding": 5,
+        "desktop_bottom_padding": 5,
+        "mobile_top_padding": 3,
+        "mobile_bottom_padding": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Shop by Categories",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 72,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "category-1": {
+          "type": "category-1",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-2": {
+          "type": "category-2",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-3": {
+          "type": "category-3",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-4": {
+          "type": "category-4",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        },
+        "category-5": {
+          "type": "category-5",
+          "settings": {
+            "category_landing_pg_url": {
+              "display_name": "",
+              "handle": ""
+            }
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "category-1",
+        "category-2",
+        "category-3",
+        "category-4",
+        "category-5"
+      ]
+    }
+  ]
+}
+{% endschema %}

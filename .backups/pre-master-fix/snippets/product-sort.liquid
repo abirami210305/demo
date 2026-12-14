@@ -1,0 +1,32 @@
+<product-sort param-name="{{ category.sort.param_name }}">
+
+  {% assign sort = category.sort %}
+
+  <div data-zc-theme-sort-container class="flex items-center text-sm md:w-auto md:order-last md:p-0 relative">
+    <div class="flex">
+      <drop-down>
+        <button type="button" class="flex justify-center items-center border border-color px-4 py-2 ml-4 min-w-24 gap-3 rounded-full" data-zc-theme-dropdown-button
+          aria-haspopup="listbox" aria-expanded="false" aria-label="{{ sort.name }}">
+          <span>{{ sort.name }}</span>
+          <span class="hidden lg:inline"> : </span>
+          {% if sort.selected_option != null %}
+            <span class="dropdown-label hidden lg:inline" data-zc-theme-dropdown-label>{{ sort.selected_option.name }}</span>
+          {% else %}
+            <span class="dropdown-label hidden lg:inline" data-zc-theme-dropdown-label>{{ sort.default_option.name }}</span>
+          {% endif %}
+          <span class="dropdown-toggler transform transition-transform duration-300 ease-in-out h-3 w-3 hidden lg:flex justify-center items-center" data-zc-theme-dropdown-toggler>{% render 'icon-down-arrow'%}</span>
+        </button>
+        <ul role="listbox" aria-label="{{ sort.name }} options"
+          class="bg-white z-50 absolute leading-relaxed top-12 right-0 p-4 min-w-60 mt-1 hidden border border-color rounded-xl" data-zc-theme-dropdown-menu>
+          {% for option in sort.options %}
+            <li tabindex="0" role="option"
+              class="px-3 py-2 my-1 cursor-pointer hover:text-[#7C5637] focus:text-[#7C5637] focus:outline-none focus-visible:bg-slate-100 text-[#505050]"
+              value="{{option.value}}">
+              {{ option.name }}
+            </li>
+          {% endfor %}
+        </ul>
+      </drop-down>
+    </div>
+  </div>
+</product-sort>

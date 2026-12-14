@@ -1,0 +1,75 @@
+{% liquid
+  assign row_product = searchProduct | default: perProduct
+  assign product_image_object = row_product.featuredImage | default: row_product.cover_media
+  assign product_image = row_product.featuredImage.url | default: row_product.cover_media.url
+  assign product_link = pageinfo.origin | append: row_product.url
+  assign variant = row_product.initial_variant
+  assign product_price = row_product.price_min_formatted
+  assign product_price_raw = row_product.price_min
+  if variant
+    assign product_price = variant.price_formatted
+    assign product_price_raw = variant.price
+  endif
+  assign has_discount = false
+  if variant and variant.label_price > variant.price
+    assign has_discount = true
+  endif
+  assign hide_price = variant.channel_preferences.hide_price
+
+  if product_image == blank or product_image == '' or product_image == '?'
+    assign image_url = 'no-image-648470868736026.webp' | asset_url
+    assign product_image_object = ''
+  elsif product_image contains '?'
+    assign image_url = product_image | append: '&width=112&height=112'
+  else
+    assign image_url = product_image | append: '?width=112&height=112'
+  endif
+%}
+
+<li
+  class="group"
+  data-zc-theme-search-product-row
+  data-zc-theme-product-card
+  data-zc-product-id="{{ row_product.id }}"
+  data-zs-product-id="{{ row_product.id }}"
+  {% if variant %}data-zc-variant-id="{{ variant.id }}" data-zs-variant-id="{{ variant.id }}"{% endif %}
+>
+  <a
+    href="{{ product_link }}"
+    class="search-result-row-link body-text-color flex min-w-0 items-center gap-4 rounded-lg px-2 py-2 no-underline transition-colors duration-200 hover:bg-[color:var(--color-background-alt,#f3f3f3)] focus-visible:bg-[color:var(--color-background-alt,#f3f3f3)] focus-visible:outline-none"
+  >
+    <span class="h-14 w-14 shrink-0 overflow-hidden rounded border border-[#CCCCCC]">
+      <picture class="block h-full w-full">
+        {% if product_image_object != blank %}
+          {% render 'image-resolutions', firstImage: product_image_object %}
+        {% endif %}
+        <img
+          src="{{ image_url }}"
+          alt="{{ row_product.title | escape }}"
+          class="h-full w-auto min-w-full object-cover object-center"
+          loading="lazy"
+          height="56"
+          decoding="async">
+      </picture>
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span class="body-text-color truncate text-sm font-semibold leading-[15px]">{{ row_product.title | escape }}</span>
+      {% if product_price != blank and hide_price != true %}
+        <span class="flex flex-row flex-wrap items-center gap-2" data-zs-pricing-container>
+          <span data-zs-pricings data-zs-variant-id="{% if variant %}{{ variant.id }}{% else %}-1{% endif %}" class="flex flex-row flex-wrap items-center gap-2">
+            {% if has_discount %}
+              <s
+                class="body-text-color truncate text-xs font-normal leading-[15px] opacity-60"
+                data-zs-label-price="{{ variant.label_price }}"
+              >{{ variant.label_price_formatted }}</s>
+            {% endif %}
+            <span
+              class="body-text-color truncate text-xs font-normal leading-[15px]"
+              data-zs-selling-price="{{ product_price_raw }}"
+            >{{ product_price }}</span>
+          </span>
+        </span>
+      {% endif %}
+    </span>
+  </a>
+</li>

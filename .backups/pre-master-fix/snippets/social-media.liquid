@@ -1,0 +1,156 @@
+{% liquid
+  assign social_media_context = context | default: 'sidebar'
+  assign social_media_link_class = link_class
+  assign social_media_icon_size_input = icon_size
+  assign social_media_variant_input = variant
+  assign platform = socialMedia.name
+
+  if social_media_context == 'dropdown'
+    assign social_media_variant = 'outline'
+    assign social_media_icon_size = social_media_icon_size_input | default: 20
+    assign icon_shell_class = 'social-media-icon social-media-icon--dropdown'
+  else
+    assign social_media_variant = social_media_variant_input | default: 'brand'
+    assign social_media_icon_size = social_media_icon_size_input | default: 24
+    assign icon_shell_class = 'social-media-icon social-media-icon--sidebar'
+  endif
+
+  if social_media_icon_size == 20
+    assign icon_box_class = 'h-5 w-5'
+  else
+    assign icon_box_class = 'h-6 w-6'
+  endif
+
+  case platform
+    when 'FaceBook', 'Facebook'
+      assign aria_label = 'social_media.facebook' | t
+    when 'Instagram'
+      assign aria_label = 'social_media.instagram' | t
+    when 'Twitter', 'X'
+      assign aria_label = 'social_media.x' | t
+    when 'WhatsApp'
+      assign aria_label = 'social_media.whatsapp' | t
+    when 'Telegram'
+      assign aria_label = 'social_media.telegram' | t
+    when 'Pinterest'
+      assign aria_label = 'social_media.pinterest' | t
+    when 'LinkedIn'
+      assign aria_label = 'social_media.linkedin' | t
+    when 'Medium'
+      assign aria_label = 'social_media.medium' | t
+    when 'Viber'
+      assign aria_label = 'social_media.viber' | t
+    when 'Snapchat'
+      assign aria_label = 'social_media.snapchat' | t
+    when 'Skype'
+      assign aria_label = 'social_media.skype' | t
+    when 'Vimeo'
+      assign aria_label = 'social_media.vimeo' | t
+    when 'Messenger'
+      assign aria_label = 'social_media.messenger' | t
+    when 'Quora'
+      assign aria_label = 'social_media.quora' | t
+    when 'Flickr'
+      assign aria_label = 'social_media.flickr' | t
+    when 'TikTok'
+      assign aria_label = 'social_media.tiktok' | t
+    when 'YouTube', 'Youtube'
+      assign aria_label = 'social_media.youtube' | t
+    when 'Website'
+      assign aria_label = 'social_media.website' | t
+    when 'RSS'
+      assign aria_label = 'social_media.rss' | t
+    when 'Reddit'
+      assign aria_label = 'social_media.reddit' | t
+    when 'Email'
+      assign aria_label = 'social_media.email' | t
+    else
+      assign aria_label = blank
+  endcase
+%}
+
+{% if aria_label != blank %}
+  {% if platform == 'Email' %}
+    {% assign social_href = socialMedia.link | prepend: 'mailto:' %}
+  {% else %}
+    {% assign social_href = socialMedia.link %}
+  {% endif %}
+
+  <a
+    href="{{ social_href }}"
+    {% unless platform == 'Email' %}
+      target="_blank"
+      rel="noopener noreferrer"
+    {% endunless %}
+    aria-label="{{ aria_label }}"
+    class="social-media-link inline-flex shrink-0 items-center justify-center {{ social_media_link_class }}"
+  >
+    <span
+      class="{{ icon_shell_class }} inline-flex {{ icon_box_class }} shrink-0 items-center justify-center"
+      aria-hidden="true"
+    >
+      <span class="social-media-icon__glyph flex size-full items-center justify-center">
+        {% case platform %}
+          {% when 'Instagram' %}
+            {% if social_media_variant == 'outline' %}
+              {% render 'icon-instagram-outline' %}
+            {% else %}
+              {% render 'icon-instagram' %}
+            {% endif %}
+          {% when 'FaceBook', 'Facebook' %}
+            {% if social_media_variant == 'outline' %}
+              {% render 'icon-facebook-outline' %}
+            {% else %}
+              {% render 'icon-facebook' %}
+            {% endif %}
+          {% when 'Twitter', 'X' %}
+            {% if social_media_variant == 'outline' %}
+              {% render 'icon-x-outline' %}
+            {% else %}
+              {% render 'icon-x' %}
+            {% endif %}
+          {% when 'LinkedIn' %}
+            {% if social_media_variant == 'outline' %}
+              {% render 'icon-linkedin-outline' %}
+            {% else %}
+              {% render 'icon-linkedin' %}
+            {% endif %}
+          {% when 'WhatsApp' %}
+            {% render 'icon-whatsapp' %}
+          {% when 'Telegram' %}
+            {% render 'icon-telegram' %}
+          {% when 'Pinterest' %}
+            {% render 'icon-pinterest' %}
+          {% when 'Medium' %}
+            {% render 'icon-medium' %}
+          {% when 'Vimeo' %}
+            {% render 'icon-vimeo' %}
+          {% when 'TikTok' %}
+            {% render 'icon-tiktok' %}
+          {% when 'Reddit' %}
+            {% render 'icon-reddit' %}
+          {% when 'Quora' %}
+            {% render 'icon-quora' %}
+          {% when 'YouTube', 'Youtube' %}
+            {% render 'icon-youtube' %}
+          {% when 'RSS' %}
+            {% render 'icon-rssfeed' %}
+          {% when 'Messenger' %}
+            {% render 'icon-messenger' %}
+          {% when 'Flickr' %}
+            {% render 'icon-flickr' %}
+          {% when 'Website' %}
+            {% render 'icon-globe' %}
+          {% when 'Email' %}
+            {% render 'icon-mail' %}
+          {% when 'Viber' %}
+            {% render 'icon-viber' %}
+          {% when 'Snapchat' %}
+            {% render 'icon-snapchat' %}
+          {% when 'Skype' %}
+            {% render 'icon-skype' %}
+        {% endcase %}
+      </span>
+    </span>
+  </a>
+{% endif %}

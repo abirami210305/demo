@@ -31,14 +31,16 @@
 {% assign patient_info_url = patient_info_url | strip %}
 
 {% capture distributors_url %}
-  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/page/distributors' %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/pages/distributors' %}
 {% endcapture %}
 {% assign distributors_url = distributors_url | strip %}
 
 {% liquid
   assign use_zoho_menu = false
-  if nav_source == 'zoho_menu' and menubarlist != blank and menubarlist.size > 0
-    assign use_zoho_menu = true
+  if menubarlist != blank and menubarlist.size > 0
+    if nav_source == 'zoho_menu' or nav_source == blank or nav_source == null
+      assign use_zoho_menu = true
+    endif
   endif
 %}
 <div class="iahe-topnav" data-zc-theme-menubar role="navigation" aria-label="Main navigation">
@@ -154,9 +156,28 @@
         </div>
       {% else %}
         {% if is_placeholder %}
-          <a href="/">{{ menu.name | escape }}</a>
+          <a href="/" class="iahe-nav-home" aria-label="Home" title="Home">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/>
+              <path d="m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z"/>
+            </svg>
+          </a>
         {% else %}
-          <a href="{{ menu_url }}"{% if menu_url == '/' %} class="iahe-nav-home" aria-label="Home"{% endif %}{% if is_external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ menu.name | escape }}</a>
+          <a href="{{ menu_url }}"{% if menu_url == '/' %} class="iahe-nav-home" aria-label="Home"{% endif %}{% if is_external %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            {% if menu_name_lower == 'home' %}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/>
+                <path d="m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z"/>
+              </svg>
+            {% elsif menu_name_lower == 'account' or menu_name_lower == 'my account' %}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" aria-label="Account">
+                <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+              </svg>
+              <span aria-hidden="true">&#9662;</span>
+            {% else %}
+              {{ menu.name | escape }}
+            {% endif %}
+          </a>
         {% endif %}
       {% endif %}
     {% endfor %}
@@ -180,8 +201,28 @@
       <button type="button" class="iahe-nav-trigger" data-zc-theme-dropdown-toggle aria-expanded="false" aria-haspopup="true">
         Products <span aria-hidden="true">&#9662;</span>
       </button>
-      <div class="iahe-nav-dropdown" data-zc-theme-menu-dropdown>
+      <div class="iahe-nav-dropdown" data-zc-theme-menu-dropdown style="min-width:275px;">
         <a href="{{ all_products_url }}">All Products</a>
+        <a href="{{ categories['new-releases'].url | default: '/categories/new-releases' }}">New Releases</a>
+        <a href="{{ categories['audio-and-visual'].url | default: '/categories/audio-and-visual' }}">Audio and Visual</a>
+        <a href="{{ categories['online_videos'].url | default: '/categories/online_videos' }}">Audio and Visual - Online Videos</a>
+        <a href="{{ categories['books'].url | default: '/categories/books' }}">Books</a>
+        <a href="{{ categories['ebooks'].url | default: '/categories/ebooks' }}">EBooks</a>
+        <a href="{{ categories['textbooks'].url | default: '/categories/textbooks' }}">Textbooks</a>
+        <a href="{{ categories['starter-kits-and-package-sets'].url | default: '/categories/starter-kits-and-package-sets' }}">Starter Kits and Package Sets</a>
+        <a href="{{ categories['anatomical_models'].url | default: '/categories/anatomical_models' }}">Anatomical Models</a>
+        <a href="{{ categories['charts'].url | default: '/categories/charts' }}">Charts and Posters</a>
+        <a href="{{ categories['consumer-information-brochures'].url | default: '/categories/consumer-information-brochures' }}">Consumer Information/Brochures</a>
+        <a href="{{ categories['health-and-wellness'].url | default: '/categories/health-and-wellness' }}">Health and Wellness</a>
+        <a href="{{ categories['trifold-reference-charts'].url | default: '/categories/trifold-reference-charts' }}">Trifold Reference Charts</a>
+        <a href="{{ categories['learning-tools'].url | default: '/categories/learning-tools' }}">Learning Tools</a>
+        <a href="{{ categories['craniosacral-therapy-products'].url | default: '/categories/craniosacral-therapy-products' }}">CranioSacral Therapy Products</a>
+        <a href="{{ categories['visceral-manipulation-products'].url | default: '/categories/visceral-manipulation-products' }}">Visceral Manipulation Products</a>
+        <a href="{{ categories['neural-manipulation-products'].url | default: '/categories/neural-manipulation-products' }}">Neural Manipulation Products</a>
+        <a href="{{ categories['new-manual-articular-approach-products'].url | default: '/categories/new-manual-articular-approach-products' }}">New Manual Articular Approach Products</a>
+        <a href="{{ categories['fascia-and-lymph-products'].url | default: '/categories/fascia-and-lymph-products' }}">Fascia and Lymph Products</a>
+        <a href="{{ categories['sale-items'].url | default: '/categories/sale-items' }}">*SALE ITEMS</a>
+        <a href="{{ categories['viewing-online-videos'].url | default: '/page/viewing-online-videos' }}">Viewing Online Videos</a>
         <a href="{{ distributors_url }}">Distributors</a>
       </div>
     </div>

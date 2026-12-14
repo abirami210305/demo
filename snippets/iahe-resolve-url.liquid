@@ -203,9 +203,9 @@
     elsif target_lower == 'patient-info'
       assign resolved = '/page/patient-info'
     elsif target_lower == 'distributors'
-      assign resolved = '/page/distributors'
+      assign resolved = '/pages/distributors'
     elsif target_lower == 'core-paks' or target_lower == 'core-pak'
-      assign resolved = '/page/core-paks'
+      assign resolved = '/pages/core-paks'
     elsif target_lower != ''
       assign resolved = '/categories/' | append: target_lower
     else
@@ -218,13 +218,15 @@
       if resolved contains '//'
         # normalized
       else
+        assign first_char = resolved | slice: 0, 1
         assign r_starts_slash = false
-        if resolved | slice: 0, 1 == '/'
+        if first_char == '/'
           assign r_starts_slash = true
         endif
 
+        assign last_char = storefrontRootUrl | slice: -1, 1
         assign base_ends_slash = false
-        if storefrontRootUrl | slice: -1, 1 == '/'
+        if last_char == '/'
           assign base_ends_slash = true
         endif
 

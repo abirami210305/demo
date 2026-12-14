@@ -8,17 +8,29 @@ async function refreshCartCount() {
 		}
 		const contentType = cartResponse.headers.get('content-type') || '';
 		if (!contentType.includes('application/json')) {
-			return;
+			return null;
 		}
 
 		const cartData = await cartResponse.json();
-		const cartCount = cartData.item_count || 0;
+		const cartCount = Number(cartData?.item_count) || 0;
 
 		document.querySelectorAll('[data-zc-cart-count]').forEach((cartCountEl) => {
 			cartCountEl.textContent = cartCount;
 			cartCountEl.classList.toggle('hidden', cartCount <= 0);
 		});
+
+		document.querySelectorAll('[data-zc-sidebar-cart-summary]').forEach((summaryEl) => {
+			if (cartCount > 0) {
+				const totalLabel = cartData.total_price_formatted ? ` (${cartData.total_price_formatted})` : '';
+				summaryEl.textContent = `> ${cartCount} item${cartCount > 1 ? 's' : ''} in Cart${totalLabel}`;
+			} else {
+				summaryEl.textContent = '> Your Cart is Empty';
+			}
+		});
+
+		return cartData;
 	} catch (error) {
+		return null;
 	}
 }
 
@@ -588,16 +600,11 @@ async function refreshQuoteCount() {
 	    }
 
 	    async getCartCall() {
-	        const accountsEnabled = this.getAttribute('data-zc-customer-accounts-enabled') === 'true';
-	        if (!accountsEnabled) {
-	            await refreshCartCount();
-	            return;
-	        }
-	        if (!this.portalUserSignedIn) {
-	            return;
-	        }
 	        await refreshCartCount();
-	        await refreshQuoteCount();
+	        const accountsEnabled = this.getAttribute('data-zc-customer-accounts-enabled') === 'true';
+	        if (accountsEnabled && this.portalUserSignedIn) {
+	            await refreshQuoteCount();
+	        }
 	    }
 
 	    async fetchCurrentUser() {

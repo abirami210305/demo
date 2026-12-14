@@ -1,0 +1,107 @@
+{% liquid
+  assign block_settings = block.settings
+  assign background_color = block_settings.background_color | default: '#7C5637'
+  assign text_color = block_settings.text_color | default: '#FFFFFF'
+  assign separator_color = block_settings.separator_color | default: '#FFFFFF'
+  assign marquee_direction = block_settings.marquee_direction.value | default: block_settings.marquee_direction | default: 'left'
+  assign marquee_duration = block_settings.marquee_duration | default: 25
+  assign show_separator = block_settings.show_separator
+  if show_separator == nil
+    assign show_separator = true
+  endif
+
+  assign text_item_count = 0
+  for child_block in block.blocks
+    if child_block.type == 'zc_theme__marquee-text'
+      if child_block.settings.content != blank
+        assign text_item_count = text_item_count | plus: 1
+      endif
+    endif
+  endfor
+%}
+
+{% style %}
+  #marqueeBanner-{{ block.id }} {
+    background-color: {{ background_color }};
+    color: {{ text_color }};
+    min-height: 112px;
+  }
+
+  #marqueeBanner-{{ block.id }} .marquee-banner-track {
+    animation: marquee-banner-{{ block.id }} {{ marquee_duration }}s linear infinite;
+  }
+
+  {% if marquee_direction == 'right' %}
+  #marqueeBanner-{{ block.id }} .marquee-banner-track {
+    animation-direction: reverse;
+  }
+  {% endif %}
+
+  #marqueeBanner-{{ block.id }} .marquee-banner-separator {
+    background-color: {{ separator_color }};
+  }
+
+  @keyframes marquee-banner-{{ block.id }} {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #marqueeBanner-{{ block.id }} .marquee-banner-track {
+      animation: none;
+    }
+  }
+{% endstyle %}
+
+<div
+  id="marqueeBanner-{{ block.id }}"
+  class="marquee-banner relative w-full overflow-hidden"
+  {{ block.zcommerce_attributes }}
+  role="region"
+  aria-label="{{ 'blocks.marquee_banner.aria_label' | t | escape }}"
+>
+  <div class="marquee-banner-track flex w-max items-center py-8" aria-hidden="true">
+    {% for group_index in (1..2) %}
+      <div class="marquee-banner-group flex shrink-0 items-center gap-6 pr-6 md:gap-8 md:pr-8">
+        {% if text_item_count > 0 %}
+          {% for child_block in block.blocks %}
+            {% if child_block.type == 'zc_theme__marquee-text' %}
+              {% if child_block.settings.content != blank %}
+                {% render 'marquee-text', block: child_block %}
+                {% if show_separator %}
+                  <span class="marquee-banner-separator inline-block h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for i in (1..3) %}
+            <p class="marquee-text-item m-0 whitespace-nowrap text-base font-medium leading-6 tracking-normal">
+              {% if i == 1 %}
+                {{ 'blocks.marquee_banner.dummy_text_1' | t }}
+              {% elsif i == 2 %}
+                {{ 'blocks.marquee_banner.dummy_text_2' | t }}
+              {% else %}
+                {{ 'blocks.marquee_banner.dummy_text_3' | t }}
+              {% endif %}
+            </p>
+            {% if show_separator %}
+              <span class="marquee-banner-separator inline-block h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if text_item_count > 0 %}
+    <div class="sr-only">
+      {% for child_block in block.blocks %}
+        {% if child_block.type == 'zc_theme__marquee-text' %}
+          {% if child_block.settings.content != blank %}
+            <p>{{ child_block.settings.content | escape }}</p>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

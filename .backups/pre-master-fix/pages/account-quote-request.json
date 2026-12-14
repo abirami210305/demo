@@ -1,0 +1,12 @@
+{
+  "layout": "accounts",
+  "sections": {
+    "account-tab": {
+      "type": "account-tab-navigation"
+    },
+    "quote-request": {
+      "type": "account-quote-request"
+    }
+  },
+  "order": ["account-tab", "quote-request"]
+}

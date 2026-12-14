@@ -1,0 +1,469 @@
+<script src="{{ "product-scroll-effect-584114232939264.js" | asset_url }}" defer></script>
+<script type="module" src="{{"add-to-cart-754294724053178.js" | asset_url}}" defer></script>
+<script src="{{"quantity-counter-750955858487466.js" | asset_url}}" defer></script>
+{% liquid
+  assign portal_enabled = store.customer_portal.enabled
+  assign wishlist_enabled = false
+  if portal_enabled and store.preferences.is_wishlist_enabled
+    assign wishlist_enabled = true
+  endif
+  assign quotes_enabled = false
+  if portal_enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront
+    assign quotes_enabled = true
+  endif
+%}
+{% if quotes_enabled %}
+<script type="module" src="{{"request-quote-81873618054835.js" | asset_url}}" defer></script>
+{% endif %}
+{% if wishlist_enabled %}
+<script type="module" src="{{ "product-wishlist-846116174922664.js" | asset_url }}" defer></script>
+{% endif %}
+
+
+{% liquid assign section_settings = section.settings
+    assign total_products = section_settings.collections.products | size
+    assign product_collection_id = section_settings.collections.id
+%}
+
+{% render 'status-message', isQuickView: false %}
+
+<product-scroll-effect
+  class="flex justify-center"
+  data-zc-theme-scroll-to-fade-in
+  {% if product_collection_id != blank %}
+    data-zc-collection-id="{{ product_collection_id }}"
+    data-zs-collection-id="{{ product_collection_id }}"
+  {% endif %}
+>
+    <div class="w-[90%] page-max-width mx-auto relative my-14 md:mt-[{{ section_settings.desktop_top_margin }}rem] md:mb-[{{ section_settings.desktop_bottom_margin }}rem] mt-[{{ section_settings.mobile_top_margin }}rem] mb-[{{ section_settings.mobile_bottom_margin }}rem]">
+        <div class="flex flex-row justify-between items-center font-semibold mb-14">
+            <div class="flex flex-row w-full {% if section_settings.content_alignment.value =="left" %} justify-start {% else %} justify-center {% endif %}">
+                {% if section_settings.collections.products.size > 0 %}
+                    {% for block in section.blocks %}
+                        {% unless block.type == 'zc_theme__button' %}
+                            {% render block %}
+                        {% endunless %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div class="flex-row justify-between hidden {% if section_settings.desktop_scrolling_type.value =="buttons" %} md:flex {% else %} md:hidden {% endif %}">
+                <button type="button" data-zc-theme-left-arrow aria-label="{{ 'product-collection.scroll_left' | t }}"
+                    disabled aria-disabled="true"
+                    class="blur-arrow cursor-pointer text-base text-black hover:text-white lg:text-3xl border-2 border-color rounded-full p-2 mx-1 btn-primary-hover transition-colors duration-300 disabled:cursor-not-allowed">
+                    {% render 'icon-dark-left-arrow' %}
+                </button>
+                <button type="button" data-zc-theme-right-arrow aria-label="{{ 'product-collection.scroll_right' | t }}"
+                    class="cursor-pointer text-base text-black hover:text-white lg:text-3xl border-2 border-color rounded-full p-2 mx-1 btn-primary-hover transition-colors duration-300 disabled:cursor-not-allowed">
+                    {% render 'icon-dark-right-arrow' %}
+                </button>
+            </div>
+        </div>
+        
+        {% if wishlist_enabled %}
+        <product-wishlist data-zc-theme-scroll-product-list class="mb-4 flex grid-spacing overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory mobile-custom-scrollbar pb-3 {% if section_settings.desktop_scrolling_type.value =="scrollbar" %} desktop-custom-scrollbar pb-3 {% else %} desktop-hide-scrollbar {% endif %}">
+        {% else %}
+        <div data-zc-theme-scroll-product-list class="mb-4 flex grid-spacing overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory mobile-custom-scrollbar pb-3 {% if section_settings.desktop_scrolling_type.value =="scrollbar" %} desktop-custom-scrollbar pb-3 {% else %} desktop-hide-scrollbar {% endif %}">
+        {% endif %}
+            {% for perProduct in section_settings.collections.products limit: section_settings.max_product_card %}
+                {% render "products", perProduct: perProduct %}
+            {% endfor %}
+        {% if wishlist_enabled %}
+        </product-wishlist>
+        {% else %}
+        </div>
+        {% endif %}
+        {% if section_settings.max_product_card != 0 and total_products > section_settings.max_product_card or total_products == 20 %}
+            <div class="flex mt-8 justify-center my-3">
+                {% render_blocks type: "zc_theme__button" %}
+            </div>
+        {% endif %}
+
+        {% if total_products == 0 or section_settings.max_product_card == 0 %}
+            <div class="flex justify-center items-center">
+                <p>There are no products in this collection.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</product-scroll-effect>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.product_collection.name",
+  "tag": "section",
+  "class": "section",
+  "category": "Product Collection",
+  "available_in": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.product_collection.title.collection_list"
+    },
+    {
+      "type": "collection",
+      "id": "collections",
+      "label": "t:sections.product_collection.settings.collections.label",
+      "default": {
+        "display_name": "t:sections.product_collection.settings.collections.default",
+        "handle": "all-products"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_collection.title.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "options": [
+        {
+          "label": "t:sections.product_collection.settings.content_alignment.option__1.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.product_collection.settings.content_alignment.option__2.label",
+          "value": "center"
+        }
+      ],
+      "label": "t:sections.product_collection.settings.content_alignment.label",
+      "default": {
+        "display_name": "t:sections.product_collection.settings.content_alignment.default",
+        "value": "left"
+      }
+    },
+    {
+      "type": "range",
+      "id": "max_product_card",
+      "label": "t:sections.product_collection.settings.max_product_card.label",
+      "min": 0,
+      "max": 20,
+      "step": 5,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_collection.title.scrolling_style"
+    },
+    {
+      "type": "select",
+      "id": "desktop_scrolling_type",
+      "options": [
+        {
+          "label": "t:sections.product_collection.settings.desktop_scrolling_type.option__1.label",
+          "value": "scrollbar"
+        },
+        {
+          "label": "t:sections.product_collection.settings.desktop_scrolling_type.option__2.label",
+          "value": "buttons"
+        }
+      ],
+      "label": "t:sections.product_collection.settings.desktop_scrolling_type.label",
+      "default": {
+        "display_name": "t:sections.product_collection.settings.desktop_scrolling_type.default",
+        "value": "buttons"
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_collection.section_alignment_title",
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_top_margin",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_collection.settings.section_margin.top_margin.label",
+      "default": 5,
+      "meta": "desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_bottom_margin",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_collection.settings.section_margin.bottom_margin.label",
+      "default": 5,
+      "meta": "desktop"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product_collection.section_alignment_title",
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_top_margin",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_collection.settings.section_margin.top_margin.label",
+      "default": 3,
+      "meta": "mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bottom_margin",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "rem",
+      "label": "t:sections.product_collection.settings.section_margin.bottom_margin.label",
+      "default": 3,
+      "meta": "mobile"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    },
+    {
+      "type": "zc_theme__media",
+      "name": "t:blocks.media.name"
+    },
+    {
+      "type": "zc_theme__accordion",
+      "name": "t:blocks.accordion.name"
+    },
+    {
+      "type": "zc_theme__media-with-text",
+      "name": "t:blocks.media_with_text.name"
+    },
+    {
+      "type": "zc_theme__icon-with-text",
+      "name": "t:blocks.icon_with_text.name"
+    },
+    {
+      "type": "zc_theme__content-tabs",
+      "name": "t:blocks.content_tabs.name"
+    },
+    {
+      "type": "zc_theme__split-content-carousel",
+      "name": "t:blocks.split_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__overlay-content-carousel",
+      "name": "t:blocks.overlay_content_carousel.name"
+    },
+    {
+      "type": "zc_theme__marquee-banner",
+      "name": "t:blocks.marquee_banner.name"
+    },
+    {
+      "type": "zc_theme__product-widget-carousel",
+      "name": "t:blocks.product_widget_carousel.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_collection.presets.scrollbar.name",
+      "settings": {
+        "collections": {
+          "display_name": "All Products",
+          "handle": "all-products"
+        },
+        "desktop_scrolling_type": {
+          "display_name": "t:sections.product_collection.settings.desktop_scrolling_type.option__1.label",
+          "value": "scrollbar"
+        },
+        "content_alignment": {
+          "display_name": "Left",
+          "value": "left"
+        },
+        "max_product_card": 5,
+        "desktop_top_margin": 5,
+        "desktop_bottom_margin": 5,
+        "mobile_top_margin": 3,
+        "mobile_bottom_margin": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Essential Care For Your Skin",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "button": {
+          "type": "zc_theme__button",
+          "settings": {
+            "button_label": "VIEW ALL",
+            "banner_pg_url": {
+              "display_name": "All Products",
+              "handle": "collections/all-products"
+            },
+            "select_button_style": {
+              "display_name": "Secondary",
+              "value": "secondary"
+            }
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "button"
+      ]
+    },
+    {
+      "name": "t:sections.product_collection.presets.buttons.name",
+      "settings": {
+        "collections": {
+          "display_name": "All Products",
+          "handle": "all-products"
+        },
+        "desktop_scrolling_type": {
+          "display_name": "t:sections.product_collection.settings.desktop_scrolling_type.option__2.label",
+          "value": "buttons"
+        },
+        "content_alignment": {
+          "display_name": "Left",
+          "value": "left"
+        },
+        "max_product_card": 5,
+        "desktop_top_margin": 5,
+        "desktop_bottom_margin": 5,
+        "mobile_top_margin": 3,
+        "mobile_bottom_margin": 3
+      },
+      "blocks": {
+        "heading": {
+          "type": "zc_theme__text",
+          "settings": {
+            "text": "Essential Care For Your Skin",
+            "select_font_family": {
+              "display_name": "Primary",
+              "value": "primary"
+            },
+            "select_text_color": {
+              "display_name": "Heading text color",
+              "value": "heading-text-color"
+            },
+            "desktop_text_size": 60,
+            "mobile_text_size": 48,
+            "width": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "width_mobile": {
+              "display_name": "Fit",
+              "value": "fit-content"
+            },
+            "max_width": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "max_width_mobile": {
+              "display_name": "None",
+              "value": "none"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "alignment_mobile": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding_block_start": 0,
+            "padding_block_end": 0,
+            "padding_inline_start": 0,
+            "padding_inline_end": 0,
+            "padding_block_start_mobile": 0,
+            "padding_block_end_mobile": 0,
+            "padding_inline_start_mobile": 0,
+            "padding_inline_end_mobile": 0
+          }
+        },
+        "button": {
+          "type": "zc_theme__button",
+          "settings": {
+            "button_label": "VIEW ALL",
+            "banner_pg_url": {
+              "display_name": "All Products",
+              "handle": "collections/all-products"
+            },
+            "select_button_style": {
+              "display_name": "Secondary",
+              "value": "secondary"
+            }
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "button"
+      ]
+    }
+  ]
+}
+{% endschema %}

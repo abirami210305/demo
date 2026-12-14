@@ -32,17 +32,21 @@
 
 {% liquid assign section_settings = section.settings
   assign template_mode = section_settings.template_mode.value | default: 'standard'
-  assign variant_id = product.initial_variant.id
+  assign resolved_pdp_variant = product.initial_variant | default: product.selected_or_first_available_variant
+  if resolved_pdp_variant == blank and product.variants.size > 0
+    assign resolved_pdp_variant = product.variants.first
+  endif
+  assign variant_id = resolved_pdp_variant.id
   assign product_id = product.id
   assign is_cart_popup = true
-  assign product_availability = product.initial_variant.available
+  assign product_availability = resolved_pdp_variant.available | default: product.available
   assign coupon_settings = store.preferences.coupon_settings
   assign show_coupons_on_product = true
   if coupon_settings != blank and coupon_settings.show_product_page == false
     assign show_coupons_on_product = false
   endif
   assign coupon_currency_symbol = currency.symbol | default: ''
-  assign channel_prefs = product.initial_variant.channel_preferences
+  assign channel_prefs = resolved_pdp_variant.channel_preferences
   assign hide_price = channel_prefs.hide_price
   assign hide_add_to_cart = channel_prefs.hide_add_to_cart
   assign show_add_to_quote = false
@@ -155,7 +159,7 @@
 
 {% render 'status-message' ,isQuickView: false %}
 
-{% if product.initial_variant == null %}
+{% if resolved_pdp_variant == blank or resolved_pdp_variant == null %}
   {% assign product_availability = product.available %}
 {% endif %}
 
@@ -174,17 +178,82 @@
   </div>
 
   <div class="iahe-breadcrumb">
+    {% liquid
+      assign pdp_root_label = 'Product List'
+      assign pdp_root_url = pdp_product_list_url
+      if effective_mode == 'workshop'
+        assign pdp_root_label = 'Workshops'
+        assign pdp_root_url = pdp_workshops_url
+      endif
+      assign prod_cat_id = product.category.id | default: '' | append: ''
+      assign prod_cat_handle = product.category.handle | default: '' | downcase
+      assign prod_cat_name = product.category.name | default: '' | downcase | strip
+      assign prod_cat_url = product.category.url | default: '' | strip
+      assign prod_title_clean = product.title | default: '' | downcase | strip
+      assign seen_crumb_keys = '|' | append: pdp_root_url | downcase | append: '|'
+      assign cat_already_rendered = false
+      if product.category != blank and product.category.name != blank
+        if prod_cat_url != '' and prod_cat_url == pdp_root_url
+          assign cat_already_rendered = true
+        elsif prod_cat_handle == 'product-list'
+          assign cat_already_rendered = true
+        elsif effective_mode == 'workshop' and prod_cat_handle == 'workshops'
+          assign cat_already_rendered = true
+        endif
+      endif
+    %}
     <nav class="flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
-      <a href="/">{{ 'common.home' | t }}</a>
+      <a href="{{ pdp_root_url }}">{{ pdp_root_label }}</a>
       {% if product.ancestor_categories.size > 0 %}
         {% for anc in product.ancestor_categories %}
-          <span>&gt;</span>
-          <a href="{{ anc.url }}">{{ anc.name | escape }}</a>
+          {% assign anc_name = anc.name | default: '' | strip %}
+          {% if anc_name != blank %}
+            {% assign anc_id = anc.id | default: '' | append: '' %}
+            {% assign anc_handle = anc.handle | default: '' | downcase %}
+            {% assign anc_name_l = anc_name | downcase %}
+            {% assign anc_url = anc.url | default: '' | strip %}
+            {% assign is_dup_root = false %}
+            {% if anc_handle == 'product-list' %}
+              {% assign is_dup_root = true %}
+            {% elsif effective_mode == 'workshop' and anc_handle == 'workshops' %}
+              {% assign is_dup_root = true %}
+            {% elsif effective_mode != 'workshop' and anc_handle == 'products' and prod_cat_handle != 'products' %}
+              {% assign is_dup_root = true %}
+            {% elsif anc_url != '' and anc_url == pdp_root_url %}
+              {% assign is_dup_root = true %}
+            {% endif %}
+            {% assign anc_key_token = '|' | append: anc_name_l | append: '|' %}
+            {% if is_dup_root == false and anc_name_l != prod_title_clean %}
+              {% unless seen_crumb_keys contains anc_key_token %}
+                <span>&gt;</span>
+                {% if anc_url != '' %}
+                  <a href="{{ anc_url }}">{{ anc_name | escape }}</a>
+                {% else %}
+                  <span>{{ anc_name | escape }}</span>
+                {% endif %}
+                {% assign seen_crumb_keys = seen_crumb_keys | append: anc_name_l | append: '|' %}
+                {% if prod_cat_id != '' and anc_id == prod_cat_id %}
+                  {% assign cat_already_rendered = true %}
+                {% elsif prod_cat_handle != '' and anc_handle == prod_cat_handle %}
+                  {% assign cat_already_rendered = true %}
+                {% elsif prod_cat_name != '' and anc_name_l == prod_cat_name %}
+                  {% assign cat_already_rendered = true %}
+                {% elsif prod_cat_url != '' and anc_url == prod_cat_url %}
+                  {% assign cat_already_rendered = true %}
+                {% endif %}
+              {% endunless %}
+            {% endif %}
+          {% endif %}
         {% endfor %}
       {% endif %}
-      {% if product.category != blank and product.category.name != blank %}
-        <span>&gt;</span>
-        <a href="{{ product.category.url | default: pdp_product_list_url }}">{{ product.category.name | escape }}</a>
+      {% if product.category != blank and product.category.name != blank and cat_already_rendered == false %}
+        {% assign cat_key_token = '|' | append: prod_cat_name | append: '|' %}
+        {% unless seen_crumb_keys contains cat_key_token %}
+          {% if prod_cat_name != prod_title_clean %}
+            <span>&gt;</span>
+            <a href="{{ product.category.url | default: pdp_root_url }}">{{ product.category.name | escape }}</a>
+          {% endif %}
+        {% endunless %}
       {% endif %}
       <span>&gt;</span>
       <span class="font-semibold text-gray-700 break-words">{{ product.title | escape }}</span>
@@ -313,18 +382,18 @@
               <span class="px-2.5 py-1 rounded font-bold uppercase tracking-wide bg-[#282954] text-white">
                 IAHE Seminar / Workshop
               </span>
-              {% if product.initial_variant.sku != blank %}
+              {% if resolved_pdp_variant.sku != blank %}
                 <span class="px-2.5 py-1 rounded font-semibold bg-gray-100 text-gray-700">
-                  Item Code: {{ product.initial_variant.sku | escape }}
+                  Item Code: {{ resolved_pdp_variant.sku | escape }}
                 </span>
               {% endif %}
               {% if hide_add_to_cart %}
                 <span class="px-2.5 py-1 rounded font-semibold bg-[#eef4fb] text-[#282954] border border-[#c6daf0]">
                   Satellite / Sponsor Registration
                 </span>
-              {% elsif product.initial_variant.is_stock_managed and product.initial_variant.available_stock > 0 %}
+              {% elsif resolved_pdp_variant.is_stock_managed and resolved_pdp_variant.available_stock > 0 %}
                 <span class="px-2.5 py-1 rounded font-semibold bg-green-100 text-green-800">
-                  {{ product.initial_variant.available_stock | round }} Seats Available
+                  {{ resolved_pdp_variant.available_stock | round }} Seats Available
                 </span>
               {% elsif product_availability %}
                 <span class="px-2.5 py-1 rounded font-semibold bg-green-100 text-green-800">
@@ -341,9 +410,9 @@
               <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-[#2e7d32] text-white">
                 Online Video Program
               </span>
-              {% if product.initial_variant.sku != blank %}
+              {% if resolved_pdp_variant.sku != blank %}
                 <span class="px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700">
-                  SKU: {{ product.initial_variant.sku | escape }}
+                  SKU: {{ resolved_pdp_variant.sku | escape }}
                 </span>
               {% endif %}
             </div>
@@ -368,7 +437,28 @@
               </div>
             {% endif %}
           {% endif %}
-          <p class="w-full text-sm tracking-[0.2px] leading-relaxed text-gray-700">{{ product.short_description }}</p>
+          {% liquid
+            assign clean_short_desc = product.short_description | default: '' | strip_html | strip_newlines | replace: '&nbsp;', ' ' | split: ' ' | join: ' ' | downcase
+            assign clean_full_desc = product.description | default: '' | strip_html | strip_newlines | replace: '&nbsp;', ' ' | split: ' ' | join: ' ' | downcase
+            assign show_top_short_desc = false
+            assign show_full_desc_block = false
+            if clean_short_desc != blank
+              assign show_top_short_desc = true
+            endif
+            if clean_full_desc != blank
+              assign show_full_desc_block = true
+            endif
+            if clean_short_desc != blank and clean_full_desc != blank
+              if clean_full_desc == clean_short_desc or clean_full_desc contains clean_short_desc
+                assign show_top_short_desc = false
+              elsif clean_short_desc contains clean_full_desc
+                assign show_full_desc_block = false
+              endif
+            endif
+          %}
+          {% if show_top_short_desc %}
+            <div class="w-full text-sm tracking-[0.2px] leading-relaxed text-gray-700">{{ product.short_description }}</div>
+          {% endif %}
           {% if effective_mode == 'video' %}
             <div class="p-3.5 rounded bg-[#f4f7fb] border border-[#d6e2f0] text-xs text-[#1F3864] leading-relaxed">
               <strong>Digital Video Access:</strong> Streaming instructions and access details are provided after order confirmation. Compatible with desktop, tablet, and mobile browsers.
@@ -376,7 +466,7 @@
           {% endif %}
           {% comment %} Displaying price, label price and discount {% endcomment %}
 
-          {% if product.review_count > 0 %}
+          {% if store.preferences.is_product_reviews_enabled == true and product.review_count > 0 %}
           <div class="flex gap-5 items-center" data-zc-theme-overall-ratings>
               <div class="flex gap-1">
                   {% for i in (1..5) %}
@@ -388,13 +478,24 @@
                       {% endif %}
                   {% endfor %}
               </div>
-              <p class="text-xs font-medium">{{ product.review_count }} Customer Reviews</p>
+              <p class="text-xs font-medium">
+                {{ product.review_count }}
+                {% if product.review_count == 1 %}
+                  {{ 'reviews_ratings.customer_review' | t | default: 'Customer Review' }}
+                {% else %}
+                  {{ 'reviews_ratings.customer_reviews' | t | default: 'Customer Reviews' }}
+                {% endif %}
+              </p>
           </div>
           {% endif %}
         </div>
         <div class="py-6{% if hide_price %} hidden{% endif %}" data-zc-theme-pdp-price-row{% if hide_price %} aria-hidden="true"{% endif %}>
           {% liquid
-            assign pdp_variant = product.initial_variant
+            assign pdp_variant = resolved_pdp_variant
+            assign pdp_display_price = pdp_variant.price_formatted
+            if pdp_display_price == blank and product.price_min_formatted != blank
+              assign pdp_display_price = product.price_min_formatted
+            endif
             assign pdp_has_discount = false
             if pdp_variant.label_price > pdp_variant.price and pdp_variant.label_price > 0
               assign pdp_has_discount = true
@@ -408,7 +509,7 @@
           %}
           <div class="flex items-center whitespace-nowrap gap-4" aria-live="polite" aria-atomic="true">
             <span class="{{ section_settings.mobile_product_price_size.value }} md:{{ section_settings.desktop_product_price_size.value }} font-medium" data-zc-theme-current-price>
-              {{- pdp_variant.price_formatted }}
+              {{- pdp_display_price }}
             </span>
             <span class="text-base md:text-2xl font-normal text-[#8E8E8E]{% unless pdp_has_discount %} hidden{% endunless %}" data-zc-theme-label-price {% unless pdp_has_discount %}aria-hidden="true"{% endunless %}>
               <s data-zc-theme-actual-price>
@@ -477,12 +578,14 @@
                 </div>
               {% endif %}
             {% when 'product-info' %}
-              {% liquid assign product_descp = product.description
-                assign block_setting = perBlock.settings
-              %}
-              <expand-options class="my-4" {{ perBlock.zcommerce_attributes }}>
-                {% render 'product-info', descp: product_descp, block_settings: block_setting %}
-              </expand-options>
+              {% if show_full_desc_block %}
+                {% liquid assign product_descp = product.description
+                  assign block_setting = perBlock.settings
+                %}
+                <expand-options class="my-4" {{ perBlock.zcommerce_attributes }}>
+                  {% render 'product-info', descp: product_descp, block_settings: block_setting %}
+                </expand-options>
+              {% endif %}
             {% when 'product-specifications' %}
               <expand-options {{ perBlock.zcommerce_attributes }}>
                 {% render 'product-specifications', product: product, block: perBlock %}

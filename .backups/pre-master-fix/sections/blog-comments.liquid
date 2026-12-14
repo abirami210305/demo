@@ -1,0 +1,104 @@
+<script type="module" src="{{ "blog-comments-391082023219621.js" | asset_url }}" defer></script>
+
+{% assign comment_list = comments.comments %}
+{% assign comments_pagination_data = comments.page_context %}
+{% assign comments_current_page = comments_pagination_data.current_page %}
+{% assign comments_total_pages = comments_pagination_data.total_pages %}
+{% assign comments_items_count = comments_pagination_data.items_count %}
+
+<div>
+
+    <div data-zc-theme-page-loader class="relative inset-0 flex items-center justify-center bg-opacity-60 z-10 h-[500px] hidden">
+        <div class="flex items-center">
+        <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
+        {% render "icon-page-loader" %}
+        </div>
+    </div>
+
+    <div data-zc-comments-container data-zc-theme-comments-wrapper>
+        <div class="primary-font border-b border-color">
+            <p class="text-[24px] md:text-[3.75rem] leading-none heading-text-color">{{ 'blog.comments' | t }} ({{ comments_items_count }})</p>
+        </div>
+
+        {% for comment in comment_list %}
+        <div class="py-3 border-b border-gray-300 flex flex-col gap-2" data-zc-comment-id="{{ comment.id }}">
+            <p>{{ comment.user_name }}</p>
+            <p class="text-sm">{{ comment.last_modified_time }}</p>
+            <p>{{ comment.content }}</p>
+
+            <div class="flex gap-4">
+            <button data-zc-theme-reply-btn data-zc-comment-id="{{ comment.id }}" class="heading-text-color">{{ "blog_comments.reply_btn" | t }}</button>
+
+                {% assign reply_count = comment.page_context.items_count | default: 0 | plus: 0 %}
+                <button data-zc-theme-view-replies-btn data-zc-comment-id="{{ comment.id }}" class="flex justify-center items-center gap-1.5 heading-text-color {% if reply_count == 0 %}hidden{% endif %}">
+                <span class="transition-transform duration-500 ease-in-out">
+                    {% render 'icon-arrowdown-black' %}
+                </span>
+                <span data-zc-replies-count>{{ reply_count }}</span> {{ "blog_comments.replies_btn" | t }}
+                </button>
+            </div>
+
+            <div data-zc-theme-reply-box data-zc-comment-id="{{ comment.id }}" class="mt-5 hidden">
+            <p>{{ "blog_comments.reply" | t }}</p>
+            <textarea data-zc-theme-reply-content data-zc-comment-id="{{ comment.id }}" rows="5" cols="50" maxlength="5000" placeholder="Enter your reply"
+                class="w-full p-2 border border-color focus:outline-none focus:border-yellow-900 resize-none"></textarea>
+            <p class="text-red-500 text-sm hidden" data-zc-theme-error="reply-empty">{{ "blog_comments.reply_error_msg" | t }}</p>
+
+            <div class="mt-5">
+                <input type="checkbox" id="replyGuestCheckbox-{{ comment.id }}" data-zc-theme-reply-guest-checkbox data-zc-comment-id="{{ comment.id }}">
+                <label for="replyGuestCheckbox-{{ comment.id }}">{{ "blog_comments.reply_guestbox" | t }}</label>
+                <p class="text-red-500 text-sm hidden" data-zc-theme-error="reply-login">{{ "blog_comments.reply_guestbox_error" | t }}</p>
+            </div>
+
+            <div class="mt-5 flex gap-2">
+                {% if comments.allow_registered_only and comments.is_logged_in == false %}
+                    <a href="/signin" class="inline-flex items-center justify-center px-2 h-[40px] w-[180px] btn-primary btn-primary-color btn-primary-hover">
+                        {{ "blog_comments.reply_login_btn" | t }}
+                    </a>
+                {% else %}
+                    <button data-zc-theme-reply-submit data-zc-comment-id="{{ comment.id }}" class="px-4 py-1 flex justify-center items-center btn-primary btn-primary-color btn-primary-hover">
+                        {{ "blog_comments.submit_btn" | t }}
+                        <span data-zc-theme-spinner class="animate-spin h-6 w-8 hidden">
+                            {% render "icon-spinner" %}
+                        </span>
+                    </button>
+                {% endif %}
+                <button data-zc-theme-reply-cancel data-zc-comment-id="{{ comment.id }}" class="bg-black text-white px-4 py-1">
+                {{ "blog_comments.cancel_btn" | t }}
+                </button>
+            </div>
+            </div>
+        </div>
+
+        <div>
+            <div data-zc-theme-replies data-zc-comment-id="{{ comment.id }}" class="ml-10 max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+
+            <div data-zc-theme-page-loader class="relative inset-0 flex items-center justify-center bg-opacity-60 z-10 h-[300px] hidden">
+                <div class="flex items-center">
+                <span class="text-3xl mr-4">{{ "common.loader" | t }}</span>
+                {% render "icon-page-loader" %}
+                </div>
+            </div>
+
+            <div data-zc-theme-replies-content>
+                {% for reply in comment.replies %}
+                <div class="py-3 border-b border-gray-300 flex flex-col gap-2">
+                    <p>{{ reply.user_name }}</p>
+                    <p class="text-sm">{{ reply.last_modified_time }}</p>
+                    <p>{{ reply.content }}</p>
+                </div>
+                {% endfor %}
+
+                {% assign reply_pagination_data = comment.page_context %}
+                {% assign reply_current_page = reply_pagination_data.current_page %}
+                {% assign reply_total_pages = reply_pagination_data.total_pages %}
+                {% assign current_comment_id = comment.id %}
+                {% render 'blog-replies-pagination', current_page: reply_current_page, total_pages: reply_total_pages, comment_id: current_comment_id %}
+            </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% render 'blog-comments-pagination', current_page: comments_current_page, total_pages: comments_total_pages %}
+    </div>
+</div>

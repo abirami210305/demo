@@ -25,7 +25,7 @@
 {% assign patient_info_url = patient_info_url | strip %}
 
 {% capture distributors_url %}
-  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: nav_menu, fallbackUrl: '/page/distributors' %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: nav_menu, fallbackUrl: '/pages/distributors' %}
 {% endcapture %}
 {% assign distributors_url = distributors_url | strip %}
 <aside class="iahe-sidebar">
@@ -36,9 +36,9 @@
     </div>
     <div class="iahe-side-body">
       {% if cart.item_count > 0 %}
-        <div>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
+        <div data-zc-sidebar-cart-summary>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
       {% else %}
-        <div>&gt; Your Cart is Empty</div>
+        <div data-zc-sidebar-cart-summary>&gt; Your Cart is Empty</div>
       {% endif %}
       <a class="iahe-cart-btn" href="/cart">View Cart</a>
     </div>

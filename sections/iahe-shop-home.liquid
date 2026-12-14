@@ -1,3 +1,5 @@
+<script src="{{ 'status-message-737031601788875.js' | asset_url }}" defer></script>
+<script type="module" src="{{ 'add-to-cart-754294724053178.js' | asset_url }}" defer></script>
 <style>
 .iahe-classic-home{font-family:Arial,Helvetica,sans-serif;color:#333;background:#f8f9fa;font-size:14px;line-height:1.5}
 .iahe-classic-home *{box-sizing:border-box}
@@ -71,7 +73,7 @@
 {% assign iahp_url = iahp_url | strip %}
 
 {% capture distributors_url %}
-  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/page/distributors' %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/pages/distributors' %}
 {% endcapture %}
 {% assign distributors_url = distributors_url | strip %}
 <div id="section-{{ section.id }}" class="iahe-classic-home" data-zc-theme-section>
@@ -91,9 +93,9 @@
         </div>
         <div class="iahe-side-body">
           {% if cart.item_count > 0 %}
-            <div>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
+            <div data-zc-sidebar-cart-summary>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
           {% else %}
-            <div>&gt; Your Cart is Empty</div>
+            <div data-zc-sidebar-cart-summary>&gt; Your Cart is Empty</div>
           {% endif %}
           <a class="iahe-cart-btn" href="/cart">View Cart</a>
         </div>
@@ -228,24 +230,60 @@
       <section class="iahe-featured-card">
         <h2 class="iahe-featured-heading">Featured Products</h2>
         <div class="iahe-featured-list">
-          {% assign featured_collection = collections[featured_handle] %}
-          {% if featured_collection and featured_collection.products.size > 0 %}
-            {% for product in featured_collection.products limit: 10 %}
+          {% liquid
+            assign featured_source = blank
+            if collections[featured_handle] and collections[featured_handle].products.size > 0
+              assign featured_source = collections[featured_handle]
+            elsif collections['featured-products'] and collections['featured-products'].products.size > 0
+              assign featured_source = collections['featured-products']
+            elsif collections['featured'] and collections['featured'].products.size > 0
+              assign featured_source = collections['featured']
+            elsif collections[all_products_handle] and collections[all_products_handle].products.size > 0
+              assign featured_source = collections[all_products_handle]
+            elsif collections['all-products'] and collections['all-products'].products.size > 0
+              assign featured_source = collections['all-products']
+            elsif collections['all'] and collections['all'].products.size > 0
+              assign featured_source = collections['all']
+            elsif categories['featured-products'] and categories['featured-products'].products.size > 0
+              assign featured_source = categories['featured-products']
+            elsif categories['all-products'] and categories['all-products'].products.size > 0
+              assign featured_source = categories['all-products']
+            elsif categories['product-list'] and categories['product-list'].products.size > 0
+              assign featured_source = categories['product-list']
+            elsif categories['textbooks'] and categories['textbooks'].products.size > 0
+              assign featured_source = categories['textbooks']
+            elsif categories['books'] and categories['books'].products.size > 0
+              assign featured_source = categories['books']
+            endif
+          %}
+          {% if featured_source and featured_source.products.size > 0 %}
+            {% for product in featured_source.products limit: 10 %}
               {% liquid
                 assign feat_img = product.cover_media.url
                 if feat_img == blank or feat_img == '?' or feat_img == null
                   assign feat_img = product.initial_variant.cover_media.url
                 endif
                 if feat_img == blank or feat_img == '?' or feat_img == null
-                  assign feat_img = product.featured_image | image_url
+                  assign feat_img = product.featured_image.url | default: product.featured_image
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign first_media = product.media | first
+                  assign feat_img = first_media.url
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = 'no-image-648470868736026.webp' | asset_url
                 endif
                 assign feat_desc = product.short_description | default: product.description
-                assign feat_variant = product.initial_variant
+                assign feat_variant = product.initial_variant | default: product.selected_or_first_available_variant
+                if feat_variant == blank and product.variants.size > 0
+                  assign feat_variant = product.variants.first
+                endif
                 assign feat_hide_price = feat_variant.channel_preferences.hide_price
+                assign feat_hide_cart = feat_variant.channel_preferences.hide_add_to_cart
                 assign feat_price = feat_variant.price_formatted | default: product.price_min_formatted
-                assign feat_avail = true
-                if product.available == false and feat_variant.available == false
-                  assign feat_avail = false
+                assign feat_avail = feat_variant.available
+                if feat_variant == blank
+                  assign feat_avail = product.available
                 endif
               %}
               <article class="iahe-featured-item">
@@ -255,6 +293,11 @@
                   {% if feat_desc != blank %}<p>{{ feat_desc | strip_html | truncate: 520 }}</p>{% endif %}
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;">
                     <a class="iahe-details-btn" style="margin-top:0;" href="{{ product.url }}">Details</a>
+                    {% unless feat_hide_cart %}
+                      {% if feat_variant.id != blank %}
+                        {% render 'add-to-cart', perProduct: product, variantId: feat_variant.id, compact: true %}
+                      {% endif %}
+                    {% endunless %}
                     {% unless feat_hide_price %}
                       {% if feat_price != blank %}
                         <span style="font-size:13px;font-weight:700;color:#282954;">
@@ -270,95 +313,18 @@
                     </span>
                   </div>
                 </div>
-                {% if feat_img != blank and feat_img != '?' %}
-                  <div><a class="iahe-featured-thumb" href="{{ product.url }}"><img src="{{ feat_img }}" alt="{{ product.title | escape }}" loading="lazy"></a></div>
-                {% endif %}
+                <div>
+                  <a class="iahe-featured-thumb" href="{{ product.url }}">
+                    <img src="{{ feat_img }}" alt="{{ product.title | escape }}" loading="lazy">
+                  </a>
+                </div>
               </article>
             {% endfor %}
           {% else %}
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/synoviolymphatic-system-of-the-extremities">Synoviolymphatic System of the Extremities; Manual Therapy Perspective</a></h3>
-                <p class="iahe-featured-italic">Synoviolymphatic System of the Extremities; Manual Therapy Perspective</p>
-                <p>Discover a groundbreaking approach to joint health and manual therapy with Jean-Pierre Barral's latest book. This pioneering work explores the often-overlooked synoviolymphatic system—an essential network responsible for maintaining fluid balance, waste removal, immune function, and intra-articular pressure within the joints.</p>
-                <a class="iahe-details-btn" href="/products/synoviolymphatic-system-of-the-extremities">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/synoviolymphatic-system-of-the-extremities"><img src="{{ 'iahe-product-01-sse.jpg' | asset_url }}" alt="Synoviolymphatic System of the Extremities" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/manual-therapy-approach-to-the-brain-volume-1">Manual Therapy Approach to the Brain - Volume 1</a></h3>
-                <p class="iahe-featured-italic">Manual Therapy Approach to the Brain - Volume 1</p>
-                <p>BOOK - Manual Therapy Approach to the Brain - Volume 1 presents an innovative manual approach to working with the brain, the most complex and fascinating part of the body, and a territory that seems essentially inaccessible. It is the result of a rich clinical experience, and a long empirical and pragmatic journey that Jean-Pierre Barral began over four decades ago.</p>
-                <a class="iahe-details-btn" href="/products/manual-therapy-approach-to-the-brain-volume-1">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/manual-therapy-approach-to-the-brain-volume-1"><img src="{{ 'iahe-product-02-mtab1.jpg' | asset_url }}" alt="Manual Therapy Approach to the Brain - Volume 1" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/manual-therapy-approach-to-the-brain-volume-2">Manual Therapy Approach to the Brain - Volume 2</a></h3>
-                <p class="iahe-featured-italic">Manual Therapy Approach to the Brain – Volume 2</p>
-                <p>Introducing the second volume in Jean-Pierre Barral’s groundbreaking series, Manual Therapy Approach to the Brain – Volume 2. Building on the foundational insights and hands-on techniques presented in Volume 1, this new volume deepens the clinical application, offering expanded protocols and refined strategies for therapeutic intervention. Nearly 140 detailed anatomical illustrations and step-by-step photos guide you through each technique.</p>
-                <a class="iahe-details-btn" href="/products/manual-therapy-approach-to-the-brain-volume-2">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/manual-therapy-approach-to-the-brain-volume-2"><img src="{{ 'iahe-product-03-mtab2.jpg' | asset_url }}" alt="Manual Therapy Approach to the Brain - Volume 2" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/visceral-connective-tissue-pocket-guide">Pocket Guide - Visceral Connective Tissue Support System</a></h3>
-                <p>POCKET GUIDE - This Pocket Guide Book emphasizes specific details to give a clear understanding of the organ attachments and the potential for functional change.</p>
-                <a class="iahe-details-btn" href="/products/visceral-connective-tissue-pocket-guide">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/visceral-connective-tissue-pocket-guide"><img src="{{ 'iahe-product-04-pg-vct.jpg' | asset_url }}" alt="Pocket Guide - Visceral Connective Tissue Support System" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/fascia-the-interwoven-body-wall-chart">Fascia; The Interwoven Body Wall Chart</a></h3>
-                <p>WALL CHART - Fascial interconnectedness is at the heart of CranioSacral Therapy, Visceral Manipulation, Neural Manipulation, and Total Body Balancing. This wall chart shows fascia as the body’s foundational substance in an easy and clear manner. It illustrates how fascial distortions alter the musculoskeletal system, organs, brain, and the spinal cord.</p>
-                <a class="iahe-details-btn" href="/products/fascia-the-interwoven-body-wall-chart">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/fascia-the-interwoven-body-wall-chart"><img src="{{ 'iahe-product-05-wc-fas.jpg' | asset_url }}" alt="Fascia; The Interwoven Body Wall Chart" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart">Unwinding the Meridians in the Eyes Trifold Reference Chart</a></h3>
-                <p>TRIFOLD REFERENCE CHART - From the lineage of the Unwinding the Meridians of Acupuncture with CranioSacral Therapy seminars (UMAC) comes a new and exciting Trifold Reference Chart for unwinding the Eye Meridians.</p>
-                <a class="iahe-details-btn" href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/unwinding-the-meridians-in-the-eyes-trifold-reference-chart"><img src="{{ 'iahe-product-06-mc-ume.jpg' | asset_url }}" alt="Unwinding the Meridians in the Eyes Trifold Reference Chart" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/the-second-brain-understand-your-gut-and-achieve-better-health">The Second Brain; Understand Your Gut &amp; Achieve Better Health Wall Chart</a></h3>
-                <p>WALL CHART - The Second Brain; Understand Your Gut and Achieve Better Health</p>
-                <a class="iahe-details-btn" href="/products/the-second-brain-understand-your-gut-and-achieve-better-health">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/the-second-brain-understand-your-gut-and-achieve-better-health"><img src="{{ 'iahe-product-07-wc-sbuyg.jpg' | asset_url }}" alt="The Second Brain Wall Chart" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/avenue-of-expression-trifold-reference-chart">Avenue of Expression Trifold Reference Chart</a></h3>
-                <p>TRIFOLD REFERENCE CHART - This beautifully illustrated trifold reference chart is a clear and concise review of the CranioSacral Therapy techniques for the Avenue of Expression (AOE). It is also a quick reference guide for the key anatomical structures of the AOE and a must have for all CST practitioners.</p>
-                <a class="iahe-details-btn" href="/products/avenue-of-expression-trifold-reference-chart">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/avenue-of-expression-trifold-reference-chart"><img src="{{ 'iahe-product-08-mc-aoe.jpg' | asset_url }}" alt="Avenue of Expression Trifold Reference Chart" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/visceral-manipulation-motility-testing-pocket-guide">Pocket Guide - Visceral Manipulation Motility Testing</a></h3>
-                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the motility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text.</p>
-                <a class="iahe-details-btn" href="/products/visceral-manipulation-motility-testing-pocket-guide">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/visceral-manipulation-motility-testing-pocket-guide"><img src="{{ 'iahe-product-09-pg-vmot.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Motility Testing" loading="lazy"></a></div>
-            </article>
-            <article class="iahe-featured-item">
-              <div>
-                <h3><a href="/products/visceral-manipulation-mobility-testing-pocket-guide">Pocket Guide - Visceral Manipulation Mobility Testing</a></h3>
-                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the mobility patterns of healthy organs. The mobility of each organ is clearly explained via illustration, as well as accompanied by supporting text.</p>
-                <a class="iahe-details-btn" href="/products/visceral-manipulation-mobility-testing-pocket-guide">Details</a>
-              </div>
-              <div><a class="iahe-featured-thumb" href="/products/visceral-manipulation-mobility-testing-pocket-guide"><img src="{{ 'iahe-product-10-pg-vmob.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Mobility Testing" loading="lazy"></a></div>
-            </article>
+            <div style="padding:20px 0;font-size:13.5px;color:#495057;">
+              <p style="margin:0 0 10px;">No featured products are currently assigned to the Featured Products collection in this store.</p>
+              <a class="iahe-details-btn" href="{{ all_products_url }}">Browse All Products</a>
+            </div>
           {% endif %}
         </div>
       </section>

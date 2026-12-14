@@ -1,0 +1,95 @@
+{
+  "name": "Footer",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "background_color": "#D6D6E1",
+        "desktop_top_margin": 5,
+        "desktop_bottom_margin": 0,
+        "mobile_top_margin": 3,
+        "mobile_bottom_margin": 0
+      },
+      "blocks": {
+        "description": {
+          "type": "description",
+          "settings": {
+            "description": "International Alliance of Healthcare Educators (IAHE) is a coalition of healthcare curriculum developers and institutes united to advance innovative therapies through high-quality continuing-education programs.",
+            "desktop_banner_description_size": {
+              "display_name": "Medium",
+              "value": "text-base"
+            },
+            "mobile_banner_description_size": {
+              "display_name": "Small",
+              "value": "text-sm"
+            },
+            "select_text_color": {
+              "display_name": "Alternate body text color",
+              "value": "alt-text-color"
+            }
+          }
+        },
+        "image": {
+          "type": "image",
+          "settings": {
+            "display_priority": {
+              "display_name": "Show Image",
+              "value": "image"
+            },
+            "logo_img": {
+              "url": "footer-logo-216324768552277.webp"
+            },
+            "alignment": {
+              "display_name": "Left",
+              "value": "left"
+            },
+            "desktop_logo_width": 180,
+            "mobile_logo_width": 180
+          }
+        },
+        "footer-menu-item": {
+          "type": "footer-menu",
+          "settings": {
+            "footer_menu": {
+              "display_name": "Default menu",
+              "handle": ""
+            },
+            "select_menu_color": {
+              "display_name": "Alternate body text color",
+              "value": "alt-text-color"
+            },
+            "select_menu_item_color": {
+              "display_name": "Alternate body text color",
+              "value": "alt-text-color"
+            }
+          }
+        },
+        "contact": {
+          "type": "footer-contact",
+          "settings": {
+            "contact_title": "Have questions or need assistance?",
+            "contact_num": "Toll Free: 1-800-311-9204 | Local: 1-561-622-4334 ext 2 | iahe@iahe.com",
+            "select_color": {
+              "display_name": "Alternate body text color",
+              "value": "alt-text-color"
+            },
+            "select_contact_info_color": {
+              "display_name": "Alternate body text color",
+              "value": "alt-text-color"
+            }
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "description",
+        "footer-menu-item",
+        "contact"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

@@ -1,0 +1,140 @@
+{% render 'overlay-content-carousel', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.overlay_content_carousel.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay_enabled",
+      "label": "t:blocks.overlay_content_carousel.settings.autoplay_enabled.label",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "unit": "sec",
+      "label": "t:blocks.overlay_content_carousel.settings.autoplay_speed.label",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:blocks.overlay_content_carousel.settings.show_arrows.label",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:blocks.overlay_content_carousel.settings.arrow_color.label",
+      "default": "#FFFFFF"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__overlay-content-carousel-slide",
+      "name": "t:blocks.overlay_content_carousel_slide.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.overlay_content_carousel.presets.default.name",
+      "settings": {
+        "autoplay_enabled": false,
+        "autoplay_speed": 5,
+        "show_arrows": true,
+        "arrow_color": "#FFFFFF"
+      },
+      "blocks": {
+        "slide-1": {
+          "type": "zc_theme__overlay-content-carousel-slide",
+          "settings": {
+            "image": {
+              "url": "shop-banner-92776954337908.webp",
+              "enable_customisation": true
+            },
+            "overlay_color": "#000000",
+            "overlay_opacity": 40,
+            "content_color": "#FFFFFF"
+          },
+          "blocks": {
+            "heading": {
+              "type": "zc_theme__text",
+              "settings": {
+                "text": "<p>Style Made Twice as Nice.</p>",
+                "select_font_family": {
+                  "display_name": "t:blocks.text.settings.select_font_family.options.primary.label",
+                  "value": "primary"
+                },
+                "select_text_color": {
+                  "display_name": "t:blocks.text.settings.select_text_color.options.heading_text_color.label",
+                  "value": "heading-text-color"
+                },
+                "desktop_text_size": 96,
+                "mobile_text_size": 36,
+                "padding_block_start": 0,
+                "padding_block_end": 0,
+                "padding_inline_start": 0,
+                "padding_inline_end": 0,
+                "padding_block_start_mobile": 0,
+                "padding_block_end_mobile": 0,
+                "padding_inline_start_mobile": 0,
+                "padding_inline_end_mobile": 0
+              }
+            },
+            "body": {
+              "type": "zc_theme__text",
+              "settings": {
+                "text": "<p>Discover timeless silhouettes and everyday essentials designed to elevate your wardrobe.</p>",
+                "select_font_family": {
+                  "display_name": "t:blocks.text.settings.select_font_family.options.secondary.label",
+                  "value": "secondary"
+                },
+                "select_text_color": {
+                  "display_name": "t:blocks.text.settings.select_text_color.options.body_text_color.label",
+                  "value": "body-text-color"
+                },
+                "desktop_text_size": 16,
+                "mobile_text_size": 14,
+                "padding_block_start": 0,
+                "padding_block_end": 0,
+                "padding_inline_start": 0,
+                "padding_inline_end": 0,
+                "padding_block_start_mobile": 0,
+                "padding_block_end_mobile": 0,
+                "padding_inline_start_mobile": 0,
+                "padding_inline_end_mobile": 0
+              }
+            },
+            "cta": {
+              "type": "zc_theme__button",
+              "settings": {
+                "button_label": "SHOP NOW",
+                "banner_pg_url": {
+                  "display_name": "Home",
+                  "handle": "/"
+                },
+                "select_button_style": {
+                  "display_name": "Secondary",
+                  "value": "secondary"
+                }
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "body",
+            "cta"
+          ]
+        }
+      },
+      "block_order": [
+        "slide-1"
+      ]
+    }
+  ]
+}
+{% endschema %}

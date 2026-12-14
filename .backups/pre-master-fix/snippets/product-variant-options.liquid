@@ -1,0 +1,64 @@
+{% liquid assign variants_available_arr = product.variants | map: 'available'
+assign variants_option1_arr = product.variants | map: 'option1'
+assign variants_option2_arr = product.variants | map: 'option2'
+assign variants_option3_arr = product.variants | map: 'option3'
+%}
+
+{%- for value in option.values -%}
+{% liquid assign option_disabled = true
+assign option_place = 0
+%}
+
+{% for option1_name in variants_option1_arr %}
+{% case option.position %}
+{% when 1 %}
+{% if variants_option1_arr[forloop.index0] == value.name and variants_available_arr[forloop.index0] %}
+{% liquid assign option_disabled = false
+assign option_place = 1
+%}
+{% endif %}
+{% when 2 %}
+{% if option1_name == product.initial_variant.option1 and variants_option2_arr[forloop.index0] ==
+value.name and variants_available_arr[forloop.index0] %}
+{% liquid assign option_disabled = false
+assign option_place = 2
+%}
+
+{% endif %}
+{% when 3 %}
+{% if option1_name == product.initial_variant.option1 and variants_option2_arr[forloop.index0] ==
+product.initial_variant.option2 and variants_option3_arr[forloop.index0] == value and
+variants_available_arr[forloop.index0] %}
+{% liquid assign option_disabled = false
+assign option_place = 3
+%}
+
+{% endif %}
+{% endcase %}
+{% endfor %}
+
+
+<div value="{{ value | escape }}"
+    {% if option.selected_value == value %} 
+      selected 
+    {% endif %}
+    {% if isVariantPopup == false or isCartPopup %}
+      {% if option_disabled %}
+        disabled
+      {% endif %}
+    {% endif %}>
+    {% if option.name == 'Color' %}
+        {% assign value = option.values  %}
+        {% if option.type == 1 %}
+          <div class="border shadow-5xl w-8 h-8 rounded-lg" style="background-color: {{ value.data }};">
+          </div>
+        {% else %}
+          <div class="font-medium p-3 rounded-lg bg-neutral-100">{{ value.name }}</div>
+        {% endif %}
+    {% else %}
+      <div class="font-medium p-3 rounded-lg bg-neutral-100">{{ value.name }}</div>
+    {% endif %}
+    
+  </div>
+
+  {%- endfor -%}

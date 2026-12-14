@@ -189,13 +189,13 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
         return !field.value || field.value.trim() === '';
       }
     }
-	    if (input.type === 'checkbox') {
-	      return !input.checked;
+	    if (field.type === 'checkbox') {
+	      return !field.checked;
 	    }
-	    if (input.type === 'file') {
-	      return !input.files?.[0] && !input.getAttribute('data-zc-uploaded-attachment-id');
+	    if (field.type === 'file') {
+	      return !field.files?.[0] && !field.getAttribute('data-zc-uploaded-attachment-id');
 	    }
-	    return !input.value || input.value.trim() === '';
+	    return !field.value || field.value.trim() === '';
 	  }
 
 	  getCustomFieldValue(field) {
@@ -207,13 +207,13 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
         return field.value.trim() ? [field.value.trim()] : [];
       }
     }
-	    if (input.type === 'checkbox') {
-	      return input.checked ? 'true' : '';
+	    if (field.type === 'checkbox') {
+	      return field.checked ? 'true' : '';
 	    }
-	    if (input.type === 'file') {
-	      return input.getAttribute('data-zc-uploaded-attachment-id') || '';
+	    if (field.type === 'file') {
+	      return field.getAttribute('data-zc-uploaded-attachment-id') || '';
 	    }
-	    return input.value.trim();
+	    return field.value.trim();
 	  }
 
 	  validateMandatoryFields() {
@@ -331,8 +331,11 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	  }
 
 	  handleProductAvailability() {
-	    const isAvailable = Boolean(this.productData?.initial_variant?.available ||
-	      this.productData?.available);
+	    const isAvailable = Boolean(
+	      this.productData?.initial_variant?.available ||
+	      this.productData?.available ||
+	      this.productData?.variants?.[0]?.available
+	    );
 
 	      if (isAvailable) {
 	          this.quantityCounterComponent?.classList.remove('hidden');
@@ -378,18 +381,37 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	    }
 
 	    const formData = new FormData(this.form);
-	    formData.append('sections', 'cart-popup');
+	    const resolvedVariantId =
+	      String(formData.get('variant_id') || '').trim() ||
+	      String(this.productData?.initial_variant?.id || this.productData?.variants?.[0]?.id || '').trim();
+	    if (!resolvedVariantId) {
+	      btnTextEl?.classList.remove('hidden');
+	      spinnerEl?.classList.add('hidden');
+	      this.statusMessage?.showError('Product variant is unavailable.');
+	      return;
+	    }
+	    formData.set('variant_id', resolvedVariantId);
+
+	    const resolvedProductId =
+	      String(formData.get('product_id') || '').trim() ||
+	      String(this.productData?.id || '').trim();
+	    if (resolvedProductId) {
+	      formData.set('product_id', resolvedProductId);
+	    }
+
+	    formData.set('sections', 'cart-popup');
 	    const isWishlistPage = this.form.getAttribute('data-zc-theme-wish-list') === "true";
 
 	    if (quantityInput && !isWishlistPage) {
-	      formData.append('quantity', quantityInput.value);
-	    } else if (isWishlistPage) {
-	      formData.append('quantity', 1);
+	      const parsedQty = Math.max(1, parseInt(quantityInput.value, 10) || 1);
+	      formData.set('quantity', String(parsedQty));
+	    } else {
+	      formData.set('quantity', '1');
 	    }
 
 	    const customFields = this.collectCustomFields();
 	    if (customFields.length > 0) {
-	      formData.append('custom_fields', JSON.stringify(customFields));
+	      formData.set('custom_fields', JSON.stringify(customFields));
 	    }
 
 	    try {
@@ -401,9 +423,9 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	      const json = await response.json().catch(() => ({}));
 
 	      const formDataForMeta = new FormData(this.form);
-	      const variantId = formDataForMeta.get('variant_id');
-	      const productId = this.productData?.id ?? formDataForMeta.get('product_id');
-	      const qtyVal = quantityInput ? quantityInput.value : formDataForMeta.get('quantity');
+	      const variantId = formData.get('variant_id') || formDataForMeta.get('variant_id');
+	      const productId = this.productData?.id ?? formData.get('product_id');
+	      const qtyVal = formData.get('quantity') || '1';
 	      const ok = !!(response.ok && json && json.code === 0);
 	      if (typeof window.zcDispatchStorefrontEvent === 'function') {
 	        window.zcDispatchStorefrontEvent(ok ? 'zc-cart-add-success' : 'zc-cart-add-error', {
@@ -417,9 +439,7 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	        });
 	      }
 
-	      if (!this.form.getAttribute('data-zc-theme-product-quick-view')){
-	        window.scrollTo({ top: 0, behavior: 'smooth' });
-	      }else{
+	      if (this.form.getAttribute('data-zc-theme-product-quick-view') === 'true'){
 	        const modalContent = this.closest('[data-zc-theme-quick-view]');
 	        if (modalContent) {
 	          modalContent.scrollTo({
@@ -431,47 +451,57 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 
 	      if (!response.ok || json.code !== 0) {
 	        this.statusMessage?.classList.add('z-index-0');
-	        this.statusMessage?.showError(json.message || 'Error');
+	        this.statusMessage?.showError(json.message || 'Could not add product to cart.');
 	        return;
 	      }
 
-	      const cartProducts = json.sections['cart-popup'];
-	      this.cartPopup.innerHTML = new DOMParser().parseFromString(cartProducts, 'text/html').body.innerHTML;
+      try {
+        await window.refreshCartCount?.();
+      } catch (_) {}
 
-	      const cartMessage = this.cartPopup.querySelector('[data-zc-cart-message]');
-	      if(cartMessage){
-	      cartMessage.innerHTML = json.message;
+	      if (this.cartPopup) {
+	        const cartProducts = json?.sections?.['cart-popup'];
+	        if (cartProducts) {
+	          this.cartPopup.innerHTML = new DOMParser().parseFromString(cartProducts, 'text/html').body.innerHTML;
+	        } else {
+	          const title = this.productData?.title || 'Item';
+	          this.cartPopup.innerHTML = `<div class="p-4 bg-white border border-[#adadc3] rounded shadow-lg text-sm"><div class="flex justify-between items-start gap-2 mb-2"><strong style="color:#282954;">Added to Cart</strong><button type="button" data-zc-theme-popup-close aria-label="Close" style="background:none;border:0;cursor:pointer;font-size:16px;line-height:1;">&times;</button></div><p data-zc-cart-message class="text-xs text-green-700 mb-3"></p><p class="text-xs text-gray-800 mb-3">${title}</p><a href="/cart" class="iahe-cart-btn" style="display:block;text-align:center;padding:7px 12px;">View Cart</a></div>`;
+	        }
+
+	        const cartMessage = this.cartPopup.querySelector('[data-zc-cart-message]');
+	        if (cartMessage) {
+	          cartMessage.textContent = json.message || 'Added to cart.';
+	        }
+
+	        this.cartPopup.setAttribute('open', '');
+	        this.cartPopup.classList.remove('slide-down', 'hidden');
+	        this.cartPopup.classList.add('slide-up');
+
+	        clearTimeout(this._popupHideTimer);
+	        this._popupHideTimer = setTimeout(() => {
+	          this.cartPopup.classList.remove('slide-up');
+	          this.cartPopup.classList.add('slide-down');
+	          setTimeout(() => {
+	            this.cartPopup.classList.add('hidden');
+	            this.cartPopup.removeAttribute('open');
+	          }, 200);
+	        }, 3500);
+
+	        const closePopup = this.cartPopup.querySelector('[data-zc-theme-popup-close]');
+	        closePopup?.addEventListener('click', () => {
+	          clearTimeout(this._popupHideTimer);
+	          this.cartPopup.removeAttribute('open');
+	          this.cartPopup.classList.remove('slide-up');
+	          this.cartPopup.classList.add('slide-down');
+	          setTimeout(() => {
+	            this.cartPopup.classList.add('hidden');
+	          }, 200);
+	        });
+	      } else {
+	        this.statusMessage?.showSuccess(json.message || 'Added to cart.');
 	      }
 
-	      if(quantityInput) quantityInput.value = 1;
-
-	      await window.refreshCartCount?.();
-
-	      this.cartPopup.setAttribute('open', '');
-	      this.cartPopup.classList.remove('slide-down');
-	      setTimeout(() => {
-	        this.cartPopup.classList.remove('hidden');
-	      }, 200);
-	      this.cartPopup.classList.add('slide-up');
-
-	      setTimeout(() => {
-	        this.cartPopup.classList.remove('slide-up');
-	        this.cartPopup.classList.add('slide-down');
-	        setTimeout(() => {
-	          this.cartPopup.classList.add('hidden');
-	          this.cartPopup.removeAttribute('open');
-	        }, 200);
-	      }, 3000);
-
-	      const closePopup = this.cartPopup.querySelector('[data-zc-theme-popup-close]');
-	      closePopup?.addEventListener('click', () => {
-	        this.cartPopup.removeAttribute('open');
-	        this.cartPopup.classList.remove('slide-up');
-	        setTimeout(() => {
-	          this.cartPopup.classList.add('slide-down');
-	          this.cartPopup.classList.add('hidden');
-	        }, 200);
-	      });
+	      if (quantityInput) quantityInput.value = 1;
 
 	    } catch (error) {
 	      if (typeof window.zcDispatchStorefrontEvent === 'function') {

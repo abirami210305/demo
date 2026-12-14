@@ -256,19 +256,38 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	      }
 
 	      const res = await zcAdapter.fetch(`/products/${this.productId}/reviews?sections=product-reviews&page=${page}`);
-	      if (!res.ok) {
+	      const data = await res.json().catch(() => null);
+
+	      const apiError = data && (data.error || (data.code !== undefined && Number(data.code) !== 0));
+	      if (apiError) {
+	        const errorMessage = String(data.error || data.message || "").trim();
+	        if (/disabled/i.test(errorMessage)) {
+	          const shell = this.closest("[data-zc-reviews-shell]");
+	          if (shell) {
+	            shell.classList.add("hidden");
+	          } else {
+	            this.classList.add("hidden");
+	          }
+	          return;
+	        }
+	        this.renderReviewsFallback(errorMessage || this.dataset.zcReviewsLoadError);
+	        return;
+	      }
+
+	      if (!res.ok || !data) {
 	        throw new Error("Failed to fetch reviews");
 	      }
 
-	      const data = await res.json();
 	      const reviewsSection = data.sections?.["product-reviews"];
 
 	      if (reviewsSection) {
+	        this.removeEvents();
 	        this.reviewsList.innerHTML = reviewsSection;
+	        this.cacheElements();
 
-	        if (this.paginationContainer) {
-	          this.paginationContainer.innerHTML =
-	            data.sections["paginate"] || data.sections["page_context"] || "";
+	        const paginateHtml = data.sections?.["paginate"] || data.sections?.["page_context"];
+	        if (this.paginationContainer && paginateHtml) {
+	          this.paginationContainer.innerHTML = paginateHtml;
 	        }
 
 	        if (data.reviews) {
@@ -277,8 +296,6 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	          this.isCaptchaEnabled = Boolean(this.querySelector("captcha-handler"));
 	        }
 
-	        this.cacheElements();
-	        this.removeEvents();
 	        this.bindEvents();
 	        if (typeof window.zcDispatchStorefrontEvent === 'function') {
 	          window.zcDispatchStorefrontEvent('zc-product-reviews-load-success', {
@@ -289,7 +306,20 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	        return;
 	      }
 
-	      this.renderReviewsFallback(this.dataset.zcReviewsEmpty);
+	      const reviewItems = Array.isArray(data.reviews?.reviews)
+	        ? data.reviews.reviews
+	        : (Array.isArray(data.reviews) ? data.reviews : null);
+	      const totalCount = data.reviews?.total_count ?? data.total_count;
+	      const isConfirmedEmpty =
+	        Array.isArray(reviewItems) &&
+	        reviewItems.length === 0 &&
+	        (totalCount === undefined || totalCount === null || Number(totalCount) === 0);
+
+	      if (isConfirmedEmpty) {
+	        this.renderReviewsFallback(this.dataset.zcReviewsEmpty);
+	      } else {
+	        this.renderReviewsFallback(this.dataset.zcReviewsLoadError);
+	      }
 	    } catch (err) {
 	      this.renderReviewsFallback(this.dataset.zcReviewsLoadError);
 	      if (typeof window.zcDispatchStorefrontEvent === 'function') {
@@ -314,10 +344,12 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 
 	    const text =
 	      message ||
-	      this.dataset.zcReviewsEmpty ||
 	      this.dataset.zcReviewsLoadError ||
 	      "";
-	    this.reviewsList.innerHTML = `<p class="py-6 text-sm heading-text-color">${text}</p>`;
+	    const paragraph = document.createElement("p");
+	    paragraph.className = "py-6 text-sm heading-text-color";
+	    paragraph.textContent = text;
+	    this.reviewsList.replaceChildren(paragraph);
 	  }
 
 

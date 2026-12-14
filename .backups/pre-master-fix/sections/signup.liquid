@@ -1,0 +1,26 @@
+{% if store.customer_portal.signup_enabled %}
+    <script src="{{ "portal-signup-362325278424268.js" | asset_url }}" defer></script>
+    <script src="{{ store.customer_portal.signup_url }}" defer></script>
+
+    {% assign signup_style = "" %}
+    
+    {% if signup_style == "popup" %}
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded shadow-lg w-full max-w-[640px] relative">
+                {% render "signup-popup-slider" %}
+            </div>
+        </div>
+    {% elsif signup_style == "right-align" %}
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex justify-end z-50">
+            <div class="bg-white shadow-lg w-full max-w-[520px] grid content-center h-full relative">
+                {% render "signup-popup-slider" %}
+            </div>
+        </div>
+    {% else %}
+        <div class="flex-grow flex flex-col relative">
+            {% render "signup-popup-slider", signupFields: signup_fields %}
+        </div>
+    {% endif %}
+{% else %}
+    {% render "signup-disabled" %}
+{% endif %}

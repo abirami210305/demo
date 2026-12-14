@@ -1,0 +1,73 @@
+{% assign section_settings = section.settings %}
+{% if recommendations and recommendations.size > 0 %}
+  {% comment %} Server-rendered via section API \u2014 render actual product cards {% endcomment %}
+  <div class="page-max-width w-full mx-auto py-16 md:py-20">
+    <div class="py-8 mx-4 md:mx-8">
+      <p class="text-5xl md:text-[64px] font-medium heading-text-color primary-font">{{ section_settings.recommended_products_title }} Currently Trending</p>
+    </div>
+    <div class="mb-24 pb-4 mx-4 grid-spacing lg:mx-8 custom-scrollbar flex overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory">
+      {% for recommended in recommendations %}
+        {% assign recom_product = recommended %}
+        {% render "products", perProduct: recom_product %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  {% comment %} Initial page load \u2014 placeholder wrapper. JS fetches and replaces innerHTML. {% endcomment %}
+  <script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
+  <script type="module" src="{{ "recommended-products-426185701488067.js" | asset_url }}" defer></script>
+
+  {% render 'status-message' %}
+
+  <recommended-products data-zc-theme-source-product-id="{{ product.id }}" class="hidden">
+    <div class="page-max-width w-full mx-auto py-16 md:py-20">
+      <div class="py-8 mx-4 md:mx-8">
+        <p class="text-5xl md:text-[64px] font-medium heading-text-color primary-font">{{ section_settings.recommended_products_title }} Currently Trending</p>
+      </div>
+      <div class="mb-24 pb-4 mx-4 grid-spacing lg:mx-8 custom-scrollbar flex overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory">
+        <div class="flex justify-center py-10 w-full">
+          <span class="animate-spin h-8 w-8">
+            {% render "icon-spinner" %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </recommended-products>
+{% endif %}
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "Recommended Products",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "recommended_products_title",
+      "label": "Heading Prefix",
+      "default": ""
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.recommended_products.presets.default.name"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

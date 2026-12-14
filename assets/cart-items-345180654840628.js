@@ -32,8 +32,54 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	                this.removeCartItem(target);
 	            });
 	        });
-	        
 
+	        this.querySelectorAll('[data-zc-cart-update-btn]').forEach(btn => {
+	            btn.addEventListener('click', () => {
+	                const row = btn.closest('[data-zc-cart-item]');
+	                const counter = row?.querySelector('quantity-counter');
+	                const input = counter?.querySelector('[data-zc-product-quantity]');
+	                const variantId = counter?.dataset?.zcQuantityVariantId;
+	                if (!counter || !input || !variantId) return;
+	                const prev = parseInt(counter.getAttribute('data-zc-previous-quantity') || counter.previousValue || input.value, 10) || 1;
+	                let next = parseInt(input.value, 10);
+	                if (isNaN(next) || next < 1) {
+	                    next = 1;
+	                    input.value = 1;
+	                }
+	                const delta = next - prev;
+	                if (delta !== 0) {
+	                    this.updateQuantity(delta, variantId);
+	                }
+	            });
+	        });
+
+	        const updateAllBtn = this.querySelector('[data-zc-cart-update-all]');
+	        if (updateAllBtn) {
+	            updateAllBtn.addEventListener('click', async () => {
+	                const counters = Array.from(this.querySelectorAll('quantity-counter'));
+	                let updatedAny = false;
+	                for (const counter of counters) {
+	                    const input = counter.querySelector('[data-zc-product-quantity]');
+	                    const variantId = counter.dataset?.zcQuantityVariantId;
+	                    if (!input || !variantId) continue;
+	                    const prev = parseInt(counter.getAttribute('data-zc-previous-quantity') || counter.previousValue || input.value, 10) || 1;
+	                    let next = parseInt(input.value, 10);
+	                    if (isNaN(next) || next < 1) {
+	                        next = 1;
+	                        input.value = 1;
+	                    }
+	                    const delta = next - prev;
+	                    if (delta !== 0) {
+	                        updatedAny = true;
+	                        await this.updateQuantity(delta, variantId);
+	                    }
+	                }
+	                if (!updatedAny) {
+	                    await window.refreshCartCount?.();
+	                    this.displayMessage(0, 'Cart is up to date.');
+	                }
+	            });
+	        }
 	    }
 
 	    async updateQuantity(quantity, variantID) {
@@ -55,7 +101,12 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	                const cartPageEl = document.querySelector('[data-zc-cart-page]');
 	                if (cartPageEl && cartPageContent) {
 	                    cartPageEl.innerHTML = cartPageContent.innerHTML;
+	                } else if (cartPageEl) {
+	                    cartPageEl.innerHTML = json.sections['cart-page'];
 	                }
+	            } else if (response.ok && json.code === 0) {
+	                window.location.reload();
+	                return;
 	            }
 	            await window.refreshCartCount?.();
 	            if (!response.ok || json.code !== 0) {
@@ -129,10 +180,18 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	            const response = await zcAdapter.fetch(url, { method: 'DELETE' });
 	            const json = await response.json().catch(() => ({}));
 	            if (json?.sections?.['cart-page']) {
+	                const parser = new DOMParser();
+	                const cartPage = parser.parseFromString(json.sections['cart-page'], "text/html");
+	                const cartPageContent = cartPage.querySelector('[data-zc-cart-page]');
 	                const cartPageEl = document.querySelector('[data-zc-cart-page]');
-	                if (cartPageEl) {
+	                if (cartPageEl && cartPageContent) {
+	                    cartPageEl.innerHTML = cartPageContent.innerHTML;
+	                } else if (cartPageEl) {
 	                    cartPageEl.innerHTML = json.sections['cart-page'];
 	                }
+	            } else if (response.ok && json.code === 0) {
+	                window.location.reload();
+	                return;
 	            }
 	            await window.refreshCartCount?.();
 	            if (!response.ok || json.code !== 0) {

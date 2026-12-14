@@ -1,0 +1,166 @@
+{% comment %}
+  Responsive <picture> sources from API `resolutions` (webp + png per width).
+  Pass the image object (e.g. featuredImage, product.images[n]), not a string URL — strings have no .resolutions.
+  Sources are emitted in a fixed order (largest min-width first) so the first matching media query is correct.
+  Parent should include <img> with a fallback URL (| image_url or asset).
+{% endcomment %}
+{% assign resolution_image = firstImage.resolutions %}
+
+{% if resolution_image != blank %}
+  {% assign wp2560 = '' %}
+  {% assign wp2048 = '' %}
+  {% assign wp1280 = '' %}
+  {% assign wp1024 = '' %}
+  {% assign wp640 = '' %}
+  {% assign wp320 = '' %}
+  {% assign wp0 = '' %}
+  {% assign png2560 = '' %}
+  {% assign png2048 = '' %}
+  {% assign png1280 = '' %}
+  {% assign png1024 = '' %}
+  {% assign png640 = '' %}
+  {% assign png320 = '' %}
+  {% assign png0 = '' %}
+
+  {% for res in resolution_image %}
+    {% assign rw = res.width | plus: 0 %}
+    {% if res.format == 'webp' %}
+      {% if rw == 2560 %}
+        {% assign wp2560 = res.url %}
+      {% elsif rw == 2048 %}
+        {% assign wp2048 = res.url %}
+      {% elsif rw == 1280 %}
+        {% assign wp1280 = res.url %}
+      {% elsif rw == 1024 %}
+        {% assign wp1024 = res.url %}
+      {% elsif rw == 640 %}
+        {% assign wp640 = res.url %}
+      {% elsif rw == 320 %}
+        {% assign wp320 = res.url %}
+      {% elsif rw == 0 %}
+        {% assign wp0 = res.url %}
+      {% endif %}
+    {% elsif res.format == 'png' %}
+      {% if rw == 2560 %}
+        {% assign png2560 = res.url %}
+      {% elsif rw == 2048 %}
+        {% assign png2048 = res.url %}
+      {% elsif rw == 1280 %}
+        {% assign png1280 = res.url %}
+      {% elsif rw == 1024 %}
+        {% assign png1024 = res.url %}
+      {% elsif rw == 640 %}
+        {% assign png640 = res.url %}
+      {% elsif rw == 320 %}
+        {% assign png320 = res.url %}
+      {% elsif rw == 0 %}
+        {% assign png0 = res.url %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+
+  {% comment %} Descending min-width so the first match is the largest tier the viewport qualifies for {% endcomment %}
+  {% if wp2560 != blank %}
+    <source srcset="{{ wp2560 | escape }}" media="(min-width: 1536px)" type="image/webp">
+  {% endif %}
+  {% if png2560 != blank %}
+    <source srcset="{{ png2560 | escape }}" media="(min-width: 1536px)" type="image/png">
+  {% endif %}
+
+  {% if wp2048 != blank and wp2560 != blank %}
+    <source srcset="{{ wp2048 | escape }}, {{ wp2560 | escape }} 2x" media="(min-width: 1280px)" type="image/webp">
+  {% elsif wp2048 != blank %}
+    <source srcset="{{ wp2048 | escape }}" media="(min-width: 1280px)" type="image/webp">
+  {% endif %}
+  {% if png2048 != blank and png2560 != blank %}
+    <source srcset="{{ png2048 | escape }}, {{ png2560 | escape }} 2x" media="(min-width: 1280px)" type="image/png">
+  {% elsif png2048 != blank %}
+    <source srcset="{{ png2048 | escape }}" media="(min-width: 1280px)" type="image/png">
+  {% endif %}
+
+  {% if wp1280 != blank and wp2560 != blank %}
+    <source srcset="{{ wp1280 | escape }}, {{ wp2560 | escape }} 2x" media="(min-width: 1024px)" type="image/webp">
+  {% elsif wp1280 != blank %}
+    <source srcset="{{ wp1280 | escape }}" media="(min-width: 1024px)" type="image/webp">
+  {% endif %}
+  {% if png1280 != blank and png2560 != blank %}
+    <source srcset="{{ png1280 | escape }}, {{ png2560 | escape }} 2x" media="(min-width: 1024px)" type="image/png">
+  {% elsif png1280 != blank %}
+    <source srcset="{{ png1280 | escape }}" media="(min-width: 1024px)" type="image/png">
+  {% endif %}
+
+  {% if wp1024 != blank and wp2048 != blank %}
+    <source srcset="{{ wp1024 | escape }}, {{ wp2048 | escape }} 2x" media="(min-width: 768px)" type="image/webp">
+  {% elsif wp1024 != blank %}
+    <source srcset="{{ wp1024 | escape }}" media="(min-width: 768px)" type="image/webp">
+  {% endif %}
+  {% if png1024 != blank and png2048 != blank %}
+    <source srcset="{{ png1024 | escape }}, {{ png2048 | escape }} 2x" media="(min-width: 768px)" type="image/png">
+  {% elsif png1024 != blank %}
+    <source srcset="{{ png1024 | escape }}" media="(min-width: 768px)" type="image/png">
+  {% endif %}
+
+  {% if wp640 != blank and wp1280 != blank %}
+    <source srcset="{{ wp640 | escape }}, {{ wp1280 | escape }} 2x" media="(min-width: 480px)" type="image/webp">
+  {% elsif wp640 != blank %}
+    <source srcset="{{ wp640 | escape }}" media="(min-width: 480px)" type="image/webp">
+  {% endif %}
+  {% if png640 != blank and png1280 != blank %}
+    <source srcset="{{ png640 | escape }}, {{ png1280 | escape }} 2x" media="(min-width: 480px)" type="image/png">
+  {% elsif png640 != blank %}
+    <source srcset="{{ png640 | escape }}" media="(min-width: 480px)" type="image/png">
+  {% endif %}
+
+  {% if wp320 != blank and wp640 != blank %}
+    <source srcset="{{ wp320 | escape }}, {{ wp640 | escape }} 2x" media="(max-width: 479px)" type="image/webp">
+  {% elsif wp320 != blank %}
+    <source srcset="{{ wp320 | escape }}" media="(max-width: 479px)" type="image/webp">
+  {% endif %}
+  {% if png320 != blank and png640 != blank %}
+    <source srcset="{{ png320 | escape }}, {{ png640 | escape }} 2x" media="(max-width: 479px)" type="image/png">
+  {% elsif png320 != blank %}
+    <source srcset="{{ png320 | escape }}" media="(max-width: 479px)" type="image/png">
+  {% endif %}
+
+  {% comment %} width: 0 = full-size variant — optional catch-all for webp-only browsers {% endcomment %}
+  {% if wp0 != blank and wp2560 == blank and wp2048 == blank and wp1280 == blank and wp1024 == blank and wp640 == blank and wp320 == blank %}
+    <source srcset="{{ wp0 | escape }}" type="image/webp">
+  {% endif %}
+  {% if png0 != blank and png2560 == blank and png2048 == blank and png1280 == blank and png1024 == blank and png640 == blank and png320 == blank %}
+    <source srcset="{{ png0 | escape }}" type="image/png">
+  {% endif %}
+
+{% else %}
+  {% assign base_url = firstImage.url | default: firstImage %}
+  {% if base_url != blank and base_url != '?' %}
+    {% assign base_url_str = base_url | append: '' %}
+    {% if base_url_str contains '.webp' %}
+      {% assign ext = '.webp' %}
+      {% assign mime = 'image/webp' %}
+      {% assign stem = base_url_str | split: '.webp' | first %}
+    {% elsif base_url_str contains '.png' %}
+      {% assign ext = '.png' %}
+      {% assign mime = 'image/png' %}
+      {% assign stem = base_url_str | split: '.png' | first %}
+    {% elsif base_url_str contains '.jpg' %}
+      {% assign ext = '.jpg' %}
+      {% assign mime = 'image/jpeg' %}
+      {% assign stem = base_url_str | split: '.jpg' | first %}
+    {% elsif base_url_str contains '.jpeg' %}
+      {% assign ext = '.jpeg' %}
+      {% assign mime = 'image/jpeg' %}
+      {% assign stem = base_url_str | split: '.jpeg' | first %}
+    {% else %}
+      {% assign ext = '' %}
+    {% endif %}
+
+    {% if ext != '' and stem contains '://' %}
+      <source srcset="{{ stem }}-w2560{{ ext }}" media="(min-width: 1536px)" type="{{ mime }}">
+      <source srcset="{{ stem }}-w2048{{ ext }}, {{ stem }}-w2560{{ ext }} 2x" media="(min-width: 1280px)" type="{{ mime }}">
+      <source srcset="{{ stem }}-w1280{{ ext }}, {{ stem }}-w2560{{ ext }} 2x" media="(min-width: 1024px)" type="{{ mime }}">
+      <source srcset="{{ stem }}-w1024{{ ext }}, {{ stem }}-w2048{{ ext }} 2x" media="(min-width: 768px)" type="{{ mime }}">
+      <source srcset="{{ stem }}-w640{{ ext }}, {{ stem }}-w1280{{ ext }} 2x" media="(min-width: 480px)" type="{{ mime }}">
+      <source srcset="{{ stem }}-w320{{ ext }}, {{ stem }}-w640{{ ext }} 2x" media="(max-width: 479px)" type="{{ mime }}">
+    {% endif %}
+  {% endif %}
+{% endif %}

@@ -1,0 +1,197 @@
+<div>
+  {% if layoutType.value == 'left-alignment' %}
+    <div class="md:hidden flex flex-row items-center p-3 mx-2 justify-between">
+      <button type="button" data-zc-theme-icon-filter aria-label="{{ 'product_list.filters_title' | t }}" class="border border-color p-2">
+        {% render 'icon-filter' %}
+      </button>
+      {% if category.products.size > 0 and collection == blank %}
+        {% render "product-sort", category: category %}
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="pt-3 border-b border-color hidden md:flex items-center justify-between pb-6">
+    <p class="text-2xl capitalize">{{ 'product_list.filter_title' | t }}</p>
+    {% if layoutType.value == 'drawer' %}
+      <button type="button" data-zc-theme-close-btn aria-label="Close filter">{% render 'icon-close' %}</button>
+    {% endif %}
+  </div>
+  <div data-zc-theme-filter-container class="bg-color hidden md:block fixed md:static z-50 inset-0 my-auto rounded-3xl h-[95%] shadow-2xl md:shadow-none">
+    <div class="md:hidden flex flex-row justify-between items-center m-4 md:my-4 md:mx-0">
+      <button type="button" data-zc-theme-close-filter aria-label="Close filter">
+        {% render 'icon-close' %}
+      </button>
+    </div>
+    <div class="max-md:m-4 flex flex-col gap-8 md:mt-8">
+      {% for filterObject in filterObjects %}
+        {% if filterObject.input_type == 'checkbox' %}
+          {% comment %} Availablity filter {% endcomment %}
+          <div data-zc-theme-filter class="md:my-2">
+            <button type="button" class="filter-label text-lg font-medium capitalize cursor-pointer w-full text-left bg-transparent border-0 p-0" data-zc-theme-filter-label aria-expanded="true">
+              {{ filterObject.label }}
+            </button>
+
+            <div class="filter-items mt-4 flex flex-col gap-4" data-zc-theme-filter-items>
+              {% for filterValue in filterObject.values %}
+                {% liquid
+                  assign option_raw = filterValue.name | default: filterValue.label | strip | replace: '＃', '#'
+                  assign is_color_value = false
+                  assign display_name = option_raw
+                  assign color_hex = ''
+                  if option_raw contains '#'
+                    if option_raw contains '(' and option_raw contains ')'
+                      assign display_name = option_raw | split: '(' | first | strip
+                      assign hex_part = option_raw | split: '(' | last | split: ')' | first | strip
+                      if hex_part contains '#'
+                        assign color_hex = hex_part
+                      else
+                        assign color_hex = '#' | append: hex_part
+                      endif
+                    else
+                      assign color_parts = option_raw | split: '#'
+                      assign display_name = color_parts[0] | strip
+                      assign hex_after = color_parts[1] | split: ' ' | first | strip | split: ')' | first | strip
+                      assign color_hex = '#' | append: hex_after
+                    endif
+                    assign color_hex = color_hex | replace: ' ', '' | truncate: 7, ''
+                    if color_hex.size == 4 or color_hex.size == 7
+                      assign is_color_value = true
+                    endif
+                    if display_name == blank
+                      assign display_name = color_hex
+                    endif
+                  endif
+                %}
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input data-zc-theme-param="{{ filterValue.param_name }}" type="{{ filterObject.input_type }}"
+                      value="{{ filterValue.value }}" class="sr-only peer">
+                    <span class="w-4 h-4 flex items-center justify-center rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#1A73E8]
+                      {% if filterValue.active %} border-none bg-black {% else %} border-2 border-color {% endif %}">
+                      <span class="{% if filterValue.active %} block {% else %} hidden{% endif %}">
+                        {% render 'icon-tick' %}
+                      </span>
+                    </span>
+                  {% if is_color_value %}
+                    <span class="w-4 h-4 shrink-0 rounded-full border border-color" style="background-color: {{ color_hex }};" aria-hidden="true"></span>
+                  {% endif %}
+                  <span class="flex-shrink-0 break-words whitespace-normal">{{ display_name | escape }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% elsif filterObject.input_type == 'button' %}
+         <div data-zc-theme-filter class="md:my-2">
+          <button type="button" class="filter-label text-lg font-medium capitalize mt-4 cursor-pointer w-full text-left bg-transparent border-0 p-0" data-zc-theme-filter-label aria-expanded="true">
+            {{ filterObject.name }}
+          </button>
+          {% for filterValue in filterObject.values %}
+            {% liquid
+              assign option_raw = filterValue.name | default: filterValue.label | strip | replace: '＃', '#'
+              assign is_color_value = false
+              assign display_name = option_raw
+              assign color_hex = ''
+              if option_raw contains '#'
+                assign is_color_value = true
+                if option_raw contains '(' and option_raw contains ')'
+                  assign display_name = option_raw | split: '(' | first | strip
+                  assign hex_part = option_raw | split: '(' | last | split: ')' | first | strip
+                  if hex_part contains '#'
+                    assign color_hex = hex_part
+                  else
+                    assign color_hex = '#' | append: hex_part
+                  endif
+                else
+                  assign color_parts = option_raw | split: '#'
+                  assign display_name = color_parts[0] | strip
+                  assign hex_after = color_parts[1] | split: ' ' | first | strip | split: ')' | first | strip
+                  assign color_hex = '#' | append: hex_after
+                endif
+                if color_hex.size > 7
+                  assign color_hex = color_hex | truncate: 7, ''
+                endif
+                assign color_hex = color_hex | replace: ' ', ''
+                if color_hex.size == 4 or color_hex.size == 7
+                  assign is_color_value = true
+                else
+                  assign is_color_value = false
+                endif
+                if display_name == blank
+                  assign display_name = color_hex
+                endif
+              endif
+            %}
+            <button type="button" class="filter-item py-2 cursor-pointer apply-filter-btn flex items-center gap-2 text-left" data-zc-theme-apply-filter-btn
+              data-zc-theme-param="{{ filterValue.param_name }}" data-zc-theme-value="{{ filterValue.value }}">
+              {% if is_color_value %}
+                <span class="w-4 h-4 shrink-0 rounded-full border border-color" style="background-color: {{ color_hex }};" aria-hidden="true"></span>
+                <span>{{ display_name | escape }}</span>
+              {% else %}
+                <span>{{ filterValue.name | escape }}</span>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if filterObject.input_type == 'radio' %}
+          {%liquid assign is_checked = '' %}
+          <div data-zc-theme-filter class="md:my-2">
+            <button type="button" class="filter-label text-lg font-medium capitalize cursor-pointer w-full text-left bg-transparent border-0 p-0" data-zc-theme-filter-label aria-expanded="true">
+              {{ filterObject.label }}
+            </button>
+            <div class="filter-items mt-4 main-filter-values flex flex-col gap-4" data-zc-theme-main-filter-values data-zc-theme-filter-items>
+              {% for filterValue in filterObject.values %}
+                <label class="flex items-center gap-2 whitespace-normal cursor-pointer">
+                  <input data-zc-theme-param="{{ filterValue.param_name }}" type="{{ filterObject.input_type }}"
+                    value="{{ filterValue.value }}" name="price-filter-{{ filterObject.label}}" class="sr-only peer" data-zc-theme-price>
+                  <span class="min-w-4 w-4 h-4  flex items-center justify-center rounded-full flex-none border-2 border-color peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#1A73E8]">
+                    <span class="{% if filterValue.active == true %} block {% else %} hidden{% endif %}">
+                      {% render 'icon-radio-selected' %}
+                    </span>
+                  </span>
+                  <span>{{ filterValue.name }}</span>
+                </label>
+              {% endfor %}
+               {% if filterObject.is_custom_range %}
+                    <div class="custom-price-holder hidden" data-zc-theme-custom-price-holder>
+                        <label class="flex items-center gap-2 my-2 cursor-pointer">
+                          <input data-zc-theme-custom-price data-zc-theme-custom-input-element data-zc-theme-price type="radio" class="sr-only peer"
+                            data-zc-theme-param="{{ filterObject.param_name }}" value="" name="price-filter"
+                            aria-label="{{ 'product_list.custom_values' | t }}"/>
+                          <span class="flex items-center gap-2 border-none peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#1A73E8]">
+                            <span class="min-w-[16px] w-4 h-4 rounded-full bg-black flex items-center justify-center flex-none">
+                              {% render 'icon-tick' %}
+                            </span>
+                            <span class="break-words whitespace-nowrap customPriceLabel" data-zc-theme-custom-price-label></span>
+                          </span>
+                        </label>
+                  </div>
+                  <div>
+                    <label class="flex items-center gap-2 my-2 cursor-pointer" data-zc-theme-custom-radio-section>
+                      <input data-zc-theme-custom-price data-zc-theme-custom-price-radio data-zc-theme-price type="radio" class="sr-only peer"
+                        data-zc-theme-param="{{ filterObject.param_name }}" value="" name="price-filter-{{ filterObject.label}}"
+                        aria-label="{{ 'product_list.custom_values' | t }}"/>
+                      <span class="flex h-4 w-4 items-center gap-2 rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#1A73E8] border-2 border-color"></span>
+                      <span class="break-words whitespace-normal">{{ 'product_list.custom_values' | t }}</span>
+                    </label>
+                    <div data-zc-theme-custom-section class="mt-2 overflow-hidden hidden">
+                      <div class="flex flex-col gap-1">
+                        <div class="flex gap-1">
+                          <input data-zc-theme-min-input type="text"  placeholder="min"
+                            class="w-[50%] p-3 rounded-lg border border-color focus:outline-none"/>
+                          <input data-zc-theme-max-input type="text" placeholder="max"
+                            class="w-[50%] p-3 rounded-lg border border-color focus:outline-none"/>
+                        </div>
+                        <div data-zc-theme-price-error class="text-red-600 text-xs mt-1"></div>
+                        <button data-zc-theme-apply-button class="w-full py-2 text-white bg-black rounded-2xl cursor-pointer">
+                          {{ 'product_list.apply_btn' | t }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+            {% endif %}
+            </div>
+            </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

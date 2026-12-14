@@ -1,0 +1,12 @@
+{
+  "layout": "checkout",
+  "sections": {
+    "main": {
+      "type": "checkout",
+      "settings": {
+        "desktop_horizontal_margin": 5
+      }
+    }
+  },
+  "order": ["main"]
+}

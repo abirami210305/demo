@@ -1,0 +1,134 @@
+{% assign section_settings = section.settings %}
+
+<div class="flex flex-col items-center py-20 my-40 w-[90%] mx-auto page-max-width">
+    {% for perBlock in section.blocks %}
+      {% assign block_settings = perBlock.settings %}
+        {% case perBlock.type %}
+          {% when 'image' %}
+                <div class="flex justify-center" {{ perBlock.zcommerce_attributes }}>
+                    {% assign error_image = block_settings.error_img %}
+                    <picture class="block">
+                        {% render 'image-resolutions', firstImage: error_image %}
+                        <img src="{{ block_settings.error_img.url }}" class="h-61 w-auto min-w-full object-cover object-center" alt="error-404-image" height="244" loading="lazy">
+                    </picture>
+                </div>
+        {% endcase %}
+    {% endfor %}
+    <div class="flex flex-col items-center mx-5">
+      {% for perBlock in section.blocks %}
+        {% assign block_settings = perBlock.settings %}
+        {% case perBlock.type %}
+        {% when 'heading' %}
+          <p class="text-2xl md:text-4xl lg:text-4xl font-bold pb-2 primary-font" {{ perBlock.zcommerce_attributes }}>{{ block_settings.error_heading }}</p>
+        {% when 'sub-heading' %}
+          <p class="text-center font-semibold mx-8 pb-5" {{ perBlock.zcommerce_attributes }}>{{ block_settings.error_sub_heading }}</p>
+        {% when 'description' %}
+          <p class="text-xs text-center md:text-sm lg:text-sm mx-8" {{ perBlock.zcommerce_attributes }}>{{ block_settings.error_description }}</p>
+        {% endcase%}
+      {% endfor %}
+    </div>
+    <div class="py-5">
+      <a href="{{storefrontRootUrl}}/home">
+        <div class="text-sm border border-solid px-2 py-2 rounded-md border-black cursor-pointer font-normal text-center btn-secondary btn-secondary-color btn-secondary-hover">{{ "common.continue_shopping_btn" | t }}</div>
+      </a>
+    </div>
+</div>
+
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+
+{% schema %}
+{
+  "name": "t:sections.error.name",
+  "tag": "section",
+  "class": "section",
+  "available_in": {
+    "templates": [
+      "404"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "image",
+      "name": "t:sections.error.blocks.error_img.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.error.blocks.error_img.title"
+        },
+        {
+          "type": "image_picker",
+          "id": "error_img",
+          "label": "t:sections.error.blocks.error_img.settings.label",
+          "default": {
+            "url": "error-404-153964553565539.webp"
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "t:sections.error.blocks.error_heading.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.error.blocks.error_img.title"
+        },
+        {
+          "type": "text",
+          "id": "error_heading",
+          "label": "t:sections.error.blocks.error_heading.settings.label",
+          "default": "t:sections.error.blocks.error_heading.settings.default"
+        }
+      ]
+    },
+    {
+      "type": "sub-heading",
+      "name": "t:sections.error.blocks.error_sub_heading.name",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.error.blocks.error_sub_heading.title"
+        },
+        {
+          "type": "richtext",
+          "id": "error_sub_heading",
+          "label": "t:sections.error.blocks.error_sub_heading.settings.label",
+          "default": "t:sections.error.blocks.error_sub_heading.settings.default"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:sections.error.blocks.error_description.name",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.error.blocks.error_description.title"
+        },
+        {
+          "type": "richtext",
+          "id": "error_description",
+          "label": "t:sections.error.blocks.error_description.settings.label",
+          "default": "t:sections.error.blocks.error_description.settings.default"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.error.presets.default.name"
+    }
+  ]
+}
+{% endschema %}

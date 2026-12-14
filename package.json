@@ -8,7 +8,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js && node --check mock-store-data.js",
-    "lint": "node --check server.js && node --check mock-store-data.js"
+    "lint": "node --check server.js && node --check mock-store-data.js",
+    "pack:theme": "node -e \"const AdmZip=require('adm-zip');const zip=new AdmZip();['assets','blocks','i18n','layouts','pages','sections','settings','snippets','thumbnail_images'].forEach(d=>zip.addLocalFolder(d,d));zip.addLocalFile('theme-meta.json');zip.writeZip('iahe_classic_theme_zoho.zip');console.log('Theme packaged into iahe_classic_theme_zoho.zip ('+(fs.statSync('iahe_classic_theme_zoho.zip').size/1024/1024).toFixed(2)+' MB)');\""
   },
   "dependencies": {
     "adm-zip": "^0.6.1",

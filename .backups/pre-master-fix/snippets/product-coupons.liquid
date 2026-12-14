@@ -1,0 +1,46 @@
+<expand-options zcs-product-id="{{ productId }}" data-zc-product-id="{{ productId }}">
+  <div class="border-t border-color">
+    <div class="flex flex-col py-4" data-zc-theme-expand-options>
+      <button
+        type="button"
+        data-zc-theme-trigger
+        class="flex items-center justify-between w-full cursor-pointer"
+        aria-expanded="false"
+        aria-controls="product-coupons-descp-{{ productId }}"
+      >
+        <span class="flex gap-3 font-semibold text-base items-center">{{ 'product_details.available_coupons' | t }}</span>
+        <div class="p-2 text-xl">
+          <span data-zc-theme-expand-option class="w-5 h-5">{% render 'icon-plus-black' %}</span>
+          <span data-zc-theme-collapse-option class="hidden w-5 h-5">{% render 'icon-minus-black' %}</span>
+        </div>
+      </button>
+      <div id="product-coupons-descp-{{ productId }}" data-zc-theme-descp class="max-h-0 opacity-0 overflow-hidden">
+        <div class="flex flex-col gap-3 pt-4 pb-1" data-pdp-coupon-list></div>
+        <template data-pdp-coupon-card-template>
+          <div
+            class="content-container border border-dashed px-3 py-3"
+            style="background-color: var(--content-container-color); border-color: var(--content-container-border-color); border-radius: var(--content-container-border-radius);"
+          >
+            <div class="flex items-start justify-between flex-wrap gap-2">
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <p data-pdp-coupon-name class="m-0 text-xs lg:text-sm font-semibold heading-text-color"></p>
+                <p data-pdp-coupon-desc class="m-0 hidden text-xs lg:text-sm body-text-color"></p>
+              </div>
+              <span data-pdp-coupon-discount class="text-xs lg:text-sm font-semibold text-green-600 shrink-0"></span>
+            </div>
+            <p data-pdp-coupon-min class="m-0 mt-2 hidden text-xs lg:text-sm body-text-color"></p>
+            <p data-pdp-coupon-code class="m-0 mt-2 hidden text-xs lg:text-sm font-bold heading-text-color tracking-wide"></p>
+            <div data-pdp-coupon-timer-row class="mt-3 hidden flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs lg:text-sm body-text-color">
+              <span data-pdp-coupon-timer-label></span>
+              <span data-pdp-coupon-timer class="font-semibold tabular-nums heading-text-color"></span>
+            </div>
+            <p data-pdp-coupon-claim-text class="m-0 mt-3 hidden text-xs lg:text-sm body-text-color"></p>
+            <div data-pdp-coupon-claim-track class="mt-2 hidden h-2 w-full overflow-hidden rounded-full" style="background-color: var(--border-color);">
+              <div data-pdp-coupon-claim-fill class="h-full rounded-full transition-[width] duration-300" style="background-color: var(--heading-text-color); width: 0%;"></div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</expand-options>

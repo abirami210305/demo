@@ -1,0 +1,70 @@
+{% render 'product-widget-carousel-slide', block: block %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_widget_carousel_slide.name",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:blocks.product_widget_carousel_slide.settings.product.label",
+      "default": {
+        "display_name": "",
+        "handle": ""
+      }
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:blocks.product_widget_carousel_slide.settings.image.label",
+      "default": {
+        "url": "banner_img01-261365071503933.webp",
+        "enable_customisation": true
+      }
+    },
+    {
+      "type": "url",
+      "id": "image_link",
+      "label": "t:blocks.product_widget_carousel_slide.settings.image_link.label",
+      "default": {
+        "display_name": "Home",
+        "handle": "/"
+      }
+    },
+    {
+      "type": "select",
+      "id": "product_position",
+      "label": "t:blocks.product_widget_carousel_slide.settings.product_position.label",
+      "default": {
+        "display_name": "t:blocks.product_widget_carousel_slide.settings.product_position.options.left.label",
+        "value": "left"
+      },
+      "options": [
+        {
+          "label": "t:blocks.product_widget_carousel_slide.settings.product_position.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:blocks.product_widget_carousel_slide.settings.product_position.options.right.label",
+          "value": "right"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "zc_theme__text",
+      "name": "t:blocks.text.name"
+    },
+    {
+      "type": "zc_theme__button",
+      "name": "t:blocks.button.name"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_widget_carousel_slide.presets.default.name"
+    }
+  ]
+}
+{% endschema %}
