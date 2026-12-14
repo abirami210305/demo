@@ -1,34 +1,73 @@
 {% assign section_settings = section.settings %}
+{% render 'iahe-classic-styles' %}
 {% if recommendations and recommendations.size > 0 %}
-  {% comment %} Server-rendered via section API \u2014 render actual product cards {% endcomment %}
-  <div class="page-max-width w-full mx-auto py-16 md:py-20">
-    <div class="py-8 mx-4 md:mx-8">
-      <p class="text-5xl md:text-[64px] font-medium heading-text-color primary-font">{{ section_settings.recommended_products_title }} Currently Trending</p>
-    </div>
-    <div class="mb-24 pb-4 mx-4 grid-spacing lg:mx-8 custom-scrollbar flex overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory">
-      {% for recommended in recommendations %}
-        {% assign recom_product = recommended %}
-        {% render "products", perProduct: recom_product %}
-      {% endfor %}
+  <div class="iahe-related-wrap" data-zc-theme-recommended-products-section>
+    <div class="iahe-related-offset">
+      <div class="iahe-panel">
+        <div class="iahe-panel-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span>{{ section_settings.recommended_products_title | default: 'Related items' }}</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" aria-label="Previous related items" onclick="document.getElementById('iahe-rel-list')?.scrollBy({top:-220,behavior:'smooth'})" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:3px;padding:2px 8px;font-size:12px;cursor:pointer;">&larr;</button>
+            <button type="button" aria-label="Next related items" onclick="document.getElementById('iahe-rel-list')?.scrollBy({top:220,behavior:'smooth'})" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:3px;padding:2px 8px;font-size:12px;cursor:pointer;">&rarr;</button>
+          </div>
+        </div>
+        <div id="iahe-rel-list" class="iahe-panel-body" data-zc-theme-recommended-products-carousel>
+          {% for recom_product in recommendations %}
+            {% liquid
+              assign rel_var = recom_product.initial_variant
+              assign rel_img = recom_product.cover_media.url
+              if rel_img == blank or rel_img == '?' or rel_img == null
+                assign rel_img = rel_var.cover_media.url
+              endif
+              if rel_img == blank or rel_img == '?' or rel_img == null
+                assign rel_img = 'no-image-648470868736026.webp' | asset_url
+              endif
+              assign rel_desc = recom_product.short_description | default: recom_product.description
+            %}
+            <article class="iahe-item-row" data-zc-theme-product-card data-zc-product-id="{{ recom_product.id }}" {% if rel_var %}data-zc-variant-id="{{ rel_var.id }}"{% endif %}>
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ recom_product.url }}" style="color:#007cc2;text-decoration:none;">{{ recom_product.title | escape }}</a></h3>
+                {% if rel_desc != blank %}
+                  <p>{{ rel_desc | strip_html | truncate: 280 }}</p>
+                {% endif %}
+                <div style="display:flex;align-items:center;gap:12px;margin-top:6px;" data-zs-pricing-container>
+                  <a class="iahe-details-btn" href="{{ recom_product.url }}">Details</a>
+                  {% unless rel_var.channel_preferences.hide_price %}
+                    <span style="font-size:14px;font-weight:700;color:#282954;" data-zs-pricings data-zs-variant-id="{{ rel_var.id | default: '-1' }}" data-zs-selling-price="{{ rel_var.price | default: recom_product.price_min }}">
+                      {{ rel_var.price_formatted | default: recom_product.price_min_formatted }}
+                    </span>
+                  {% endunless %}
+                </div>
+              </div>
+              <a href="{{ recom_product.url }}" style="flex-shrink:0;">
+                <img class="iahe-item-thumb" src="{{ rel_img }}" alt="{{ recom_product.title | escape }}" loading="lazy">
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
     </div>
   </div>
 {% else %}
-  {% comment %} Initial page load \u2014 placeholder wrapper. JS fetches and replaces innerHTML. {% endcomment %}
   <script src="{{ "status-message-737031601788875.js" | asset_url }}" defer></script>
   <script type="module" src="{{ "recommended-products-426185701488067.js" | asset_url }}" defer></script>
 
   {% render 'status-message' %}
 
-  <recommended-products data-zc-theme-source-product-id="{{ product.id }}" class="hidden">
-    <div class="page-max-width w-full mx-auto py-16 md:py-20">
-      <div class="py-8 mx-4 md:mx-8">
-        <p class="text-5xl md:text-[64px] font-medium heading-text-color primary-font">{{ section_settings.recommended_products_title }} Currently Trending</p>
-      </div>
-      <div class="mb-24 pb-4 mx-4 grid-spacing lg:mx-8 custom-scrollbar flex overflow-x-scroll overflow-y-hidden scroll-smooth snap-x snap-mandatory">
-        <div class="flex justify-center py-10 w-full">
-          <span class="animate-spin h-8 w-8">
-            {% render "icon-spinner" %}
-          </span>
+  <recommended-products data-zc-theme-source-product-id="{{ product.id }}" class="hidden block iahe-shell" data-zc-theme-recommended-products-section>
+    <div class="iahe-related-wrap">
+      <div class="iahe-related-offset">
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">
+            <span>{{ section_settings.recommended_products_title | default: 'Related items' }}</span>
+          </div>
+          <div class="iahe-panel-body" data-zc-theme-recommended-products-carousel>
+            <div class="flex justify-center py-8 w-full">
+              <span class="animate-spin h-6 w-6">
+                {% render "icon-spinner" %}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

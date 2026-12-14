@@ -1,0 +1,389 @@
+<script src="{{ 'status-message-737031601788875.js' | asset_url }}" defer></script>
+<script type="module" src="{{ 'add-to-cart-754294724053178.js' | asset_url }}" defer></script>
+<style>
+.iahe-classic-home{font-family:Arial,Helvetica,sans-serif;color:#333;background:#f8f9fa;font-size:14px;line-height:1.5}
+.iahe-classic-home *{box-sizing:border-box}
+.iahe-hero{position:relative;width:100%;height:300px;overflow:hidden;background:#282954;margin-bottom:14px}
+.iahe-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.iahe-hero-overlay{position:absolute;inset:0;background:rgba(50,51,105,0.25);display:flex;align-items:center;justify-content:center}
+.iahe-hero-overlay h1{color:#fff;font-size:48px;font-weight:700;font-family:Arial,Helvetica,sans-serif;text-shadow:3px 3px 4px rgb(10,10,21),0 0 2em #000,0 0 0.2em #000;margin:0}
+.iahe-breadcrumb{max-width:1220px;margin:0 auto;padding:6px 18px 16px;color:#555;font-size:12px}
+.iahe-breadcrumb a,.iahe-classic-home a{color:#007cc2;text-decoration:none}
+.iahe-breadcrumb a:hover,.iahe-classic-home a:hover{text-decoration:underline}
+.iahe-layout{max-width:1220px;margin:0 auto;padding:0 18px 40px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:24px;align-items:start}
+.iahe-side-box{border:1px solid #cbd2dc;border-radius:4px;background:#fff;margin:0 0 18px;box-shadow:0 1px 3px rgba(40,41,84,0.06);overflow:hidden}
+.iahe-side-title{background:#282954;border-bottom:1px solid #1d1e40;padding:8px 12px;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.iahe-side-body{padding:10px 12px;font-size:12px}
+.iahe-side-body a{display:block;padding:3px 0;line-height:1.4;color:#007cc2;text-decoration:underline}
+.iahe-side-body a:hover{color:#005a8f}
+.iahe-side-body .iahe-side-group{font-weight:700;color:#007cc2;text-decoration:none;margin:2px 0 4px}
+.iahe-side-body .iahe-side-indent{padding-left:14px;position:relative}
+.iahe-side-body .iahe-side-indent::before{content:"↳";position:absolute;left:2px;color:#6c757d;font-size:11px;text-decoration:none}
+.iahe-side-schedule-link{padding:6px 4px !important;border-bottom:1px solid #e5e8ec;text-decoration:none !important;color:#282954 !important}
+.iahe-side-schedule-link:last-child{border-bottom:0}
+.iahe-side-schedule-link:hover{background:#f1f3f7;text-decoration:underline !important}
+.iahe-cart-btn{display:inline-block;margin-top:6px;background:#a3c4a8;color:#1d3b24 !important;border:1px solid #8eb694;border-radius:4px;padding:3px 10px;font-size:12px;font-weight:600;text-decoration:none !important}
+.iahe-cart-btn:hover{background:#90b896;color:#142b19 !important}
+.iahe-main-copy{padding:0 0 20px;margin-bottom:20px}
+.iahe-main-copy h2{font-size:24px;color:#3d4147;margin:0 0 12px;font-weight:500}
+.iahe-main-copy p{margin:0 0 10px;line-height:1.55;color:#212529;font-size:13.5px}
+.iahe-main-copy .iahe-shop-btn{background:#f5be41;color:#1b1e23;border:1px solid #dea629;padding:9px 18px;border-radius:5px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-top:6px}
+.iahe-main-copy .iahe-shop-btn:hover{background:#eab02c;color:#1b1e23;text-decoration:none}
+.iahe-featured-card{border:1px solid #cbd2dc;border-radius:4px;background:#fff;box-shadow:0 1px 3px rgba(40,41,84,0.06);overflow:hidden}
+.iahe-featured-heading{font-size:15px;color:#fff;background:#282954;font-weight:600;margin:0;padding:10px 16px}
+.iahe-featured-list{padding:0 18px}
+.iahe-featured-item{display:grid;grid-template-columns:minmax(0,1fr) 114px;gap:20px;padding:16px 0;border-bottom:1px solid #dee2e6;align-items:start}
+.iahe-featured-item:last-child{border-bottom:0}
+.iahe-featured-item h3{font-size:18px;line-height:1.35;margin:0 0 6px;font-weight:500}
+.iahe-featured-item h3 a{color:#007cc2;text-decoration:underline}
+.iahe-featured-italic{font-style:italic;color:#212529;font-size:13px;margin:0 0 6px}
+.iahe-featured-item p{font-size:13px;line-height:1.5;margin:0 0 10px;color:#333}
+.iahe-featured-thumb{border:1px solid #e2e6ea;border-radius:4px;padding:4px;background:#fff;display:block}
+.iahe-featured-thumb img{width:100px;max-height:130px;object-fit:contain;display:block;margin:auto}
+.iahe-details-btn{display:inline-block;background:#cfe2ff;color:#084298 !important;border:1px solid #b6d4fe;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:500;text-decoration:none !important}
+.iahe-details-btn:hover{background:#bacffb;color:#052c65 !important}
+@media(max-width:850px){.iahe-hero{height:210px}.iahe-hero-overlay h1{font-size:34px}.iahe-layout{grid-template-columns:1fr}.iahe-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.iahe-side-box{margin:0}}
+@media(max-width:560px){.iahe-sidebar{display:block}.iahe-side-box{margin-bottom:12px}.iahe-featured-item{grid-template-columns:minmax(0,1fr) 86px}.iahe-featured-thumb img{width:76px}}
+</style>
+{% liquid
+  assign page_heading = section.settings.heading | default: 'Welcome'
+  assign all_products_handle = section.settings.all_products_collection.handle | default: 'all-products'
+  assign workshops_handle = section.settings.workshops_collection.handle | default: 'workshops'
+  assign featured_handle = section.settings.featured_collection.handle | default: 'featured-products'
+  assign iahp_medallion_url = products['iahp-annual-medallion-membership'].url | default: '/products/iahp-annual-medallion-membership'
+%}
+{% capture all_products_url %}
+  {% render 'iahe-resolve-url', target: 'all-products', customCollection: section.settings.all_products_collection, menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
+{% endcapture %}
+{% assign all_products_url = all_products_url | strip %}
+
+{% capture workshops_url %}
+  {% render 'iahe-resolve-url', target: 'workshops', customCollection: section.settings.workshops_collection, menubarlist: menu.menu_items, fallbackUrl: '/categories/workshops' %}
+{% endcapture %}
+{% assign workshops_url = workshops_url | strip %}
+
+{% capture patient_info_url %}
+  {% render 'iahe-resolve-url', target: 'patient-info', menubarlist: menu.menu_items, fallbackUrl: '/page/patient-info' %}
+{% endcapture %}
+{% assign patient_info_url = patient_info_url | strip %}
+
+{% capture iahp_url %}
+  {% render 'iahe-resolve-url', target: 'iahp', menubarlist: menu.menu_items, fallbackUrl: '/page/iahp' %}
+{% endcapture %}
+{% assign iahp_url = iahp_url | strip %}
+
+{% capture distributors_url %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/pages/distributors' %}
+{% endcapture %}
+{% assign distributors_url = distributors_url | strip %}
+<div id="section-{{ section.id }}" class="iahe-classic-home" data-zc-theme-section>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="Welcome" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>{{ page_heading | escape }}</h1>
+    </div>
+  </div>
+  <div class="iahe-breadcrumb"><a href="/">{{ page_heading | escape }}</a> &gt;</div>
+  <div class="iahe-layout">
+    <aside class="iahe-sidebar">
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+          <span>Cart Summary</span>
+        </div>
+        <div class="iahe-side-body">
+          {% if cart.item_count > 0 %}
+            <div data-zc-sidebar-cart-summary>&gt; {{ cart.item_count }} item{% if cart.item_count > 1 %}s{% endif %} in Cart ({{ cart.total_price_formatted }})</div>
+          {% else %}
+            <div data-zc-sidebar-cart-summary>&gt; Your Cart is Empty</div>
+          {% endif %}
+          <a class="iahe-cart-btn" href="/cart">View Cart</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+          <span>Seminar Schedule</span>
+        </div>
+        <div class="iahe-side-body" style="padding:2px 10px;">
+          <a class="iahe-side-schedule-link" href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: collections['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}">Entire IAHE Seminar Schedule in Date Order</a>
+          <a class="iahe-side-schedule-link" href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Entire IAHE Seminar Schedule in Canada</a>
+          <a class="iahe-side-schedule-link" href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Seminars in English outside of North America</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ patient_info_url }}">Patient Info</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-31'].url | default: '/pages/cancer-therapy-support-31' }}">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-32'].url | default: '/pages/cancer-therapy-support-32' }}">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-35'].url | default: '/pages/cancer-therapy-support-35' }}">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-35-2'].url | default: '/pages/cancer-therapy-support-35-2' }}">Cancer Therapy Support</a>
+          <a class="iahe-side-indent" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Comprehensive Therapy Program CTP 05.02-06.27 SEL</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-05-10-27-pb' }}">Cancer Therapy Support CTSP 05.10.27 PB</a>
+          <a class="iahe-side-indent" href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/pages/comprehensive-therapy-program-06-03-07-27-palm-beach' }}">Comprehensive Therapy Program 06.03-07.27 Palm Beach</a>
+          <a class="iahe-side-indent" href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-06-14-27-pb' }}">Cancer Therapy Support CTSP 06.14.27 PB</a>
+          <a class="iahe-side-indent" href="{{ pages['datip-07-05-08-27-freep'].url | default: '/pages/datip-07-05-08-27-freep' }}">DATIP 07.05-08.27 FREEP</a>
+          <a class="iahe-side-indent" href="{{ pages['datip-07-19-22-27-freep'].url | default: '/pages/datip-07-19-22-27-freep' }}">DATIP 07.19-22.27 FREEP</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ all_products_url }}">Product List</a>
+          <a class="iahe-side-indent" href="{{ all_products_url }}">All Products</a>
+          <a class="iahe-side-indent" href="{{ categories['new-releases'].url | default: collections['new-releases'].url | default: '/categories/new-releases' }}">New Releases</a>
+          <a class="iahe-side-indent" href="{{ categories['audio-and-visual'].url | default: collections['audio-and-visual'].url | default: '/categories/audio-and-visual' }}">Audio and Visual</a>
+          <a class="iahe-side-indent" href="{{ categories['online-videos'].url | default: collections['online-videos'].url | default: '/categories/online-videos' }}">Audio and Visual - Online Videos</a>
+          <a class="iahe-side-indent" href="{{ categories['books'].url | default: collections['books'].url | default: '/categories/books' }}">Books</a>
+          <a class="iahe-side-indent" href="{{ categories['ebooks'].url | default: collections['ebooks'].url | default: '/categories/ebooks' }}">EBooks</a>
+          <a class="iahe-side-indent" href="{{ categories['textbooks'].url | default: collections['textbooks'].url | default: '/categories/textbooks' }}">Textbooks</a>
+          <a class="iahe-side-indent" href="{{ categories['starter-packages-and-kits'].url | default: collections['starter-packages-and-kits'].url | default: '/categories/starter-packages-and-kits' }}">Starter Kits and Package Sets</a>
+          <a class="iahe-side-indent" href="{{ categories['anatomical-models'].url | default: collections['anatomical-models'].url | default: '/categories/anatomical-models' }}">Anatomical Models</a>
+          <a class="iahe-side-indent" href="{{ categories['charts-and-posters'].url | default: collections['charts-and-posters'].url | default: '/categories/charts-and-posters' }}">Charts and Posters</a>
+          <a class="iahe-side-indent" href="{{ categories['consumer-information-brochures'].url | default: collections['consumer-information-brochures'].url | default: '/categories/consumer-information-brochures' }}">Consumer Information/Brochures</a>
+          <a class="iahe-side-indent" href="{{ categories['health-and-wellness'].url | default: collections['health-and-wellness'].url | default: '/categories/health-and-wellness' }}">Health and Wellness</a>
+          <a class="iahe-side-indent" href="{{ categories['trifold-reference-charts'].url | default: collections['trifold-reference-charts'].url | default: '/categories/trifold-reference-charts' }}">Trifold Reference Charts</a>
+          <a class="iahe-side-indent" href="{{ categories['learning-tools'].url | default: collections['learning-tools'].url | default: '/categories/learning-tools' }}">Learning Tools</a>
+          <a class="iahe-side-indent" href="{{ categories['craniosacral-therapy-products'].url | default: collections['craniosacral-therapy-products'].url | default: '/categories/craniosacral-therapy-products' }}">CranioSacral Therapy Products</a>
+          <a class="iahe-side-indent" href="{{ categories['visceral-manipulation-products'].url | default: collections['visceral-manipulation-products'].url | default: '/categories/visceral-manipulation-products' }}">Visceral Manipulation Products</a>
+          <a class="iahe-side-indent" href="{{ categories['neural-manipulation-products'].url | default: collections['neural-manipulation-products'].url | default: '/categories/neural-manipulation-products' }}">Neural Manipulation Products</a>
+          <a class="iahe-side-indent" href="{{ categories['new-manual-articular-approach-products'].url | default: collections['new-manual-articular-approach-products'].url | default: '/categories/new-manual-articular-approach-products' }}">New Manual Articular Approach Products</a>
+          <a class="iahe-side-indent" href="{{ categories['lymph-balancing-products'].url | default: collections['lymph-balancing-products'].url | default: '/categories/lymph-balancing-products' }}">Fascia and Lymph Products</a>
+          <a class="iahe-side-indent" href="{{ categories['sale-items'].url | default: collections['sale-items'].url | default: '/categories/sale-items' }}">*SALE ITEMS</a>
+          <a class="iahe-side-indent" href="{{ categories['viewing-online-videos-only'].url | default: collections['viewing-online-videos-only'].url | default: '/categories/viewing-online-videos-only' }}">Viewing Online Videos</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ workshops_url }}">Workshops</a>
+          <a class="iahe-side-indent" href="{{ categories['barral-institute'].url | default: collections['barral-institute'].url | default: '/categories/barral-institute' }}">Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain</a>
+          <a class="iahe-side-indent" href="{{ categories['upledger-cst-courses'].url | default: collections['upledger-cst-courses'].url | default: '/categories/upledger-cst-courses' }}">Upledger CranioSacral Therapy</a>
+          <a class="iahe-side-indent" href="{{ categories['online-learning-workshops'].url | default: collections['online-learning-workshops'].url | default: '/categories/online-learning-workshops' }}">Online Learning Programs and Workshops</a>
+          <a class="iahe-side-indent" href="{{ categories['patient-demonstration-opportunity'].url | default: collections['patient-demonstration-opportunity'].url | default: '/categories/patient-demonstration-opportunity' }}">Patient Demonstration Opportunity</a>
+          <a class="iahe-side-indent" href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Seminars in English outside of North America</a>
+          <a class="iahe-side-indent" href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Seminar Schedule in Canada</a>
+          <a class="iahe-side-indent" href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: collections['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}">IAHE Seminar Schedule in Date Order</a>
+          <a class="iahe-side-indent" href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Seminars at Upledger Institute International</a>
+          <a class="iahe-side-indent" href="{{ categories['healing-from-the-core-workshops'].url | default: collections['healing-from-the-core-workshops'].url | default: '/categories/healing-from-the-core-workshops' }}">Healing From the Core</a>
+          <a class="iahe-side-indent" href="{{ categories['body-alchemy'].url | default: collections['body-alchemy'].url | default: '/categories/body-alchemy' }}">Body Alchemy</a>
+          <a class="iahe-side-indent" href="{{ categories['fascial-integration-workshops-schonfeld'].url | default: collections['fascial-integration-workshops-schonfeld'].url | default: '/categories/fascial-integration-workshops-schonfeld' }}">Fascial Integration</a>
+          <a class="iahe-side-indent" href="{{ categories['the-feldenkrais-method'].url | default: collections['the-feldenkrais-method'].url | default: '/categories/the-feldenkrais-method' }}">The Feldenkrais Method</a>
+          <a class="iahe-side-indent" href="{{ categories['neuromuscular-therapy'].url | default: collections['neuromuscular-therapy'].url | default: '/categories/neuromuscular-therapy' }}">Neuromuscular Therapy</a>
+          <a class="iahe-side-indent" href="{{ categories['stecco-fascial-manipulation'].url | default: collections['stecco-fascial-manipulation'].url | default: '/categories/stecco-fascial-manipulation' }}">Stecco Fascial Manipulation</a>
+          <a class="iahe-side-indent" href="{{ categories['zero-balancing-workshops-smith'].url | default: collections['zero-balancing-workshops-smith'].url | default: '/categories/zero-balancing-workshops-smith' }}">Zero Balancing</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ iahp_url }}">IAHP</a>
+          <a class="iahe-side-indent" href="{{ iahp_medallion_url }}">IAHP Medallion Membership</a>
+          <a class="iahe-side-indent" href="{{ products['iahp-auto-renew-annual-medallion-membership'].url | default: '/products/iahp-auto-renew-annual-medallion-membership' }}">IAHP Auto Renew Annual Medallion Membership</a>
+          <a class="iahe-side-indent" href="{{ products['iahp-four-year-medallion-membership'].url | default: '/products/iahp-four-year-medallion-membership' }}">IAHP Four-Year Medallion Membership</a>
+        </div>
+      </section>
+
+      <section class="iahe-side-box">
+        <div class="iahe-side-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg>
+          <span>Navigation</span>
+        </div>
+        <div class="iahe-side-body">
+          <a class="iahe-side-group" href="{{ distributors_url }}">Distributors</a>
+          <a class="iahe-side-indent" href="{{ pages['distributors-healthcare'].url | default: '/pages/distributors-healthcare' }}">Healthcare Professionals</a>
+          <a class="iahe-side-indent" href="{{ pages['distributors-public'].url | default: '/pages/distributors-public' }}">General Public</a>
+        </div>
+      </section>
+    </aside>
+
+    <div class="iahe-main">
+      <section class="iahe-main-copy">
+        <h2>Welcome!</h2>
+        <p>The International Alliance of Healthcare Educators (IAHE) is pleased to provide product fulfillment and online registrations for our member organizations – Barral Institute, Upledger Institute, D'Ambrogio Institute, Healing From the Core, Zero Balancing and NeuroMuscular Therapy Center.</p>
+        <p>IAHE is pleased to provide you with a peer-reviewed selection of items to complement your practice and your professional education.</p>
+        <p>Please click on <a href="{{ all_products_url }}">Product List</a> to begin your shopping experience.</p>
+        <a href="{{ all_products_url }}" class="iahe-shop-btn">
+          <span>Begin your shopping experience</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+        </a>
+      </section>
+
+      <section class="iahe-featured-card">
+        <h2 class="iahe-featured-heading">Featured Products</h2>
+        <div class="iahe-featured-list">
+          {% liquid
+            assign featured_source = blank
+            if collections[featured_handle] and collections[featured_handle].products.size > 0
+              assign featured_source = collections[featured_handle]
+            elsif collections['featured-products'] and collections['featured-products'].products.size > 0
+              assign featured_source = collections['featured-products']
+            elsif collections['featured'] and collections['featured'].products.size > 0
+              assign featured_source = collections['featured']
+            elsif collections[all_products_handle] and collections[all_products_handle].products.size > 0
+              assign featured_source = collections[all_products_handle]
+            elsif collections['all-products'] and collections['all-products'].products.size > 0
+              assign featured_source = collections['all-products']
+            elsif collections['all'] and collections['all'].products.size > 0
+              assign featured_source = collections['all']
+            elsif categories['featured-products'] and categories['featured-products'].products.size > 0
+              assign featured_source = categories['featured-products']
+            elsif categories['all-products'] and categories['all-products'].products.size > 0
+              assign featured_source = categories['all-products']
+            elsif categories['product-list'] and categories['product-list'].products.size > 0
+              assign featured_source = categories['product-list']
+            elsif categories['textbooks'] and categories['textbooks'].products.size > 0
+              assign featured_source = categories['textbooks']
+            elsif categories['books'] and categories['books'].products.size > 0
+              assign featured_source = categories['books']
+            endif
+          %}
+          {% if featured_source and featured_source.products.size > 0 %}
+            {% for product in featured_source.products limit: 10 %}
+              {% liquid
+                assign feat_img = product.cover_media.url
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = product.initial_variant.cover_media.url
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = product.featured_image.url | default: product.featured_image
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign first_media = product.media | first
+                  assign feat_img = first_media.url
+                endif
+                if feat_img == blank or feat_img == '?' or feat_img == null
+                  assign feat_img = 'no-image-648470868736026.webp' | asset_url
+                endif
+                assign feat_desc = product.short_description | default: product.description
+                assign feat_variant = product.initial_variant | default: product.selected_or_first_available_variant
+                if feat_variant == blank and product.variants.size > 0
+                  assign feat_variant = product.variants.first
+                endif
+                assign feat_hide_price = feat_variant.channel_preferences.hide_price
+                assign feat_hide_cart = feat_variant.channel_preferences.hide_add_to_cart
+                assign feat_price = feat_variant.price_formatted | default: product.price_min_formatted
+                assign feat_avail = feat_variant.available
+                if feat_variant == blank
+                  assign feat_avail = product.available
+                endif
+              %}
+              <article class="iahe-featured-item">
+                <div>
+                  <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+                  {% if product.subtitle_italic != blank %}<p class="iahe-featured-italic">{{ product.subtitle_italic | escape }}</p>{% endif %}
+                  {% if feat_desc != blank %}<p>{{ feat_desc | strip_html | truncate: 520 }}</p>{% endif %}
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;">
+                    <a class="iahe-details-btn" style="margin-top:0;" href="{{ product.url }}">Details</a>
+                    {% unless feat_hide_cart %}
+                      {% if feat_variant.id != blank %}
+                        {% render 'add-to-cart', perProduct: product, variantId: feat_variant.id, compact: true %}
+                      {% endif %}
+                    {% endunless %}
+                    {% unless feat_hide_price %}
+                      {% if feat_price != blank %}
+                        <span style="font-size:13px;font-weight:700;color:#282954;">
+                          {{ feat_price }}
+                          {% if feat_variant.label_price > feat_variant.price and feat_variant.label_price_formatted != blank %}
+                            <s style="font-weight:400;color:#777;margin-left:4px;">{{ feat_variant.label_price_formatted }}</s>
+                          {% endif %}
+                        </span>
+                      {% endif %}
+                    {% endunless %}
+                    <span style="font-size:11px;color:{% if feat_avail %}#2e7d32{% else %}#b91c1c{% endif %};">
+                      {% if feat_avail %}In Stock{% else %}Out of Stock{% endif %}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <a class="iahe-featured-thumb" href="{{ product.url }}">
+                    <img src="{{ feat_img }}" alt="{{ product.title | escape }}" loading="lazy">
+                  </a>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div style="padding:20px 0;font-size:13.5px;color:#495057;">
+              <p style="margin:0 0 10px;">No featured products are currently assigned to the Featured Products collection in this store.</p>
+              <a class="iahe-details-btn" href="{{ all_products_url }}">Browse All Products</a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% for perBlock in section.blocks %}
+  {% if perBlock.type == '@app' %}
+    {% render perBlock %}
+  {% endif %}
+{% endfor %}
+{% schema %}
+{
+  "name": "IAHE Classic Home",
+  "category": "Home",
+  "tag": "section",
+  "class": "section",
+  "available_in": {"templates": ["index"]},
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page Heading",
+      "default": "Welcome"
+    },
+    {
+      "type": "collection",
+      "id": "featured_collection",
+      "label": "Featured Products Collection",
+      "default": { "display_name": "Featured Products", "handle": "featured-products" }
+    },
+    {
+      "type": "collection",
+      "id": "all_products_collection",
+      "label": "All Products Collection",
+      "default": { "display_name": "All Products", "handle": "all-products" }
+    },
+    {
+      "type": "collection",
+      "id": "workshops_collection",
+      "label": "Workshops Collection",
+      "default": { "display_name": "Workshops", "handle": "workshops" }
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "IAHE Classic Home",
+      "settings": {
+        "heading": "Welcome",
+        "featured_collection": { "display_name": "Featured Products", "handle": "featured-products" },
+        "all_products_collection": { "display_name": "All Products", "handle": "all-products" },
+        "workshops_collection": { "display_name": "Workshops", "handle": "workshops" }
+      }
+    }
+  ]
+}
+{% endschema %}

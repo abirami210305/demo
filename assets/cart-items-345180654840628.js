@@ -35,12 +35,15 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 
 	        this.querySelectorAll('[data-zc-cart-update-btn]').forEach(btn => {
 	            btn.addEventListener('click', () => {
+	                if (this._isUpdating) return;
 	                const row = btn.closest('[data-zc-cart-item]');
 	                const counter = row?.querySelector('quantity-counter');
 	                const input = counter?.querySelector('[data-zc-product-quantity]');
 	                const variantId = counter?.dataset?.zcQuantityVariantId;
 	                if (!counter || !input || !variantId) return;
-	                const prev = parseInt(counter.getAttribute('data-zc-previous-quantity') || counter.previousValue || input.value, 10) || 1;
+	                const prev = Number.isFinite(Number(counter.previousValue))
+	                    ? Number(counter.previousValue)
+	                    : (parseInt(counter.getAttribute('data-zc-previous-quantity') || input.value, 10) || 1);
 	                let next = parseInt(input.value, 10);
 	                if (isNaN(next) || next < 1) {
 	                    next = 1;
@@ -48,6 +51,8 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	                }
 	                const delta = next - prev;
 	                if (delta !== 0) {
+	                    counter.previousValue = next;
+	                    counter.setAttribute('data-zc-previous-quantity', String(next));
 	                    this.updateQuantity(delta, variantId);
 	                }
 	            });
@@ -56,13 +61,16 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	        const updateAllBtn = this.querySelector('[data-zc-cart-update-all]');
 	        if (updateAllBtn) {
 	            updateAllBtn.addEventListener('click', async () => {
+	                if (this._isUpdating) return;
 	                const counters = Array.from(this.querySelectorAll('quantity-counter'));
 	                let updatedAny = false;
 	                for (const counter of counters) {
 	                    const input = counter.querySelector('[data-zc-product-quantity]');
 	                    const variantId = counter.dataset?.zcQuantityVariantId;
 	                    if (!input || !variantId) continue;
-	                    const prev = parseInt(counter.getAttribute('data-zc-previous-quantity') || counter.previousValue || input.value, 10) || 1;
+	                    const prev = Number.isFinite(Number(counter.previousValue))
+	                        ? Number(counter.previousValue)
+	                        : (parseInt(counter.getAttribute('data-zc-previous-quantity') || input.value, 10) || 1);
 	                    let next = parseInt(input.value, 10);
 	                    if (isNaN(next) || next < 1) {
 	                        next = 1;
@@ -71,6 +79,8 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	                    const delta = next - prev;
 	                    if (delta !== 0) {
 	                        updatedAny = true;
+	                        counter.previousValue = next;
+	                        counter.setAttribute('data-zc-previous-quantity', String(next));
 	                        await this.updateQuantity(delta, variantId);
 	                    }
 	                }
@@ -83,6 +93,7 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	    }
 
 	    async updateQuantity(quantity, variantID) {
+	        this._isUpdating = true;
 	        this.setLoading();
 	        try {
 	            let formData = new FormData();
@@ -143,6 +154,7 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	                });
 	            }
 	        } finally {
+	            this._isUpdating = false;
 	            this.removeLoading();
 	        }
 	    }
@@ -151,6 +163,7 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	        window.scrollTo({ top: 0, behavior: 'smooth' });
 
 	        const messageElement = document.querySelector('status-message');
+	        if (!messageElement) return;
 	        messageElement.classList.add('z-index-5');
 
 	        if (statusCode === 0) {
@@ -166,9 +179,14 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	            return;
 	        }
 	        try {
-	            window.pushRemoveFromCartToAnalytics(variantID);
+	            if (typeof window.pushRemoveFromCartToAnalytics === 'function') {
+	                const rowProductId = target?.dataset?.zcRemoveProductId || target?.closest('[data-zc-cart-item]')?.dataset?.zcProductId;
+	                if (rowProductId) {
+	                    window.pushRemoveFromCartToAnalytics(variantID, undefined, rowProductId);
+	                }
+	            }
 	        } catch(error) {
-	            document.querySelector('status-message')?.showError('Cart analytics failed.');
+	            console.warn('Cart remove analytics skipped:', error);
 	        }
 	        
 	        this.setLoading();

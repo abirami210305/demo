@@ -1,5 +1,5 @@
 {% comment %}
-  Shared IAHE Workshops Directory Snippet matching Screenshot 1 exactly
+  Shared IAHE Workshops Directory Snippet matching https://shop.iahe.com/Workshops and Zoho live category handles.
   Receives: subcategories (array), menubarlist (optional)
 {% endcomment %}
 {% capture seminar_locator_url %}
@@ -8,7 +8,7 @@
 {% assign seminar_locator_url = seminar_locator_url | strip %}
 
 {% capture core_paks_url %}
-  {% render 'iahe-resolve-url', target: 'core-paks', menubarlist: menubarlist, fallbackUrl: '/pages/core-paks' %}
+  {% render 'iahe-resolve-url', target: 'core-paks', menubarlist: menubarlist, fallbackUrl: '/page/core-paks' %}
 {% endcapture %}
 {% assign core_paks_url = core_paks_url | strip %}
 <div class="iahe-workshops-intro">
@@ -75,11 +75,11 @@
               assign logo_src = sub.thumbnail
             elsif sub_h contains 'barral'
               assign logo_src = 'iahe-barral-logo.jpg' | asset_url
-            elsif sub_h contains 'upledger'
+            elsif sub_h contains 'upledger' and sub_h contains 'craniosacral' or sub_h == 'upledger-cst-courses'
               assign logo_src = 'iahe-upledger-logo.jpg' | asset_url
             elsif sub_h contains 'healing-from-the-core' or sub_h contains 'hfc'
               assign logo_src = 'iahe-hfc-logo.jpg' | asset_url
-            elsif sub_h contains 'fascial-integration' or sub_h contains 'fascial'
+            elsif sub_h contains 'fascial-integration'
               assign logo_src = 'iahe-fascial-logo.jpg' | asset_url
             elsif sub_h contains 'feldenkrais'
               assign logo_src = 'iahe-feldenkrais-logo.jpg' | asset_url
@@ -108,7 +108,7 @@
           </div>
         {% endfor %}
       {% else %}
-        {% assign default_workshop_items = "Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain|Jean-Pierre Barral, DO, MRO(F), RPT & Alain Croibier, DO, MRO(F)|iahe-barral-logo.jpg|barral-institute~~Upledger CranioSacral Therapy|John E. Upledger, DO, OMM|iahe-upledger-logo.jpg|upledger-cst-courses~~Online Learning Programs and Workshops|Free and For Pay Programs. Please keep checking back for more!||online-learning-workshops~~Patient Demonstration Opportunity|View a list of classes that offer real patient demonstrations during class.||patient-demonstration-opportunity~~Seminars in English outside of North America|This is a complete listing of all seminars offered outside of North America, taught in English.||intl-seminars-taught-in-english~~Seminar Schedule in Canada|This is a complete listing of all seminars in Canada.||seminar-schedule-in-canada~~IAHE Seminar Schedule in Date Order|This is a complete listing of all seminars in date order.||iahe-seminar-schedule-in-date-order~~Seminars at Upledger Institute International|View classes at Upledger Institute International||seminars-scheduled-at-upledger-institute-international-classroom~~Healing From the Core|Suzanne Scurlock, CMT, CST-D|iahe-hfc-logo.jpg|healing-from-the-core-workshops~~Body Alchemy|Rebecca M. Ridge Ph.D, TEP||body-alchemy~~Fascial Integration|Bruce Schonfeld Advanced Rolfer|iahe-fascial-logo.jpg|fascial-integration-workshops-schonfeld~~The Feldenkrais Method|Ann Harman, DO|iahe-feldenkrais-logo.jpg|the-feldenkrais-method~~Neuromuscular Therapy|Judith DeLany, LMT|iahe-nmt-logo.jpg|neuromuscular-therapy~~Stecco Fascial Manipulation|Luigi Stecco PT and Antonio Stecco, MD|iahe-stecco-logo.jpg|stecco-fascial-manipulation~~Zero Balancing|Fritz Smith, MD|iahe-zerobalancing-logo.jpg|zero-balancing-workshops-smith" | split: '~~' %}
+        {% assign default_workshop_items = "Barral Visceral and Neural Manipulation, New Manual Articular Approach, Brain|Jean-Pierre Barral, DO, MRO(F), RPT & Alain Croibier, DO, MRO(F)|iahe-barral-logo.jpg|barral-visceral-and-neural-manipulation-new-manual-articular-approach-brain~~Upledger CranioSacral Therapy|John E. Upledger, DO, OMM|iahe-upledger-logo.jpg|upledger-craniosacral-therapy~~Online Learning Programs and Workshops|Free and For Pay Programs. Please keep checking back for more!||online-learning-workshops~~Patient Demonstration Opportunity|View a list of classes that offer real patient demonstrations during class.||patient-demonstration-opportunity~~Seminars in English outside of North America|This is a complete listing of all seminars offered outside of North America, taught in English.||intl-seminars-taught-in-english~~Seminar Schedule in Canada|This is a complete listing of all seminars in Canada.||seminar-schedule-in-canada~~IAHE Seminar Schedule in Date Order|This is a complete listing of all seminars in date order.||iahe-seminar-schedule-in-date-order~~Seminars at Upledger Institute International|View classes at Upledger Institute International||seminars-at-upledger-institute-international~~Healing From the Core|Suzanne Scurlock, CMT, CST-D|iahe-hfc-logo.jpg|healing-from-the-core~~Body Alchemy|Rebecca M. Ridge Ph.D, TEP||body-alchemy~~Fascial Integration|Bruce Schonfeld Advanced Rolfer|iahe-fascial-logo.jpg|fascial-integration~~The Feldenkrais Method|Ann Harman, DO|iahe-feldenkrais-logo.jpg|the-feldenkrais-method~~Neuromuscular Therapy|Judith DeLany, LMT|iahe-nmt-logo.jpg|neuromuscular-therapy~~Stecco Fascial Manipulation|Luigi Stecco PT and Antonio Stecco, MD|iahe-stecco-logo.jpg|stecco-fascial-manipulation~~Zero Balancing|Fritz Smith, MD|iahe-zerobalancing-logo.jpg|zero-balancing" | split: '~~' %}
         {% for item in default_workshop_items %}
           {% assign parts = item | split: '|' %}
           {% assign w_title = parts[0] %}

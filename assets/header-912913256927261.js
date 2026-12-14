@@ -1,5 +1,13 @@
 import { zcAdapter } from './network-adapter-517015353411905.js';
 
+function computeCartTotalUnits(cartData) {
+	const items = Array.isArray(cartData?.items) ? cartData.items : [];
+	if (items.length > 0) {
+		return items.reduce((sum, item) => sum + (Number(item?.quantity) || 1), 0);
+	}
+	return Number(cartData?.item_count) || 0;
+}
+
 async function refreshCartCount() {
 	try {
 		const cartResponse = await zcAdapter.getStorefrontCart();
@@ -12,7 +20,7 @@ async function refreshCartCount() {
 		}
 
 		const cartData = await cartResponse.json();
-		const cartCount = Number(cartData?.item_count) || 0;
+		const cartCount = computeCartTotalUnits(cartData);
 
 		document.querySelectorAll('[data-zc-cart-count]').forEach((cartCountEl) => {
 			cartCountEl.textContent = cartCount;
@@ -623,10 +631,13 @@ async function refreshQuoteCount() {
 	            this.portalUserSignedIn = !!(currentUser && Object.keys(currentUser).length > 0);
 
 	            if (this.portalUserSignedIn) {
-	                document.querySelector('[data-zc-theme-before-sign-in]')?.classList.add('hidden');
-	                const afterSignIn = document.querySelector('[data-zc-theme-after-sign-in]');
-	                afterSignIn?.classList.remove('hidden');
-	                afterSignIn?.classList.add('flex');
+	                document.querySelectorAll('[data-zc-theme-before-sign-in]').forEach((el) => el.classList.add('hidden'));
+	                document.querySelectorAll('[data-zc-theme-after-sign-in]').forEach((afterSignIn) => {
+	                    afterSignIn.classList.remove('hidden');
+	                    if (!afterSignIn.dataset.zcNoFlex) {
+	                        afterSignIn.classList.add('flex');
+	                    }
+	                });
 
 	                this.querySelector('[data-zc-theme-mobile-before-sign-in]')?.classList.add('hidden');
 	                const mobileAfterSignIn = this.querySelector('[data-zc-theme-mobile-after-sign-in]');
@@ -646,7 +657,7 @@ async function refreshQuoteCount() {
 	                });
 
 	                document.querySelectorAll('[data-zc-theme-signout-url]').forEach(el => {
-	                    el.href = currentUser.signout_url;
+	                    el.href = currentUser.signout_url || '/signin';
 	                });
 	            } else {
 	                this.showBeforeSignIn();
@@ -657,10 +668,13 @@ async function refreshQuoteCount() {
 	    }
 
 	    showBeforeSignIn() {
-	        const beforeSignIn = document.querySelector('[data-zc-theme-before-sign-in]');
-	        beforeSignIn?.classList.remove('hidden');
-	        beforeSignIn?.classList.add('flex');
-	        document.querySelector('[data-zc-theme-after-sign-in]')?.classList.add('hidden');
+	        document.querySelectorAll('[data-zc-theme-before-sign-in]').forEach((beforeSignIn) => {
+	            beforeSignIn.classList.remove('hidden');
+	            if (!beforeSignIn.dataset.zcNoFlex) {
+	                beforeSignIn.classList.add('flex');
+	            }
+	        });
+	        document.querySelectorAll('[data-zc-theme-after-sign-in]').forEach((el) => el.classList.add('hidden'));
 
 	        const mobileBeforeSignIn = this.querySelector('[data-zc-theme-mobile-before-sign-in]');
 	        mobileBeforeSignIn?.classList.remove('hidden');

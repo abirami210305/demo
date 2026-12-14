@@ -1,6 +1,6 @@
 {% render 'iahe-classic-styles' %}
 <style>
-.iahe-classic-products [data-zc-product] .product-card{display:flex;flex-direction:row;align-items:flex-start;min-height:0;height:auto;border:0;border-bottom:1px solid #dee2e6;border-radius:0;box-shadow:none;padding:14px 0;gap:18px;background:#fff}
+.iahe-classic-products [data-zc-product] .product-card{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;min-height:0;height:auto;border:0;border-bottom:1px solid #dee2e6;border-radius:0;box-shadow:none;padding:14px 0;gap:18px;background:#fff}
 .iahe-classic-products [data-zc-product]:last-child .product-card{border-bottom:0}
 .iahe-classic-products [data-zc-product] .product-card>div:nth-of-type(1){width:104px;min-width:104px;height:118px!important;max-height:118px;flex:none;border:1px solid #e2e6ea;border-radius:4px;padding:4px;background:#fff}
 .iahe-classic-products [data-zc-product] .product-card picture img{width:100%;height:100%;min-width:0;object-fit:contain!important}
@@ -65,31 +65,60 @@
 
 {% liquid
   assign handle_l = page_type.handle | default: '' | downcase
+  assign page_title_l = page_title | default: '' | downcase
+
   assign is_workshop_context = false
-  if template_style == 'workshop' or handle_l == 'workshops' or handle_l contains 'seminar' or handle_l contains 'workshop' or handle_l contains 'barral' or handle_l contains 'upledger' or handle_l contains 'visceral-manipulation-barral' or handle_l contains 'neural-manipulation' or handle_l contains 'manual-approach-to-the-brain' or handle_l contains 'abdomen-' or handle_l contains 'thorax-vm' or handle_l contains 'craniosacral-therapy-' or handle_l contains 'somatoemotional-release' or handle_l contains 'healing-from-the-core' or handle_l contains 'body-alchemy' or handle_l contains 'fascial-integration' or handle_l contains 'feldenkrais' or handle_l contains 'neuromuscular-therapy' or handle_l contains 'stecco-fascial' or handle_l contains 'zero-balancing' or handle_l contains 'patient-demonstration' or handle_l contains 'intl-seminars' or handle_l contains 'new-manual-articular-approach' or handle_l contains 'fascial-decoding' or handle_l contains 'bi-support' or handle_l contains 'cst-study' or handle_l contains 'online-learning' or handle_l contains 'free-1-3-hour'
+  if template_style == 'workshop' or handle_l == 'workshops' or handle_l == 'seminar' or handle_l contains 'seminar' or handle_l contains 'workshop' or handle_l contains 'barral' or handle_l contains 'upledger' or handle_l contains 'visceral-manipulation-barral' or handle_l == 'visceral-manipulation' or handle_l contains 'neural-manipulation' or handle_l contains 'manual-approach-to-the-brain' or handle_l contains 'abdomen-' or handle_l contains 'thorax-vm' or handle_l contains 'craniosacral-therapy-' or handle_l contains 'somatoemotional-release' or handle_l contains 'healing-from-the-core' or handle_l contains 'body-alchemy' or handle_l contains 'fascial-integration' or handle_l contains 'feldenkrais' or handle_l contains 'neuromuscular-therapy' or handle_l contains 'stecco-fascial' or handle_l contains 'zero-balancing' or handle_l contains 'patient-demonstration' or handle_l contains 'intl-seminars' or handle_l contains 'new-manual-articular-approach' or handle_l contains 'fascial-decoding' or handle_l contains 'bi-support' or handle_l contains 'cst-study' or handle_l contains 'online-learning' or handle_l contains 'free-1-3-hour'
     assign is_workshop_context = true
+  endif
+  if handle_l contains 'craniosacral-therapy-products' or handle_l contains 'visceral-manipulation-products' or handle_l contains 'neural-manipulation-products' or handle_l contains 'new-manual-articular-approach-products'
+    assign is_workshop_context = false
   endif
   if list_resource_type == 'category' and page_type.ancestor_categories.size > 0
     for anc in page_type.ancestor_categories
       assign anc_l = anc.handle | downcase
-      if anc_l == 'workshops' or anc_l contains 'seminar' or anc_l == 'barral-institute' or anc_l == 'upledger-cst-courses'
+      if anc_l == 'workshops' or anc_l contains 'seminar' or anc_l == 'barral-institute' or anc_l contains 'barral-visceral' or anc_l == 'upledger-cst-courses' or anc_l == 'upledger-craniosacral-therapy'
         assign is_workshop_context = true
       endif
     endfor
   endif
 
+  assign is_distributors_context = false
+  if handle_l == 'distributors' or handle_l == 'healthcare-professionals' or handle_l == 'general-public' or handle_l == 'products-hp' or handle_l == 'books-hp' or handle_l == 'charts-and-posters-hp' or handle_l == 'homestudy-programs-and-dvds-hp' or handle_l == 'products-gp' or handle_l == 'books-gp'
+    assign is_distributors_context = true
+  endif
+
+  assign is_patient_info_cat = false
+  if handle_l == 'patient-info' or handle_l == 'patient-information'
+    assign is_patient_info_cat = true
+  endif
+
+  assign is_viewing_videos_cat = false
+  if handle_l == 'viewing-online-videos' or handle_l == 'viewing-online-videos-only'
+    assign is_viewing_videos_cat = true
+  endif
+
+  assign is_barral_cat = false
+  if handle_l == 'barral-institute' or handle_l contains 'barral-visceral-and-neural'
+    assign is_barral_cat = true
+  endif
+
+  assign is_upledger_cat = false
+  if handle_l == 'upledger-cst-courses' or handle_l == 'upledger-craniosacral-therapy'
+    assign is_upledger_cat = true
+  endif
+
   assign is_schedule_page = false
-  if handle_l contains 'schedule' or handle_l contains 'intl-seminars' or handle_l contains 'upledger-institute-international-classroom'
+  if handle_l contains 'schedule' or handle_l contains 'intl-seminars' or handle_l contains 'upledger-institute-international'
     assign is_schedule_page = true
   endif
 
   assign is_workshops_root = false
   assign is_product_list_root = false
-  assign page_title_l = page_title | default: '' | downcase
   if handle_l == 'workshops' or handle_l == 'workshops-list' or handle_l == 'workshop-list' or handle_l == 'categories/workshops' or page_title_l == 'workshops' or page_title_l == 'workshops list' or page_title_l == 'workshop list'
     assign is_workshops_root = true
   elsif list_resource_type == 'category' and page_type.subcategories.size > 0
-    if handle_l == 'products' or handle_l == 'product-list' or page_title_l == 'product list' or page_title_l == 'all products'
+    if handle_l == 'products' or handle_l == 'product-list' or page_title_l == 'product list' or page_title_l == 'products'
       assign is_product_list_root = true
     endif
   endif
@@ -101,7 +130,13 @@
 
   assign sidebar_mode = 'product-list'
   assign hero_title = 'Product List'
-  if is_workshop_context
+  if is_distributors_context
+    assign sidebar_mode = 'distributors'
+    assign hero_title = 'Distributors'
+  elsif is_patient_info_cat
+    assign sidebar_mode = 'patient-info'
+    assign hero_title = 'Patient Info'
+  elsif is_workshop_context
     assign sidebar_mode = 'workshops'
     assign hero_title = 'Workshops'
   endif
@@ -121,6 +156,16 @@
   {% render 'iahe-resolve-url', target: 'seminar-locator', menubarlist: menu.menu_items, fallbackUrl: '/page/seminar-locator' %}
 {% endcapture %}
 {% assign schedule_locator_url = schedule_locator_url | strip %}
+
+{% capture distributors_root_url %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/page/distributors' %}
+{% endcapture %}
+{% assign distributors_root_url = distributors_root_url | strip %}
+
+{% capture core_paks_url %}
+  {% render 'iahe-resolve-url', target: 'core-paks', menubarlist: menu.menu_items, fallbackUrl: '/page/core-paks' %}
+{% endcapture %}
+{% assign core_paks_url = core_paks_url | strip %}
 
 <script class="filterData" data-zc-theme-filter-data>{{ filter_objects | json }}</script>
 <script defer> window.list_page_data = {{ page_type | json }}</script>
@@ -156,13 +201,21 @@
 
   <div class="iahe-breadcrumb">
     <nav style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" aria-label="Breadcrumb">
-      {% if is_workshops_root %}
+      {% if is_schedule_page %}
+        <a href="{{ breadcrumb_workshops_url }}">Workshops</a>
+      {% elsif is_workshops_root %}
         <a href="{{ breadcrumb_workshops_url }}">Workshops</a> <span>&gt;</span>
       {% elsif is_product_list_root %}
         <a href="{{ breadcrumb_product_list_url }}">Product List</a> <span>&gt;</span>
       {% else %}
         <a href="/">Home</a>
-        {% if list_resource_type == 'category' and page_type.ancestor_categories.size > 0 %}
+        {% if is_distributors_context %}
+          <span>&gt;</span>
+          <a href="{{ distributors_root_url }}">Distributors</a>
+        {% elsif is_patient_info_cat %}
+          <span>&gt;</span>
+          <a href="{{ pages['patient-info'].url | default: '/page/patient-info' }}">Patient Info</a>
+        {% elsif list_resource_type == 'category' and page_type.ancestor_categories.size > 0 %}
           {% for anc in page_type.ancestor_categories %}
             <span>&gt;</span>
             <a href="{{ anc.url }}">{{ anc.name | escape }}</a>
@@ -179,16 +232,20 @@
       {% endif %}
     </nav>
 
-    {% if list_resource_type == 'category' and page_type.ancestor_categories.size > 0 and is_directory_root == false %}
+    {% if is_distributors_context and handle_l != 'distributors' %}
+      <a href="{{ distributors_root_url }}" style="font-weight:600;white-space:nowrap;">
+        &larr; Back to Distributors
+      </a>
+    {% elsif list_resource_type == 'category' and page_type.ancestor_categories.size > 0 and is_directory_root == false %}
       {% assign parent_cat = page_type.ancestor_categories | last %}
       <a href="{{ parent_cat.url }}" style="font-weight:600;white-space:nowrap;">
         &larr; Back to {{ parent_cat.name | escape }}
       </a>
-    {% elsif is_workshop_context and is_workshops_root == false %}
+    {% elsif is_workshop_context and is_workshops_root == false and is_schedule_page == false %}
       <a href="{{ breadcrumb_workshops_url }}" style="font-weight:600;white-space:nowrap;">
         &larr; Back to Workshops
       </a>
-    {% elsif is_product_list_root == false %}
+    {% elsif is_product_list_root == false and is_distributors_context == false and is_schedule_page == false %}
       <a href="{{ breadcrumb_product_list_url }}" style="font-weight:600;white-space:nowrap;">
         &larr; Back to Product List
       </a>
@@ -196,7 +253,7 @@
   </div>
 
   <product-filter class="iahe-layout">
-    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items %}
+    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items, is_schedule: is_schedule_page, active_handle: handle_l %}
 
     <div class="w-full min-w-0">
       {% if is_directory_root == false and filter_objects.size > 0 and product_count > 0 %}
@@ -211,7 +268,113 @@
       {% endif %}
 
       <div data-zc-theme-product-list>
-        {% if is_workshops_root %}
+        {% if is_schedule_page %}
+          <div style="font-size:14px;color:#212529;line-height:1.5;margin-bottom:18px;">
+            {% if handle_l == 'seminar-schedule-in-canada' %}
+              <div>This is a complete listing of all seminars in Canada.</div>
+            {% elsif handle_l == 'intl-seminars-taught-in-english' %}
+              <div>This is a complete listing of all seminars offered outside of North America, taught in English.</div>
+              <hr style="margin:14px 0;border:0;border-top:1px solid #dee2e6;">
+              <p style="margin:0;">Note: The courses outside of the US &amp; Canada are listed here for your information only. Contact the Satellite or Sponsor for registration information - details found by going to the individual class.</p>
+            {% else %}
+              <div>This is a complete listing of all seminars in date order.</div>
+              <hr style="margin:14px 0;border:0;border-top:1px solid #dee2e6;">
+              <p style="margin:0;">Note: The courses outside of the US &amp; Canada are listed here for your information only. Contact the Satellite or Sponsor for registration information - details found by going to the individual class.</p>
+            {% endif %}
+          </div>
+          <div class="card shadow mt-4" style="border:1px solid #dee2e6;border-radius:6px;overflow:hidden;box-shadow:0 0.5rem 1rem rgba(0,0,0,0.08);background:#fff;">
+            <div class="card-header" style="background:#323369;color:#fff;font-size:1.15rem;font-weight:600;padding:12px 18px;border-bottom:0;">
+              {{ page_title | escape }}
+            </div>
+            <div class="list-group list-group-flush class-list" data-iahe-schedule-total="{{ page_type.page_context.total_pages | default: 1 }}" data-iahe-schedule-per-page="{{ page_type.page_context.per_page | default: 100 }}">
+              {% for prod in page_type.products %}
+                {% liquid
+                  assign item_name = prod.title
+                  if prod.title contains '—'
+                    assign title_parts = prod.title | split: '—'
+                    if title_parts.size >= 3
+                      assign code_part = title_parts[0] | split: ':' | first | strip
+                      assign date_part = title_parts[1] | strip
+                      assign loc_part = title_parts[2] | strip
+                      assign item_name = code_part | append: ' ' | append: date_part | append: ' ' | append: loc_part
+                    endif
+                  endif
+                %}
+                <a href="{{ prod.url }}" class="list-group-item list-group-item-action" style="display:block;padding:10px 18px;border-bottom:1px solid #dee2e6;color:#212529;font-size:13.5px;line-height:1.45;text-decoration:none;transition:background-color .15s ease-in-out,color .15s ease-in-out;background:#fff;">
+                  <div class="sorter">{{ item_name | escape }}</div>
+                </a>
+              {% endfor %}
+              {% if page_type.products.size == 0 %}
+                <div style="padding:18px;text-align:center;color:#666;">No seminars currently scheduled.</div>
+              {% endif %}
+            </div>
+          </div>
+          {% if page_type.page_context.total_pages > 1 %}
+          <script>
+            (function(){
+              var listEl = document.querySelector('.class-list[data-iahe-schedule-total]');
+              if (!listEl) return;
+              var totalPages = parseInt(listEl.getAttribute('data-iahe-schedule-total') || '1', 10);
+              var perPage = parseInt(listEl.getAttribute('data-iahe-schedule-per-page') || '100', 10);
+              if (totalPages <= 1) return;
+              var seen = new Set();
+              listEl.querySelectorAll('a[href]').forEach(function(a){ seen.add(a.getAttribute('href')); });
+              function formatScheduleName(title){
+                if (!title) return '';
+                if (title.indexOf('\u2014') !== -1) {
+                  var parts = title.split('\u2014');
+                  if (parts.length >= 3) {
+                    return parts[0].split(':')[0].trim() + ' ' + parts[1].trim() + ' ' + parts[2].trim();
+                  }
+                }
+                return title;
+              }
+              async function loadRemaining(){
+                var baseUrl = window.location.pathname;
+                var jobs = [];
+                for (var p = 2; p <= totalPages; p++) {
+                  jobs.push((function(pageNum){
+                    var sep = window.location.search && window.location.search.indexOf('per_page=') !== -1 ? '&' : '?';
+                    var qs = '?page=' + pageNum + '&per_page=' + perPage;
+                    return fetch(baseUrl + qs, { credentials: 'same-origin' })
+                      .then(function(r){ return r.ok ? r.text() : ''; })
+                      .catch(function(){ return ''; });
+                  })(p));
+                }
+                var htmlPages = await Promise.all(jobs);
+                var frag = document.createDocumentFragment();
+                htmlPages.forEach(function(html){
+                  if (!html) return;
+                  var doc = new DOMParser().parseFromString(html, 'text/html');
+                  var links = doc.querySelectorAll('.class-list a.list-group-item[href]');
+                  links.forEach(function(a){
+                    var href = a.getAttribute('href');
+                    if (!href || seen.has(href)) return;
+                    seen.add(href);
+                    var clone = document.createElement('a');
+                    clone.href = href;
+                    clone.className = 'list-group-item list-group-item-action';
+                    clone.setAttribute('style', a.getAttribute('style') || '');
+                    var div = document.createElement('div');
+                    div.className = 'sorter';
+                    div.textContent = formatScheduleName(a.textContent.trim());
+                    clone.appendChild(div);
+                    frag.appendChild(clone);
+                  });
+                });
+                if (frag.childNodes.length > 0) {
+                  listEl.appendChild(frag);
+                }
+              }
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', loadRemaining);
+              } else {
+                loadRemaining();
+              }
+            })();
+          </script>
+          {% endif %}
+        {% elsif is_workshops_root %}
           {% render 'iahe-workshops-directory', subcategories: page_type.subcategories, menubarlist: menu.menu_items %}
         {% elsif is_product_list_root %}
           <div style="font-size:13.5px;color:#212529;line-height:1.55;margin-bottom:16px;">
@@ -238,16 +401,16 @@
                     <h2><a href="{{ sub.url }}">{{ sub.name | escape }}</a></h2>
                     {% if sub_h == 'new-releases' %}
                       <p style="font-size:13px;color:#333;margin:4px 0 0;">Newly released products.</p>
-                    {% elsif sub_h == 'online-videos' %}
+                    {% elsif sub_h == 'online-videos' or sub_h == 'online_videos' %}
                       <p style="font-size:13px;margin:4px 0 0;"><a href="https://www.iahe.com/about/faq-video.php" target="_blank" rel="noopener">Online Video Programs FAQs</a></p>
                     {% elsif sub_h == 'ebooks' %}
                       <p style="font-size:13px;margin:4px 0 0;"><a href="https://www.iahe.com/about/faq-ebook.php" target="_blank" rel="noopener">See eBook FAQs for details.</a></p>
-                    {% elsif sub_h == 'viewing-online-videos-only' %}
+                    {% elsif sub_h == 'viewing-online-videos-only' or sub_h == 'viewing-online-videos' %}
                       <p style="font-size:15px;color:#495057;margin:6px 0 10px;line-height:1.4;">
                         Thank you for your purchase of an online video program. See new access instructions below.
                       </p>
                       <p style="font-size:11.5px;margin:0;line-height:1.4;">
-                        <a href="{{ categories['online-videos'].url | default: collections['online-videos'].url | default: '/categories/online-videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
+                        <a href="{{ categories['online_videos'].url | default: categories['online-videos'].url | default: '/categories/online_videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
                       </p>
                     {% endif %}
                   </div>
@@ -257,31 +420,207 @@
           </div>
 
         {% else %}
-          {% if is_schedule_page %}
-            <div class="mb-4 p-3 bg-[#f4f5fa] border border-[#c6c8d8] rounded text-xs flex flex-wrap items-center gap-x-4 gap-y-2">
-              <strong style="color:#282954;">Seminar Schedules:</strong>
-              <a href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: collections['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}" {% if handle_l == 'iahe-seminar-schedule-in-date-order' %}style="font-weight:700;text-decoration:underline;"{% endif %}>IAHE Schedule in Date Order</a>
-              <a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}" {% if handle_l == 'seminar-schedule-in-canada' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Schedule in Canada</a>
-              <a href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}" {% if handle_l == 'intl-seminars-taught-in-english' %}style="font-weight:700;text-decoration:underline;"{% endif %}>English Outside North America</a>
-              <a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}" {% if handle_l contains 'upledger-institute-international-classroom' %}style="font-weight:700;text-decoration:underline;"{% endif %}>Upledger Classroom (FL)</a>
-              <a href="{{ schedule_locator_url }}" style="font-weight:600;">Seminar Locator</a>
+          {% if handle_l == 'distributors' %}
+            <div style="text-align:center;margin-bottom:20px;">
+              <h2 style="font-size:28px;font-weight:500;color:#282954;margin:0 0 8px;">Healthcare Product Distributors</h2>
+              <p style="font-size:14px;color:#212529;margin:0 0 22px;">Join us in enhancing the health and education of your customers!</p>
+              <p style="margin:0 0 24px;">
+                <a class="iahe-btn-success" href="https://www.iahe.com/about/distributors.php" target="_blank" rel="noopener">Becoming a Distributor</a>
+              </p>
+              <p style="font-size:13px;color:#333;margin:0 0 18px;line-height:1.55;">
+                For additional questions about our Distributor Program,<br>please contact our Educational Services Department.
+              </p>
+              <p style="font-size:13.5px;margin:0 0 18px;line-height:1.6;">
+                <a href="tel:+18006224334">800-622-4334</a><br>
+                <a href="mailto:distributor@iahe.com">distributor@iahe.com</a>
+              </p>
+              <img src="{{ 'iahe-distributors-banner.jpg' | asset_url }}" alt="IAHE Product Distributors Display" style="width:100%;height:auto;display:block;border-radius:2px;">
+            </div>
+            <div class="iahe-panel" style="margin-bottom:18px;">
+              <div class="iahe-panel-header">Distributors</div>
+              <div class="iahe-panel-body">
+                <div class="iahe-card-grid-2">
+                  <div class="iahe-subcard">
+                    <div>
+                      <h3><a href="{{ categories['healthcare-professionals'].url | default: pages['distributors-healthcare'].url | default: '/Distributors/Healthcare-Professionals' }}">Healthcare Professionals</a></h3>
+                      <p style="font-size:13px;color:#333;margin:0;">Products for Healthcare Professionals</p>
+                    </div>
+                    <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-pro.jpg' | asset_url }}" alt="Healthcare Professionals">
+                  </div>
+                  <div class="iahe-subcard">
+                    <div>
+                      <h3><a href="{{ categories['general-public'].url | default: pages['distributors-public'].url | default: '/Distributors/General-Public' }}">General Public</a></h3>
+                      <p style="font-size:13px;color:#333;margin:0;">Products for the General Public</p>
+                    </div>
+                    <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-public.jpg' | asset_url }}" alt="General Public">
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% elsif handle_l == 'healthcare-professionals' or handle_l == 'products-hp' or handle_l == 'books-hp' or handle_l == 'charts-and-posters-hp' or handle_l == 'homestudy-programs-and-dvds-hp' %}
+            <div style="margin-bottom:16px;">
+              <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 8px;">Products for Healthcare Professionals</h2>
+              <p style="font-size:14px;color:#212529;margin:0 0 14px;line-height:1.55;">
+                We offer an extensive line of products designed to assist healthcare professionals in maximizing their knowledge of manual therapies, as well as assisting with client education. All retail prices are our Minimum Advertised Prices (MAPs).
+              </p>
+              {% if handle_l == 'healthcare-professionals' %}
+                <div class="iahe-panel" style="margin-bottom:14px;">
+                  <div class="iahe-panel-header">Healthcare Professionals</div>
+                  <div class="iahe-panel-body">
+                    <div class="iahe-card-grid-2">
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['products-hp'].url | default: '/Distributors/products-hp' }}">Products</a></h3></div>
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['books-hp'].url | default: '/Distributors/books-hp' }}">Books</a></h3></div>
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['charts-and-posters-hp'].url | default: '/Distributors/charts-and-posters-hp' }}">Charts and Posters</a></h3></div>
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['homestudy-programs-and-dvds-hp'].url | default: '/Distributors/homestudy-programs-and-dvds-hp' }}">Homestudy Programs and DVDs</a></h3></div>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          {% elsif handle_l == 'general-public' or handle_l == 'products-gp' or handle_l == 'books-gp' %}
+            <div style="margin-bottom:16px;">
+              <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 8px;">Products for the General Public</h2>
+              <p style="font-size:14px;color:#212529;margin:0 0 14px;line-height:1.55;">
+                We offer a line of varied products designed to assist the lay person in enhancing his/her health and well-being. All retail prices are our Minimum Advertised Prices (MAPs).
+              </p>
+              {% if handle_l == 'general-public' %}
+                <div class="iahe-panel" style="margin-bottom:14px;">
+                  <div class="iahe-panel-header">General Public</div>
+                  <div class="iahe-panel-body">
+                    <div class="iahe-card-grid-2">
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['products-gp'].url | default: '/Distributors/products-gp' }}">Products</a></h3></div>
+                      <div class="iahe-subcard-col"><h3><a href="{{ categories['books-gp'].url | default: '/Distributors/books-gp' }}">Books</a></h3></div>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          {% elsif is_patient_info_cat %}
+            <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 10px;">Patient Information and Resources</h2>
+            <p style="margin:0 0 16px;font-size:14px;color:#212529;line-height:1.55;">
+              IAHE is a coalition of healthcare curriculum developers and institutes united to advance innovative therapies through high-quality continuing-education programs. IAHE provides an extensive array of information for patient education and wellness. Extended and intensive treatment programs are available from IAHE trained therapists.
+            </p>
+            <div class="iahe-patient-intro">
+              <div>
+                <div style="margin-bottom:12px;">
+                  <a class="iahe-btn-info" href="https://www.iahp.com/pages/search/index.php" target="_blank" rel="noopener">Find A Therapist Near You</a>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;">
+                  <a href="{{ categories['craniosacral-therapy-introductory-programs'].url | default: '/categories/craniosacral-therapy-introductory-programs' }}">CranioSacral Self-Help Seminars; ShareCare</a>
+                  <a href="{{ categories['seminars-at-upledger-institute-international'].url | default: '/categories/seminars-at-upledger-institute-international' }}">Upledger Institute International Palm Beach Gardens Classroom Programs</a>
+                  <a href="https://www.upledger.com/courses" target="_blank" rel="noopener">What is CranioSacral Therapy?</a>
+                  <a href="https://www.discovervm.com/" target="_blank" rel="noopener">What is Visceral Manipulation?</a>
+                  <a href="https://www.barralinstitute.com/course/nm" target="_blank" rel="noopener">What is Neural Manipulation?</a>
+                  <a href="https://www.barralinstitute.com/course/nmaa" target="_blank" rel="noopener">What is New Manual Articular Approach?</a>
+                  <a href="https://www.barralinstitute.com/course/mab" target="_blank" rel="noopener">What is Manual Approach to the Brain?</a>
+                  <a href="https://www.upledger.com/clinical/dolphin-therapy" target="_blank" rel="noopener">What are Dolphin Assisted Therapy Programs?</a>
+                  <a href="{{ categories['barral-practitioner-listing-for-ipps'].url | default: '/categories/barral-practitioner-listing-for-ipps' }}">Barral Practitioner Listing for IPPS</a>
+                </div>
+              </div>
+              <div style="border:1px solid #282954;border-radius:4px;padding:10px;background:#fff;text-align:center;">
+                <img src="{{ 'iahe-patient-brochure.jpg' | asset_url }}" alt="Clinical Intensive Treatment Programs Brochure" style="width:100%;max-width:170px;height:auto;display:block;margin:0 auto 10px;">
+                <a class="iahe-btn-success" href="https://698760.app.netsuite.com/core/media/media.nl?id=5489826&c=698760&h=5f34ad0e8b80812b324a&_xt=.pdf" target="_blank" rel="noopener">View Details</a>
+              </div>
+            </div>
+          {% elsif is_viewing_videos_cat %}
+            <div class="iahe-panel" style="margin-bottom:18px;">
+              <div class="iahe-panel-header">Viewing Online Videos</div>
+              <div class="iahe-panel-body" style="font-size:14px;line-height:1.65;color:#212529;">
+                <p style="font-size:16px;color:#3d4147;margin:0 0 12px;">
+                  Thank you for your purchase of an online video program. See new access instructions below.
+                </p>
+                <p style="margin:0 0 14px;">
+                  <a href="{{ categories['online_videos'].url | default: categories['online-videos'].url | default: '/categories/online_videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
+                </p>
+                <h3 style="font-size:18px;font-weight:600;color:#282954;margin:16px 0 8px;">New Online Video Access</h3>
+                <p style="margin:0 0 12px;">
+                  To improve the quality and performance of our online videos, we have changed our video viewing platform. The new platform not only offers better quality, but it also offers a much easier process to access your videos. We apologize for any inconvenience this may cause you during our transition to the new platform.
+                </p>
+                <p style="margin:0 0 12px;">
+                  To view your previously purchased videos, visit <a href="http://iahe.vids.io/" target="_blank" rel="noopener">iahe.vids.io</a> and use your NEW login credentials. If you have not received your NEW login credentials for the new viewing platform, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>. If you have already received your new login credentials, but do not see your previously purchased videos on the new platform, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>.
+                </p>
+                <p style="margin:0 0 12px;">
+                  <a href="{{ categories['online_videos'].url | default: categories['online-videos'].url | default: '/categories/online_videos' }}">To purchase new online videos, click here.</a>
+                </p>
+                <p style="margin:0 0 12px;">
+                  After you purchase an online video program, you will be granted access to our viewing platform once your purchase is approved. The approval process is necessary to verify if you possess the necessary pre-requisites for the video you purchase. The approval process will be completed within one business day after your purchase. Upon approval, access to your purchased video program will be granted and we will email you the instructions and your login credentials, unless you already have access from a previous purchase. If you have already accessed our viewing platform, your approved video purchase will automatically be added to your account and be ready for viewing within one business day after your purchase.
+                </p>
+                <p style="margin:0;">
+                  For questions or assistance, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>. Thank you for your purchase of our online video programs and for your patience during this transition.
+                </p>
+              </div>
+            </div>
+          {% elsif is_barral_cat %}
+            <div style="margin-bottom:18px;">
+              <div style="background:#f8f9fa;border:1px solid #cbd2dc;border-radius:4px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <a class="iahe-btn-info" href="{{ schedule_locator_url }}" style="padding:5px 12px;font-size:12.5px;">Seminar Locator</a>
+                  <span style="font-size:13px;color:#495057;margin-left:8px;">Search all seminars by Curriculum, Title, Location, etc.</span>
+                </div>
+                <a href="https://www.facebook.com/iahe01/" target="_blank" rel="nofollow noopener" style="font-size:12.5px;">Room or ride share information &raquo;</a>
+              </div>
+              <p style="font-size:14px;color:#212529;line-height:1.55;margin:0 0 12px;">
+                The Barral Institute is pleased to work with the International Alliance of Healthcare Educators (IAHE) to process our online registrations and provide our product fulfillment. Visit <a href="https://www.barralinstitute.com/" target="_blank" rel="noopener">www.barralinstitute.com</a> for more information.
+              </p>
+              <div style="background:#f4f5fa;border:1px solid #c6c8d8;border-radius:4px;padding:12px 16px;margin-bottom:12px;font-size:13.5px;">
+                <strong style="color:#282954;">Core-Pak and Ad-Pak Savings Program Available:</strong>
+                <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:16px;">
+                  <a href="{{ core_paks_url }}">Visceral Manipulation - save up to $1975</a>
+                  <a href="{{ core_paks_url }}">Neural Manipulation - save up to $1080</a>
+                  <a href="{{ categories['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Classes outside U.S./Canada</a>
+                </div>
+              </div>
+              <p style="font-size:13.5px;color:#333;margin:0;">
+                Below are the various curriculums offered by The Barral Institute. Pick your desired curriculum, explore and register today!
+              </p>
+            </div>
+          {% elsif is_upledger_cat %}
+            <div style="margin-bottom:18px;">
+              <div style="background:#f8f9fa;border:1px solid #cbd2dc;border-radius:4px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <a class="iahe-btn-info" href="{{ schedule_locator_url }}" style="padding:5px 12px;font-size:12.5px;">Seminar Locator</a>
+                  <span style="font-size:13px;color:#495057;margin-left:8px;">Search all seminars by Curriculum, Title, Location, etc.</span>
+                </div>
+                <a href="{{ categories['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}" style="font-size:12.5px;">Classes outside U.S./Canada &raquo;</a>
+              </div>
+              <p style="font-size:14px;color:#212529;line-height:1.55;margin:0 0 12px;">
+                The Upledger Institute is pleased to work with the International Alliance of Healthcare Educators (IAHE) to process our online registrations and provide our product fulfillment. Visit <a href="https://www.upledger.com/" target="_blank" rel="noopener">www.upledger.com</a> for more information.
+              </p>
+              <div style="background:#f4f5fa;border:1px solid #c6c8d8;border-radius:4px;padding:12px 16px;margin-bottom:12px;font-size:13.5px;">
+                <strong style="color:#282954;">Core-Pak and Adv-Pak Savings Programs:</strong>
+                <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:16px;">
+                  <a href="{{ core_paks_url }}">CranioSacral Therapy - save up to $1430</a>
+                  <a href="{{ core_paks_url }}">Advanced CranioSacral Therapy - save up to $600</a>
+                  <a href="https://www.upledger.com/therapies/certification.php" target="_blank" rel="noopener">CranioSacral Therapy Certification</a>
+                </div>
+              </div>
+              <p style="font-size:13.5px;color:#333;line-height:1.55;margin:0 0 10px;">
+                CranioSacral Therapy (CST) was pioneered and developed by osteopathic physician John E. Upledger following extensive scientific studies from 1975 to 1983 at Michigan State University, where he served as a clinical researcher and Professor of Biomechanics. CST is a gentle, hands-on method of evaluating and enhancing the functioning of a physiological body system called the craniosacral system &ndash; comprised of the membranes and cerebrospinal fluid that surround and protect the brain and spinal cord.
+              </p>
+              <p style="font-size:13.5px;color:#333;line-height:1.55;margin:0;">
+                <strong>SomatoEmotional Release (SER):</strong> SER is a therapeutic process that uses and expands on the principles of CranioSacral Therapy to help rid the mind and body of the residual effects of trauma.
+              </p>
             </div>
           {% endif %}
 
-          {% if page_type.description != blank %}
+          {% if page_type.description != blank and is_viewing_videos_cat == false and handle_l != 'distributors' %}
             <div style="margin-bottom:14px;padding:12px 14px;background:#fff;border:1px solid #d5dbe2;border-radius:4px;font-size:13.5px;color:#333;line-height:1.55;">
               {{ page_type.description }}
             </div>
           {% endif %}
 
+          {% assign hide_lower_panel = false %}
+          {% if is_viewing_videos_cat and product_count == 0 %}
+            {% assign hide_lower_panel = true %}
+          {% elsif handle_l == 'distributors' and product_count == 0 %}
+            {% assign hide_lower_panel = true %}
+          {% endif %}
+          {% unless hide_lower_panel %}
           <div class="iahe-panel">
             <div class="iahe-panel-header" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
               <h2 class="{{ mobile_heading_size }} md:{{ desktop_heading_size }}" style="margin:0;color:#fff;font-size:16px;font-weight:600;">
                 {{ page_title | escape }}
               </h2>
-              {% if product_count > 0 %}
-                <span style="font-size:12px;font-weight:400;color:#d6d6e1;">{{ page_type.page_context.total_items | default: product_count }} items</span>
-              {% endif %}
             </div>
 
             <div class="iahe-panel-body">
@@ -314,10 +653,9 @@
                       <div style="flex:1;min-width:0;">
                         <h3><a href="{{ sub.url }}">{{ sub.name | escape }}</a></h3>
                         {% if sub.description != blank %}
-                          <p style="font-size:13px;color:#333;margin:0;">{{ sub.description | strip_html }}</p>
+                          <p style="font-size:13px;color:#333;margin:0;line-height:1.45;">{{ sub.description | strip_html }}</p>
                         {% endif %}
                       </div>
-                      <a class="iahe-details-btn" href="{{ sub.url }}">View Courses</a>
                     </div>
                   {% endfor %}
                 </div>
@@ -411,6 +749,7 @@
               {% endif %}
             </div>
           </div>
+          {% endunless %}
         {% endif %}
       </div>
     </div>

@@ -1,0 +1,57 @@
+{% liquid
+  assign resolved_variant = perProduct.initial_variant | default: perProduct.selected_or_first_available_variant
+  if resolved_variant == blank and perProduct.variants.size > 0
+    assign resolved_variant = perProduct.variants.first
+  endif
+  assign resolved_variant_id = variantId | default: resolved_variant.id
+  assign availableProduct = resolved_variant.available
+  if resolved_variant == null or resolved_variant == blank
+    assign availableProduct = perProduct.available
+  endif
+  assign isQuickView = true
+  assign quotes_data_enabled = false
+  if store.customer_portal.enabled
+    assign quotes_data_enabled = quotesEnabled | default: org_meta.channel_preferences.is_quotes_enabled_in_storefront
+  endif
+%}
+
+{% unless isWishlistPage %}
+  {% assign isWishlistPage = false %}
+{% endunless %}
+
+{% unless compact %}
+  {% render 'status-message', isQuickView: isQuickView %}
+{% endunless %}
+<add-to-cart class="inline-block {% unless compact %}w-full{% endunless %}">
+  <script type="application/json" data-zc-product-json>{{ perProduct | json }}</script>
+  <form data-zc-theme-product-form data-zc-theme-product-quick-view="{{ productQuickView }}" data-zc-theme-wish-list="{{ isWishlistPage }}" data-zc-quotes-enabled="{{ quotes_data_enabled }}">
+    <input class="hidden" name="product_id" type="hidden" value="{{ perProduct.id }}">
+    <input class="hidden" name="variant_id" type="hidden" value="{{ resolved_variant_id }}">
+    {% if compact %}
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" data-zc-add-to-cart data-zc-available="{{ availableProduct }}"
+        class="iahe-cart-btn{% unless availableProduct %} hidden{% endunless %}"
+        style="margin-top:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+        <span data-zc-theme-btn-text>Add to Cart</span>
+        <span class="hidden" data-zc-theme-spinner>Adding...</span>
+      </button>
+      <button type="button" data-zc-out-of-stock disabled
+        class="{% if availableProduct %}hidden {% endif %}px-2.5 py-1 text-xs rounded border border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed">
+        {{ 'add_to_cart.out_of_stock' | t }}
+      </button>
+    {% else %}
+      <button type="submit" {% if productQuickView %} data-zc-theme-quick-view-cart {% else %}data-zc-add-to-cart {% endif %}
+        data-zc-available="{{ availableProduct }}" class="btn-primary btn-primary-color btn-medium-width btn-primary-hover flex gap-4 btn-wrapper-lg text-sm md:text-base px-3 items-center justify-center w-full {% if productQuickView %} py-5 {% elsif isCartPopup %} py-3 {% else %} py-4 {% endif %}{% unless availableProduct %}hidden{% endunless %}">
+        <span data-zc-theme-btn-text>{{ 'add_to_cart.add_to_cart' | t }}</span>
+        <span class="hidden" data-zc-theme-spinner>
+          <p>Loading...</p>
+        </span>
+      </button>
+      <button type="submit" {% if productQuickView %}data-zc-theme-quick-view-out-of-stock{% else %}data-zc-out-of-stock {% endif %} disabled
+        class="flex gap-4 btn-medium-width btn-wrapper-lg text-sm md:text-base px-3 items-center justify-center w-full disabled:cursor-not-allowed btn-primary btn-primary-color opacity-50 {% if productQuickView %} py-5 {% elsif isCartPopup %} py-3 {% else %} py-4 {% endif %} {% if availableProduct %}hidden{% endif %}">
+        {{ 'add_to_cart.out_of_stock' | t }}
+      </button>
+    {% endif %}
+  </form>
+  <div data-zc-cart-popup class="hidden fixed w-72 bg-white border border-[#adadc3] rounded shadow-xl z-[9999] right-4 top-20"></div>
+</add-to-cart>

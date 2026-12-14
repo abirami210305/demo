@@ -1,0 +1,246 @@
+{% comment %}
+  Robust IAHE URL Resolver for Zoho Commerce & LiquidJS
+  Params:
+    - target: string (e.g., 'workshops', 'seminar-locator', 'all-products', 'iahp', 'patient-info', 'distributors', 'core-paks', etc.)
+    - menubarlist: menu.menu_items
+    - customUrl: string or object
+    - customCategory: category object
+    - customCollection: collection object
+    - fallbackUrl: string
+{% endcomment %}
+{% liquid
+  assign resolved = ''
+  assign target_raw = target | default: '' | strip
+  assign target_lower = target_raw | downcase
+  assign target_words = target_lower | replace: '-', ' ' | replace: '_', ' ' | strip
+
+  if customUrl != blank
+    if customUrl.url != blank
+      assign resolved = customUrl.url
+    elsif customUrl.handle != blank
+      assign h = customUrl.handle | append: '' | strip
+      if h contains 'http://' or h contains 'https://' or h contains '/'
+        assign resolved = h
+      elsif h != ''
+        assign resolved = '/' | append: h
+      endif
+    else
+      assign u_str = customUrl | append: '' | strip
+      if u_str != '' and u_str != '#' and u_str != 'javascript:void(0)' and u_str != 'javascript:;'
+        assign resolved = u_str
+      endif
+    endif
+  endif
+
+  if resolved == '' and customCategory != blank
+    if customCategory.url != blank and customCategory.url != '#'
+      assign resolved = customCategory.url
+    elsif customCategory.handle != blank
+      assign resolved = '/categories/' | append: customCategory.handle
+    endif
+  endif
+
+  if resolved == '' and customCollection != blank
+    if customCollection.url != blank and customCollection.url != '#'
+      assign resolved = customCollection.url
+    elsif customCollection.handle != blank
+      if collections[customCollection.handle].url != blank and collections[customCollection.handle].url != '#'
+        assign resolved = collections[customCollection.handle].url
+      else
+        assign resolved = '/collections/' | append: customCollection.handle
+      endif
+    endif
+  endif
+
+  if resolved == '' and target_lower != '' and menubarlist != blank
+    for m_item in menubarlist
+      if resolved == ''
+        assign m_url = m_item.url | default: '' | strip
+        assign m_name = m_item.name | default: '' | downcase | strip
+        if m_url != '' and m_url != '#' and m_url != 'javascript:void(0)' and m_url != 'javascript:;' and m_url != '/'
+          assign m_url_l = m_url | downcase
+          if target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
+            if m_name == 'workshops' or m_name == 'workshops list' or m_name == 'workshop list' or m_name == 'all workshops' or m_url_l contains '/workshops' or m_url_l contains 'workshop-list'
+              assign resolved = m_url
+            endif
+          elsif target_lower == 'seminar-locator' or target_lower == 'locator'
+            if m_name == 'seminar locator' or m_name contains 'seminar locator' or m_url_l contains 'seminar-locator'
+              assign resolved = m_url
+            endif
+          elsif target_lower == 'all-products' or target_lower == 'product-list'
+            if m_name == 'all products' or m_name == 'product list' or m_url_l contains 'all-products' or m_url_l contains 'product-list'
+              assign resolved = m_url
+            endif
+          elsif target_lower == 'iahp'
+            if m_name == 'iahp'
+              assign resolved = m_url
+            endif
+          elsif target_lower == 'patient-info'
+            if m_name == 'patient info' or m_url_l contains 'patient-info'
+              assign resolved = m_url
+            endif
+          elsif target_lower == 'distributors'
+            if m_name == 'distributors' or m_url_l contains 'distributors'
+              assign resolved = m_url
+            endif
+          elsif m_name == target_lower or m_name == target_words or m_url_l contains target_lower
+            assign resolved = m_url
+          endif
+        endif
+
+        if resolved == '' and m_item.child_items.size > 0
+          for child in m_item.child_items
+            if resolved == ''
+              assign c_url = child.url | default: '' | strip
+              assign c_name = child.name | default: '' | downcase | strip
+              if c_url != '' and c_url != '#' and c_url != 'javascript:void(0)' and c_url != 'javascript:;' and c_url != '/'
+                assign c_url_l = c_url | downcase
+                if target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
+                  if c_name == 'workshops' or c_name == 'workshops list' or c_name == 'workshop list' or c_name == 'all workshops' or c_url_l contains '/workshops' or c_url_l contains 'workshop-list'
+                    assign resolved = c_url
+                  endif
+                elsif target_lower == 'seminar-locator' or target_lower == 'locator'
+                  if c_name == 'seminar locator' or c_name contains 'seminar locator' or c_url_l contains 'seminar-locator'
+                    assign resolved = c_url
+                  endif
+                elsif target_lower == 'all-products' or target_lower == 'product-list'
+                  if c_name == 'all products' or c_name == 'product list' or c_url_l contains 'all-products' or c_url_l contains 'product-list'
+                    assign resolved = c_url
+                  endif
+                elsif target_lower == 'iahp'
+                  if c_name == 'iahp'
+                    assign resolved = c_url
+                  endif
+                elsif target_lower == 'patient-info'
+                  if c_name == 'patient info' or c_url_l contains 'patient-info'
+                    assign resolved = c_url
+                  endif
+                elsif target_lower == 'distributors'
+                  if c_name == 'distributors' or c_url_l contains 'distributors'
+                    assign resolved = c_url
+                  endif
+                elsif c_name == target_lower or c_name == target_words or c_url_l contains target_lower
+                  assign resolved = c_url
+                endif
+              endif
+
+              if resolved == '' and child.child_items.size > 0
+                for sub in child.child_items
+                  if resolved == ''
+                    assign s_url = sub.url | default: '' | strip
+                    assign s_name = sub.name | default: '' | downcase | strip
+                    if s_url != '' and s_url != '#' and s_url != 'javascript:void(0)' and s_url != 'javascript:;' and s_url != '/'
+                      assign s_url_l = s_url | downcase
+                      if s_name == target_lower or s_name == target_words or s_url_l contains target_lower
+                        assign resolved = s_url
+                      endif
+                    endif
+                  endif
+                endfor
+              endif
+            endif
+          endfor
+        endif
+      endif
+    endfor
+  endif
+
+  if resolved == '' and target_lower != ''
+    if target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
+      if categories['workshops'].url != blank and categories['workshops'].url != '#'
+        assign resolved = categories['workshops'].url
+      elsif categories['workshops-list'].url != blank and categories['workshops-list'].url != '#'
+        assign resolved = categories['workshops-list'].url
+      elsif collections['workshops'].url != blank and collections['workshops'].url != '#'
+        assign resolved = collections['workshops'].url
+      elsif pages['workshops'].url != blank and pages['workshops'].url != '#'
+        assign resolved = pages['workshops'].url
+      endif
+    elsif target_lower == 'all-products' or target_lower == 'product-list'
+      if categories['all-products'].url != blank and categories['all-products'].url != '#'
+        assign resolved = categories['all-products'].url
+      elsif collections['all-products'].url != blank and collections['all-products'].url != '#'
+        assign resolved = collections['all-products'].url
+      endif
+    elsif target_lower == 'seminar-locator' or target_lower == 'locator'
+      if pages['seminar-locator'].url != blank and pages['seminar-locator'].url != '#'
+        assign resolved = pages['seminar-locator'].url
+      endif
+    elsif target_lower == 'iahp' or target_lower == 'patient-info' or target_lower == 'distributors' or target_lower == 'core-paks' or target_lower == 'core-pak'
+      assign p_key = target_lower
+      if target_lower == 'core-pak'
+        assign p_key = 'core-paks'
+      endif
+      if pages[p_key].url != blank and pages[p_key].url != '#'
+        assign resolved = pages[p_key].url
+      elsif categories[p_key].url != blank and categories[p_key].url != '#'
+        assign resolved = categories[p_key].url
+      elsif collections[p_key].url != blank and collections[p_key].url != '#'
+        assign resolved = collections[p_key].url
+      endif
+    else
+      if categories[target_lower].url != blank and categories[target_lower].url != '#'
+        assign resolved = categories[target_lower].url
+      elsif collections[target_lower].url != blank and collections[target_lower].url != '#'
+        assign resolved = collections[target_lower].url
+      elsif pages[target_lower].url != blank and pages[target_lower].url != '#'
+        assign resolved = pages[target_lower].url
+      endif
+    endif
+  endif
+
+  if resolved == '' or resolved == '#' or resolved == 'javascript:void(0)' or resolved == 'javascript:;'
+    if fallbackUrl != blank
+      assign resolved = fallbackUrl
+    elsif target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
+      assign resolved = '/categories/workshops'
+    elsif target_lower == 'seminar-locator' or target_lower == 'locator'
+      assign resolved = '/page/seminar-locator'
+    elsif target_lower == 'all-products' or target_lower == 'product-list'
+      assign resolved = '/collections/all-products'
+    elsif target_lower == 'iahp'
+      assign resolved = '/page/iahp'
+    elsif target_lower == 'patient-info'
+      assign resolved = '/page/patient-info'
+    elsif target_lower == 'distributors'
+      assign resolved = '/pages/distributors'
+    elsif target_lower == 'core-paks' or target_lower == 'core-pak'
+      assign resolved = '/pages/core-paks'
+    elsif target_lower != ''
+      assign resolved = '/categories/' | append: target_lower
+    else
+      assign resolved = '/'
+    endif
+  endif
+
+  if resolved != '' and resolved != '/' and storefrontRootUrl != blank
+    unless resolved contains 'http://' or resolved contains 'https://' or resolved contains storefrontRootUrl
+      if resolved contains '//'
+        # normalized
+      else
+        assign first_char = resolved | slice: 0, 1
+        assign r_starts_slash = false
+        if first_char == '/'
+          assign r_starts_slash = true
+        endif
+
+        assign last_char = storefrontRootUrl | slice: -1, 1
+        assign base_ends_slash = false
+        if last_char == '/'
+          assign base_ends_slash = true
+        endif
+
+        if r_starts_slash == false and base_ends_slash == false
+          assign resolved = storefrontRootUrl | append: '/' | append: resolved
+        elsif r_starts_slash == true and base_ends_slash == true
+          assign r_sub = resolved | remove_first: '/'
+          assign resolved = storefrontRootUrl | append: r_sub
+        else
+          assign resolved = storefrontRootUrl | append: resolved
+        endif
+      endif
+    endunless
+  endif
+
+  echo resolved
+%}

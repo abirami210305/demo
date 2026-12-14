@@ -6,8 +6,8 @@
       "type": "header",
       "settings": {
         "navigation_source": {
-          "display_name": "Zoho Online Store Menu (All Items)",
-          "value": "zoho_menu"
+          "display_name": "Original shop.iahe.com Navigation",
+          "value": "iahe_original"
         },
         "menu_type": {
           "display_name": "Drill Down",

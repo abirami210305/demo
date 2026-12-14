@@ -96,5 +96,40 @@ export const zcAdapter = {
     return fetch('/wishlists/variants?variant_ids=' + encodeURIComponent(variantId), {
       method: 'DELETE'
     });
+  },
+
+  postAddToQuote(formData) {
+    return fetch('/addtoquote', { method: 'POST', body: formData });
+  },
+  updateQuoteChange(formData) {
+    return fetch('/quote/change', { method: 'PUT', body: formData });
+  },
+  deleteQuoteChange(variantId, sections = 'quote-page') {
+    const params = new URLSearchParams({ variant_id: String(variantId) });
+    if (sections) params.set('sections', sections);
+    return fetch('/quote/change?' + params.toString(), { method: 'DELETE' });
+  },
+
+  postSaveForLater(lineItemId, sections = 'cart-page') {
+    const formData = new FormData();
+    formData.append('line_item_id', String(lineItemId));
+    if (sections) formData.append('sections', sections);
+    return fetch('/saveforlater', { method: 'POST', body: formData });
+  },
+  deleteSaveForLater(lineItemId, sections = 'cart-page') {
+    const params = new URLSearchParams({ line_item_id: String(lineItemId) });
+    if (sections) params.set('sections', sections);
+    return fetch('/saveforlater?' + params.toString(), { method: 'DELETE' });
+  },
+  postMoveToCart(lineItemId, sections = 'cart-page') {
+    const formData = new FormData();
+    formData.append('line_item_id', String(lineItemId));
+    if (sections) formData.append('sections', sections);
+    return fetch('/movetocart', { method: 'POST', body: formData });
   }
 };
+
+if (typeof window !== 'undefined') {
+  window.zcAdapter = zcAdapter;
+}
+

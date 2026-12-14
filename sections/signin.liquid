@@ -1,16 +1,109 @@
-<div class="theme-portal-form-container">
-	<iframe data-zc-theme-signin-iframe frameborder="0" src="{{ store.customer_portal.signin_url }}&css_url={{ "signin-941134571018562.css" | asset_path }}" 
-		class="signin-iframe block mx-auto w-[80%] md:w-[90%]">
-	</iframe>
+{% render 'iahe-classic-styles' %}
+<div id="section-{{ section.id }}" class="iahe-shell" data-zc-theme-section>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="Log In | Register" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>Log In | Register</h1>
+    </div>
+  </div>
 
-	<div class="user-signin-help">
-		{% if store.customer_portal.signup_enabled %}
-		<span class="signup-option">{{ 'accounts.auth.signup_help' | t }}
-			<a href="/signup">{{ 'accounts.auth.sign_up' | t }}</a>
-		</span>
-		{% endif %}
-		<span class="forgot-password">
-			<a href="/forgotpassword">{{ 'accounts.auth.forgot_password_short' | t }}</a>
-		</span>
-	</div>
+  <div class="iahe-breadcrumb">
+    <a href="/">Home</a> &gt; <span>Log In | Register</span>
+  </div>
+
+  <div class="iahe-layout">
+    {% render 'iahe-sidebar', nav_mode: 'product-list', menubarlist: menu.menu_items %}
+
+    <div class="iahe-main">
+      <div class="iahe-panel">
+        <div class="iahe-panel-header">Log In | Register</div>
+        <div class="iahe-panel-body" style="padding: 24px;">
+          <div class="iahe-auth-grid">
+
+            <!-- Returning Customer Column -->
+            <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 22px;">
+              <h2 style="font-size: 18px; font-weight: 600; color: #282954; margin: 0 0 8px;">Returning Customer</h2>
+              <p style="font-size: 13px; color: #555; margin: 0 0 14px;">Login below to checkout with an existing account</p>
+
+              {% if store.customer_portal.enabled and store.customer_portal.signin_url != blank %}
+                <div class="theme-portal-form-container">
+                  <iframe
+                    data-zc-theme-signin-iframe
+                    frameborder="0"
+                    src="{{ store.customer_portal.signin_url }}&css_url={{ 'signin-941134571018562.css' | asset_path }}"
+                    class="signin-iframe"
+                    style="width: 100%; min-height: 360px; border: 0; background: #fff; display: block;"
+                    title="Returning Customer Log In">
+                  </iframe>
+                  <div class="user-signin-help" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px;">
+                    <span class="forgot-password">
+                      <a href="/forgotpassword" style="color: #007cc2; text-decoration: underline;">{{ 'accounts.auth.forgot_password_short' | t | default: 'Forgot password?' }}</a>
+                    </span>
+                    {% if store.customer_portal.signup_enabled %}
+                      <span class="signup-option" style="color: #495057;">
+                        New user? <a href="/signup" style="color: #007cc2; text-decoration: underline;">Register</a>
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              {% else %}
+                <form action="/account" method="POST" onsubmit="event.preventDefault(); window.location.href='/account';">
+                  <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Email Address <span style="color: #dc3545;">*</span></label>
+                    <input type="email" name="email" required placeholder="you@email.com" style="width: 100%; padding: 9px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Password <span style="color: #dc3545;">*</span></label>
+                    <input type="password" name="password" required style="width: 100%; padding: 9px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <button type="submit" style="background: #323369; color: #fff; border: 0; border-radius: 4px; padding: 10px 24px; font-size: 14px; font-weight: 600; cursor: pointer;">Log In</button>
+                    <a href="/forgotpassword" style="font-size: 13px; color: #007cc2; text-decoration: underline;">Forgot password?</a>
+                  </div>
+                </form>
+              {% endif %}
+            </div>
+
+            <!-- New Customer Column -->
+            <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 22px;" class="iahe-portal-signup">
+              <h2 style="font-size: 18px; font-weight: 600; color: #282954; margin: 0 0 8px;">New Customer</h2>
+              <p style="font-size: 12px; font-weight: 600; color: #495057; margin: 0 0 14px; line-height: 1.45;">WORKSHOP REGISTRANTS: PLEASE PROVIDE YOUR PROFESSIONAL TITLE, ie PT</p>
+
+              {% if store.customer_portal.signup_enabled == false %}
+                {% render 'signup-disabled' %}
+              {% elsif signup_fields != blank and store.customer_portal.signup_url != blank %}
+                <script src="{{ 'portal-signup-362325278424268.js' | asset_url }}" defer></script>
+                <script src="{{ store.customer_portal.signup_url }}" defer></script>
+                {% render 'signup-popup-slider', signupFields: signup_fields %}
+              {% else %}
+                <div style="font-size: 13.5px; color: #333; line-height: 1.55;">
+                  <p style="margin: 0 0 12px;">
+                    Create an IAHE online account to enroll in continuing education workshops, track seminar orders, and purchase textbooks, charts, anatomical models, and video programs.
+                  </p>
+                  <ul style="margin: 0 0 18px; padding-left: 18px;">
+                    <li>Fast workshop registration and product checkout</li>
+                    <li>Manage billing &amp; shipping details and order history</li>
+                    <li>Receive member &amp; seminar updates</li>
+                  </ul>
+                  <a href="/signup" style="display: inline-block; background: #323369; color: #fff !important; border: 0; border-radius: 4px; padding: 10px 24px; font-size: 14px; font-weight: 600; text-decoration: none;">
+                    Register New Customer
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+{% schema %}
+{
+  "name": "IAHE Sign In Register",
+  "tag": "section",
+  "class": "section",
+  "available_in": { "templates": ["signin", "signup"] },
+  "settings": []
+}
+{% endschema %}

@@ -20,18 +20,33 @@
 
   assign is_patient_root = false
   assign is_patient_sub = false
-  if page_handle_l == 'patient-info' or page_title_l == 'patient info'
+  if page_handle_l == 'patient-info' or page_handle_l == 'patient-information' or page_title_l == 'patient info' or page_title_l == 'patient information' or page_title_l == 'patient information and resources'
     assign is_patient_root = true
   elsif page_handle_l == 'patient-info-detail'
     assign is_patient_sub = true
   endif
 
   assign is_distributors_root = false
-  assign is_distributors_sub = false
+  assign is_distributors_hp = false
+  assign is_distributors_gp = false
   if page_handle_l == 'distributors' or page_title_l == 'healthcare product distributors' or page_title_l == 'distributors'
     assign is_distributors_root = true
-  elsif page_handle_l contains 'distributors-'
-    assign is_distributors_sub = true
+  elsif page_handle_l == 'distributors-healthcare' or page_handle_l == 'healthcare-professionals' or page_title_l contains 'healthcare professionals'
+    assign is_distributors_hp = true
+  elsif page_handle_l == 'distributors-public' or page_handle_l == 'general-public' or page_title_l contains 'general public'
+    assign is_distributors_gp = true
+  endif
+
+  assign is_core_paks = false
+  if page_handle_l != 'core-pak-zero-balancing'
+    if page_handle_l contains 'core-pak' or page_title_l contains 'core-pak'
+      assign is_core_paks = true
+    endif
+  endif
+
+  assign is_viewing_videos = false
+  if page_handle_l contains 'viewing-online-video' or page_title_l contains 'viewing online video'
+    assign is_viewing_videos = true
   endif
 %}
 
@@ -56,7 +71,7 @@
 {% assign patient_info_page_url = patient_info_page_url | strip %}
 
 {% capture distributors_page_url %}
-  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/pages/distributors' %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menu.menu_items, fallbackUrl: '/page/distributors' %}
 {% endcapture %}
 {% assign distributors_page_url = distributors_page_url | strip %}
 
@@ -75,12 +90,161 @@
   elsif is_patient_root or is_patient_sub
     assign hero_title = 'Patient Info'
     assign sidebar_mode = 'patient-info'
-  elsif is_distributors_root or is_distributors_sub
+  elsif is_distributors_root or is_distributors_hp or is_distributors_gp
     assign hero_title = 'Distributors'
     assign sidebar_mode = 'distributors'
-  elsif page_handle_l == 'core-paks' or page_title_l contains 'core-pak'
-    assign hero_title = 'Workshops'
-    assign sidebar_mode = 'workshops'
+  elsif is_core_paks
+    assign hero_title = 'Core-Paks'
+    assign sidebar_mode = 'core-paks'
+  elsif is_viewing_videos
+    assign hero_title = 'Product List'
+    assign sidebar_mode = 'product-list'
+  endif
+
+  assign iahp_medallion_url = products['iahp-annual-medallion-membership'].url | default: products['iahp-medallion-membership'].url | default: ''
+  assign iahp_auto_url = products['iahp-auto-renew-annual-medallion-membership'].url | default: ''
+  assign iahp_four_url = products['iahp-four-year-medallion-membership'].url | default: ''
+
+  if categories['iahp'] and categories['iahp'].products.size > 0
+    for mp in categories['iahp'].products
+      assign mp_t = mp.title | downcase
+      if mp_t contains 'auto renew' and iahp_auto_url == blank
+        assign iahp_auto_url = mp.url
+      elsif mp_t contains 'four-year' or mp_t contains 'four year'
+        if iahp_four_url == blank
+          assign iahp_four_url = mp.url
+        endif
+      elsif mp_t contains 'medallion' and iahp_medallion_url == blank
+        assign iahp_medallion_url = mp.url
+      endif
+    endfor
+  endif
+  if categories['memberships'] and categories['memberships'].products.size > 0
+    for mp in categories['memberships'].products
+      assign mp_t = mp.title | downcase
+      if mp_t contains 'auto renew' and iahp_auto_url == blank
+        assign iahp_auto_url = mp.url
+      elsif mp_t contains 'four-year' or mp_t contains 'four year'
+        if iahp_four_url == blank
+          assign iahp_four_url = mp.url
+        endif
+      elsif mp_t contains 'medallion' and iahp_medallion_url == blank
+        assign iahp_medallion_url = mp.url
+      endif
+    endfor
+  endif
+
+  assign still_point_url = products['still-point-inducer'].url | default: ''
+  assign inner_physician_url = products['your-inner-physician-and-you'].url | default: ''
+  assign adv_pak_url = products['adv-pak-craniosacral-therapy'].url | default: ''
+  assign trak_pak_url = products['trak-pak-craniosacral-therapy-immune-response'].url | default: ''
+  assign core_cst_url = products['core-pak-craniosacral-therapy'].url | default: ''
+  assign core_nm_url = products['core-pak-neural-manipulation'].url | default: ''
+  assign core_vm_url = products['core-pak-visceral-manipulation'].url | default: ''
+  assign vct_pg_url = products['visceral-connective-tissue-pocket-guide'].url | default: ''
+  assign cs_wall_url = products['craniosacral-system-wall-chart'].url | default: ''
+  assign vmot_pg_url = products['visceral-manipulation-motility-testing-pocket-guide'].url | default: ''
+  assign vmob_pg_url = products['visceral-manipulation-mobility-testing-pocket-guide'].url | default: ''
+  assign tmj_pg_url = products['tmj-evaluation-and-treatment-plan-pocket-guide'].url | default: ''
+  assign cs_trifold_url = products['craniosacral-system-trifold-reference-chart'].url | default: ''
+  assign answer_pain_url = products['an-answer-to-your-pain'].url | default: ''
+
+  if collections['all-products'] and collections['all-products'].products.size > 0
+    for ap in collections['all-products'].products
+      assign ap_t = ap.title | downcase
+      if ap_t contains 'iahp' or ap_t contains 'medallion'
+        if ap_t contains 'auto renew' and iahp_auto_url == blank
+          assign iahp_auto_url = ap.url
+        elsif ap_t contains 'four-year' or ap_t contains 'four year'
+          if iahp_four_url == blank
+            assign iahp_four_url = ap.url
+          endif
+        elsif ap_t contains 'medallion' and iahp_medallion_url == blank
+          assign iahp_medallion_url = ap.url
+        endif
+      endif
+      if ap_t contains 'still point inducer' and still_point_url == blank
+        assign still_point_url = ap.url
+      elsif ap_t contains 'your inner physician' and inner_physician_url == blank
+        assign inner_physician_url = ap.url
+      elsif ap_t contains 'adv-pak' and adv_pak_url == blank
+        assign adv_pak_url = ap.url
+      elsif ap_t contains 'trak-pak' and trak_pak_url == blank
+        assign trak_pak_url = ap.url
+      elsif ap_t contains 'core-pak' and ap_t contains 'craniosacral' and core_cst_url == blank
+        assign core_cst_url = ap.url
+      elsif ap_t contains 'core-pak' and ap_t contains 'neural' and core_nm_url == blank
+        assign core_nm_url = ap.url
+      elsif ap_t contains 'core-pak' and ap_t contains 'visceral' and core_vm_url == blank
+        assign core_vm_url = ap.url
+      elsif ap_t contains 'visceral connective tissue' and vct_pg_url == blank
+        assign vct_pg_url = ap.url
+      elsif ap_t contains 'craniosacral system wall chart' and cs_wall_url == blank
+        assign cs_wall_url = ap.url
+      elsif ap_t contains 'motility testing' and vmot_pg_url == blank
+        assign vmot_pg_url = ap.url
+      elsif ap_t contains 'mobility testing' and vmob_pg_url == blank
+        assign vmob_pg_url = ap.url
+      elsif ap_t contains 'tmj evaluation' and tmj_pg_url == blank
+        assign tmj_pg_url = ap.url
+      elsif ap_t contains 'trifold reference chart' and cs_trifold_url == blank
+        assign cs_trifold_url = ap.url
+      elsif ap_t contains 'an answer to your pain' and answer_pain_url == blank
+        assign answer_pain_url = ap.url
+      endif
+    endfor
+  endif
+
+  if iahp_medallion_url == blank
+    assign iahp_medallion_url = '/search?q=IAHP+Medallion+Membership'
+  endif
+  if iahp_auto_url == blank
+    assign iahp_auto_url = '/search?q=IAHP+Auto+Renew+Annual+Medallion+Membership'
+  endif
+  if iahp_four_url == blank
+    assign iahp_four_url = '/search?q=IAHP+Four-Year+Medallion+Membership'
+  endif
+  if still_point_url == blank
+    assign still_point_url = '/search?q=Still+Point+Inducer'
+  endif
+  if inner_physician_url == blank
+    assign inner_physician_url = '/search?q=Your+Inner+Physician+and+You'
+  endif
+  if adv_pak_url == blank
+    assign adv_pak_url = '/search?q=Adv-Pak+CranioSacral+Therapy'
+  endif
+  if trak_pak_url == blank
+    assign trak_pak_url = '/search?q=Trak-Pak+CranioSacral+Therapy'
+  endif
+  if core_cst_url == blank
+    assign core_cst_url = '/search?q=Core-Pak+CranioSacral+Therapy'
+  endif
+  if core_nm_url == blank
+    assign core_nm_url = '/search?q=Core-Pak+Neural+Manipulation'
+  endif
+  if core_vm_url == blank
+    assign core_vm_url = '/search?q=Core-Pak+Visceral+Manipulation'
+  endif
+  if vct_pg_url == blank
+    assign vct_pg_url = '/search?q=Pocket+Guide+Visceral+Connective+Tissue'
+  endif
+  if cs_wall_url == blank
+    assign cs_wall_url = '/search?q=CranioSacral+System+Wall+Chart'
+  endif
+  if vmot_pg_url == blank
+    assign vmot_pg_url = '/search?q=Pocket+Guide+Visceral+Manipulation+Motility+Testing'
+  endif
+  if vmob_pg_url == blank
+    assign vmob_pg_url = '/search?q=Pocket+Guide+Visceral+Manipulation+Mobility+Testing'
+  endif
+  if tmj_pg_url == blank
+    assign tmj_pg_url = '/search?q=Pocket+Guide+TMJ+Evaluation'
+  endif
+  if cs_trifold_url == blank
+    assign cs_trifold_url = '/search?q=CranioSacral+System+Trifold+Reference+Chart'
+  endif
+  if answer_pain_url == blank
+    assign answer_pain_url = '/search?q=An+Answer+to+Your+Pain'
   endif
 %}
 
@@ -97,7 +261,7 @@
       {% if is_workshops_root %}
         <a href="{{ breadcrumb_workshops_url }}">Workshops</a> &gt;
       {% elsif is_locator %}
-        <a href="{{ breadcrumb_workshops_url }}">Workshops</a> &gt;
+        <a href="{{ breadcrumb_workshops_url }}">Workshops</a> &gt; <span>Seminar Locator</span>
       {% elsif is_iahp %}
         <a href="{{ iahp_page_url }}">IAHP</a> &gt;
       {% elsif is_patient_root %}
@@ -106,23 +270,27 @@
         <a href="{{ patient_info_page_url }}">Patient Info</a> &gt; <span>{{ page.title | escape }}</span>
       {% elsif is_distributors_root %}
         <a href="{{ distributors_page_url }}">Distributors</a> &gt;
-      {% elsif is_distributors_sub %}
+      {% elsif is_distributors_hp or is_distributors_gp %}
         <a href="{{ distributors_page_url }}">Distributors</a> &gt; <span>{{ page.title | escape }}</span>
+      {% elsif is_core_paks %}
+        <a href="{{ breadcrumb_workshops_url }}">Workshops</a> &gt; <span>Core-Paks</span>
+      {% elsif is_viewing_videos %}
+        <a href="{{ breadcrumb_product_list_url }}">Product List</a> &gt; <span>Viewing Online Videos</span>
       {% else %}
         <a href="/">Home</a> &gt; <span>{{ page.title | escape }}</span>
       {% endif %}
     </div>
     {% if is_patient_sub %}
       <a href="{{ patient_info_page_url }}">&larr; Back to Patient Info</a>
-    {% elsif is_distributors_sub %}
+    {% elsif is_distributors_hp or is_distributors_gp %}
       <a href="{{ distributors_page_url }}">&larr; Back to Distributors</a>
-    {% elsif page_handle_l == 'core-paks' %}
+    {% elsif is_core_paks %}
       <a href="{{ breadcrumb_workshops_url }}">&larr; Back to Workshops</a>
     {% endif %}
   </div>
 
   <div class="iahe-layout">
-    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items %}
+    {% render 'iahe-sidebar', nav_mode: sidebar_mode, menubarlist: menu.menu_items, hide_navigation: is_patient_sub, active_handle: page_handle_l %}
 
     <div class="iahe-main">
       {% if is_workshops_root %}
@@ -162,9 +330,58 @@
                   <label for="iahe-locator-state" style="display:block;font-size:13px;font-weight:700;color:#282954;margin-bottom:6px;">Filter by State / Region</label>
                   <select id="iahe-locator-state" style="width:100%;padding:8px 10px;border:1px solid #ced4da;border-radius:4px;font-size:14px;margin-bottom:14px;background:#fff;">
                     <option value="all">All Scheduled Seminars</option>
-                    <option value="FL">Florida (Orlando / Palm Beach Gardens)</option>
-                    <option value="IN">Indiana (Selma)</option>
-                    <option value="CA">Canada</option>
+                    <option value="AL|Alabama">Alabama</option>
+                    <option value="AK|Alaska">Alaska</option>
+                    <option value="AZ|Arizona">Arizona</option>
+                    <option value="AR|Arkansas">Arkansas</option>
+                    <option value="CA|California">California</option>
+                    <option value="CO|Colorado">Colorado</option>
+                    <option value="CT|Connecticut">Connecticut</option>
+                    <option value="DE|Delaware">Delaware</option>
+                    <option value="DC|District of Columbia|Washington DC|Washington, DC">District of Columbia</option>
+                    <option value="FL|Florida|Orlando|Palm Beach|Tampa">Florida</option>
+                    <option value="GA|Georgia|Atlanta">Georgia</option>
+                    <option value="HI|Hawaii">Hawaii</option>
+                    <option value="ID|Idaho">Idaho</option>
+                    <option value="IL|Illinois|Chicago">Illinois</option>
+                    <option value="IN|Indiana|Selma">Indiana</option>
+                    <option value="IA|Iowa">Iowa</option>
+                    <option value="KS|Kansas">Kansas</option>
+                    <option value="KY|Kentucky">Kentucky</option>
+                    <option value="LA|Louisiana|New Orleans">Louisiana</option>
+                    <option value="ME|Maine">Maine</option>
+                    <option value="MD|Maryland|Baltimore">Maryland</option>
+                    <option value="MA|Massachusetts|Boston">Massachusetts</option>
+                    <option value="MI|Michigan">Michigan</option>
+                    <option value="MN|Minnesota|Minneapolis">Minnesota</option>
+                    <option value="MS|Mississippi">Mississippi</option>
+                    <option value="MO|Missouri">Missouri</option>
+                    <option value="MT|Montana">Montana</option>
+                    <option value="NE|Nebraska">Nebraska</option>
+                    <option value="NV|Nevada|Las Vegas">Nevada</option>
+                    <option value="NH|New Hampshire">New Hampshire</option>
+                    <option value="NJ|New Jersey">New Jersey</option>
+                    <option value="NM|New Mexico">New Mexico</option>
+                    <option value="NY|New York">New York</option>
+                    <option value="NC|North Carolina">North Carolina</option>
+                    <option value="ND|North Dakota">North Dakota</option>
+                    <option value="OH|Ohio">Ohio</option>
+                    <option value="OK|Oklahoma">Oklahoma</option>
+                    <option value="OR|Oregon|Portland">Oregon</option>
+                    <option value="PA|Pennsylvania|Philadelphia">Pennsylvania</option>
+                    <option value="RI|Rhode Island">Rhode Island</option>
+                    <option value="SC|South Carolina">South Carolina</option>
+                    <option value="SD|South Dakota">South Dakota</option>
+                    <option value="TN|Tennessee">Tennessee</option>
+                    <option value="TX|Texas|Austin|Dallas|Houston">Texas</option>
+                    <option value="UT|Utah">Utah</option>
+                    <option value="VT|Vermont">Vermont</option>
+                    <option value="VA|Virginia">Virginia</option>
+                    <option value="WA|Washington|Seattle">Washington</option>
+                    <option value="WV|West Virginia">West Virginia</option>
+                    <option value="WI|Wisconsin">Wisconsin</option>
+                    <option value="WY|Wyoming">Wyoming</option>
+                    <option value="CANADA">Canada</option>
                     <option value="INTL">Outside North America (English / International)</option>
                   </select>
                   <div style="font-size:13px;color:#444;line-height:1.6;">
@@ -183,41 +400,66 @@
               </div>
 
               <div id="iahe-locator-list" style="margin-top:18px;border-top:1px solid #dee2e6;padding-top:14px;">
-                <div class="iahe-item-row" data-region="FL">
+                {% assign locator_products = categories['iahe-seminar-schedule-in-date-order'].products %}
+                {% if locator_products == blank or locator_products.size == 0 %}
+                  {% assign locator_products = collections['iahe-seminar-schedule-in-date-order'].products %}
+                {% endif %}
+                {% if locator_products == blank or locator_products.size == 0 %}
+                  {% assign locator_products = categories['workshops'].products %}
+                {% endif %}
+                {% for loc_prod in locator_products limit: 150 %}
+                  {% liquid
+                    assign loc_title_l = loc_prod.title | downcase
+                    assign loc_desc_l = loc_prod.short_description | default: '' | strip_html | downcase
+                    assign loc_combined = loc_title_l | append: ' ' | append: loc_desc_l
+                    assign loc_region = 'US'
+                    if loc_combined contains 'canada' or loc_combined contains 'calgary' or loc_combined contains 'toronto' or loc_combined contains 'vancouver' or loc_combined contains 'montreal' or loc_combined contains 'ottawa' or loc_combined contains ', on' or loc_combined contains ', bc' or loc_combined contains ', ab' or loc_combined contains ', qc'
+                      assign loc_region = 'CANADA'
+                    elsif loc_combined contains 'korea' or loc_combined contains 'seoul' or loc_combined contains 'china' or loc_combined contains 'shanghai' or loc_combined contains 'bangkok' or loc_combined contains 'singapore' or loc_combined contains 'taipei' or loc_combined contains 'hong kong' or loc_combined contains 'dubai' or loc_combined contains 'london' or loc_combined contains 'ireland' or loc_combined contains 'australia' or loc_combined contains 'new zealand' or loc_combined contains 'outside north america'
+                      assign loc_region = 'INTL'
+                    endif
+                  %}
+                  <div class="iahe-item-row" data-region="{{ loc_region }}" data-search-text="{{ loc_combined | escape }}">
+                    <div>
+                      <h3><a href="{{ loc_prod.url }}">{{ loc_prod.title | escape }}</a></h3>
+                      {% if loc_prod.short_description != blank %}
+                        <p>{{ loc_prod.short_description | strip_html | truncate: 240 }}</p>
+                      {% endif %}
+                      <a class="iahe-details-btn" href="{{ loc_prod.url }}">Details</a>
+                    </div>
+                  </div>
+                {% endfor %}
+                <div class="iahe-item-row" data-region="FL" data-search-text="florida palm beach upledger institute international">
                   <div>
-                    <h3><a href="{{ products['cs1-12-17-20-26-orl'].url | default: '/products/cs1-12-17-20-26-orl' }}">CranioSacral Therapy 1 (CS1) — Orlando, FL</a></h3>
-                    <p><strong>Dates:</strong> December 17-20, 2026 &nbsp;|&nbsp; <strong>Location:</strong> Orlando, Florida &nbsp;|&nbsp; <strong>Credits:</strong> 24 Contact Hours</p>
-                    <a class="iahe-details-btn" href="{{ products['cs1-12-17-20-26-orl'].url | default: '/products/cs1-12-17-20-26-orl' }}">Details &amp; Register</a>
+                    <h3><a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Seminars at Upledger Institute International — Palm Beach, FL</a></h3>
+                    <p>View classes at Upledger Institute International</p>
+                    <a class="iahe-details-btn" href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Details</a>
                   </div>
                 </div>
-                <div class="iahe-item-row" data-region="INTL">
+                <div class="iahe-item-row" data-region="CANADA" data-search-text="canada seminar schedule">
                   <div>
-                    <h3><a href="{{ products['vm1-12-12-13-19-20-26-seoul'].url | default: '/products/vm1-12-12-13-19-20-26-seoul' }}">Visceral Manipulation: Abdomen 1 (VM1) — Seoul, South Korea</a></h3>
-                    <p><strong>Dates:</strong> December 12-13 &amp; 19-20, 2026 &nbsp;|&nbsp; <strong>Location:</strong> Seoul, South Korea &nbsp;|&nbsp; <strong>Registration:</strong> Satellite / Sponsor Registration</p>
-                    <a class="iahe-details-btn" href="{{ products['vm1-12-12-13-19-20-26-seoul'].url | default: '/products/vm1-12-12-13-19-20-26-seoul' }}">Details</a>
+                    <h3><a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Seminar Schedule in Canada</a></h3>
+                    <p>This is a complete listing of all seminars in Canada.</p>
+                    <a class="iahe-details-btn" href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Details</a>
                   </div>
                 </div>
-                <div class="iahe-item-row" data-region="FL">
+                <div class="iahe-item-row" data-region="INTL" data-search-text="outside north america english international">
                   <div>
-                    <h3><a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Upledger Institute Classroom Intensive Programs — Palm Beach Gardens, FL</a></h3>
-                    <p>Upcoming CranioSacral Therapy, SomatoEmotional Release, and Clinical Intensive schedules at UII Classroom.</p>
-                    <a class="iahe-details-btn" href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">View Schedule</a>
+                    <h3><a href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Seminars in English outside of North America</a></h3>
+                    <p>This is a complete listing of all seminars offered outside of North America, taught in English.</p>
+                    <a class="iahe-details-btn" href="{{ categories['intl-seminars-taught-in-english'].url | default: collections['intl-seminars-taught-in-english'].url | default: '/categories/intl-seminars-taught-in-english' }}">Details</a>
                   </div>
                 </div>
-                <div class="iahe-item-row" data-region="CA">
+                <div class="iahe-item-row" data-region="IN" data-search-text="indiana selma ctp comprehensive therapy program">
                   <div>
-                    <h3><a href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">Canadian Regional Workshops — Complete Schedule in Canada</a></h3>
-                    <p>Barral Visceral Manipulation, Upledger CranioSacral Therapy, and allied seminars scheduled across Canada.</p>
-                    <a class="iahe-details-btn" href="{{ categories['seminar-schedule-in-canada'].url | default: collections['seminar-schedule-in-canada'].url | default: '/categories/seminar-schedule-in-canada' }}">View Canada Schedule</a>
+                    <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026' }}">CTP May 2-6, 2027 Selma, Indiana</a></h3>
+                    <p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p>
+                    <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026' }}">Details</a>
                   </div>
                 </div>
-                <div class="iahe-item-row" data-region="IN">
-                  <div>
-                    <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Comprehensive Therapy Program (CTP) — Selma, Indiana</a></h3>
-                    <p><strong>Dates:</strong> May 2-6, 2027 &nbsp;|&nbsp; <strong>Location:</strong> Selma, Indiana</p>
-                    <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Details</a>
-                  </div>
-                </div>
+                <p id="iahe-locator-empty" style="display:none;padding:14px 0;color:#495057;font-size:13.5px;">
+                  No upcoming seminars matched the selected state in the quick preview. <a href="{{ categories['iahe-seminar-schedule-in-date-order'].url | default: '/categories/iahe-seminar-schedule-in-date-order' }}">View Entire IAHE Seminar Schedule in Date Order</a>.
+                </p>
               </div>
             </div>
           </div>
@@ -229,6 +471,7 @@
           var gate = document.getElementById('iahe-locator-gate');
           var results = document.getElementById('iahe-locator-results');
           var select = document.getElementById('iahe-locator-state');
+          var emptyMsg = document.getElementById('iahe-locator-empty');
           if (form && gate && results) {
             form.addEventListener('submit', function(e){
               e.preventDefault();
@@ -242,10 +485,31 @@
             select.addEventListener('change', function(){
               var val = select.value;
               var rows = document.querySelectorAll('#iahe-locator-list .iahe-item-row');
+              var visible = 0;
+              var tokens = val === 'all' ? [] : val.split('|');
+              var code = tokens[0] ? tokens[0].toLowerCase() : '';
               for (var i = 0; i < rows.length; i++) {
-                var reg = rows[i].getAttribute('data-region');
-                rows[i].style.display = (val === 'all' || reg === val) ? 'flex' : 'none';
+                var reg = rows[i].getAttribute('data-region') || '';
+                var txt = (rows[i].getAttribute('data-search-text') || rows[i].textContent || '').toLowerCase();
+                var show = false;
+                if (val === 'all') {
+                  show = true;
+                } else if (val === 'CANADA' || val === 'INTL') {
+                  show = reg === val;
+                } else {
+                  if (reg === code) show = true;
+                  for (var k = 1; k < tokens.length && !show; k++) {
+                    if (txt.indexOf(tokens[k].toLowerCase()) !== -1) show = true;
+                  }
+                  if (!show && code.length === 2) {
+                    var re = new RegExp('(?:^|[,\\s])' + code + '(?:$|[,\\s])');
+                    if (re.test(txt)) show = true;
+                  }
+                }
+                rows[i].style.display = show ? 'flex' : 'none';
+                if (show) visible++;
               }
+              if (emptyMsg) emptyMsg.style.display = visible === 0 ? 'block' : 'none';
             });
           }
         })();
@@ -261,27 +525,27 @@
           <div class="iahe-panel-body">
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ products['iahp-annual-medallion-membership'].url | default: '/products/iahp-annual-medallion-membership' }}">IAHP Annual Medallion Membership</a></h3>
+                <h3><a href="{{ iahp_medallion_url }}">IAHP Medallion Membership</a></h3>
                 <p>One-year Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="{{ products['iahp-annual-medallion-membership'].url | default: '/products/iahp-annual-medallion-membership' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ iahp_medallion_url }}">Details</a>
               </div>
-              <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Annual Medallion Membership">
+              <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Medallion Membership">
             </div>
 
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ products['iahp-auto-renew-annual-medallion-membership'].url | default: '/products/iahp-auto-renew-annual-medallion-membership' }}">IAHP Auto Renew Annual Medallion Membership</a></h3>
+                <h3><a href="{{ iahp_auto_url }}">IAHP Auto Renew Annual Medallion Membership</a></h3>
                 <p>One-year automatically-renewing Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="{{ products['iahp-auto-renew-annual-medallion-membership'].url | default: '/products/iahp-auto-renew-annual-medallion-membership' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ iahp_auto_url }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Auto Renew Annual Medallion Membership">
             </div>
 
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ products['iahp-four-year-medallion-membership'].url | default: '/products/iahp-four-year-medallion-membership' }}">IAHP Four-Year Medallion Membership</a></h3>
+                <h3><a href="{{ iahp_four_url }}">IAHP Four-Year Medallion Membership</a></h3>
                 <p>Four-year Medallion Membership in the International Association of Healthcare Practitioners (IAHP).</p>
-                <a class="iahe-details-btn" href="{{ products['iahp-four-year-medallion-membership'].url | default: '/products/iahp-four-year-medallion-membership' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ iahp_four_url }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-iahp-seal.jpg' | asset_url }}" alt="IAHP Four-Year Medallion Membership">
             </div>
@@ -301,7 +565,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;">
               <a href="{{ categories['craniosacral-therapy-introductory-programs'].url | default: collections['craniosacral-therapy-introductory-programs'].url | default: '/categories/craniosacral-therapy-introductory-programs' }}">CranioSacral Self-Help Seminars; ShareCare</a>
-              <a href="{{ categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: collections['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-scheduled-at-upledger-institute-international-classroom' }}">Upledger Institute International Palm Beach Gardens Classroom Programs</a>
+              <a href="{{ categories['seminars-at-upledger-institute-international'].url | default: categories['seminars-scheduled-at-upledger-institute-international-classroom'].url | default: '/categories/seminars-at-upledger-institute-international' }}">Upledger Institute International Palm Beach Gardens Classroom Programs</a>
               <a href="https://www.upledger.com/courses" target="_blank" rel="noopener">What is CranioSacral Therapy?</a>
               <a href="https://www.discovervm.com/" target="_blank" rel="noopener">What is Visceral Manipulation?</a>
               <a href="https://www.barralinstitute.com/course/nm" target="_blank" rel="noopener">What is Neural Manipulation?</a>
@@ -314,7 +578,7 @@
 
           <div style="border:1px solid #282954;border-radius:4px;padding:10px;background:#fff;text-align:center;">
             <img src="{{ 'iahe-patient-brochure.jpg' | asset_url }}" alt="Clinical Intensive Treatment Programs Brochure" style="width:100%;max-width:170px;height:auto;display:block;margin:0 auto 10px;">
-            <a class="iahe-btn-success" href="{{ categories['consumer-information-brochures'].url | default: collections['consumer-information-brochures'].url | default: '/categories/consumer-information-brochures' }}">View Details</a>
+            <a class="iahe-btn-success" href="https://698760.app.netsuite.com/core/media/media.nl?id=5489826&c=698760&h=5f34ad0e8b80812b324a&_xt=.pdf" target="_blank" rel="noopener">View Details</a>
           </div>
         </div>
 
@@ -323,78 +587,220 @@
           <div class="iahe-panel-body">
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-31'].url | default: '/pages/cancer-therapy-support-31' }}">CTSP January 11, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-31'].url | default: '/Patient-Info/Cancer-Therapy-Support_31' }}">CTSP January 11, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-31'].url | default: '/pages/cancer-therapy-support-31' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-31'].url | default: '/Patient-Info/Cancer-Therapy-Support_31' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-32'].url | default: '/pages/cancer-therapy-support-32' }}">CTSP February 8, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-32'].url | default: '/Patient-Info/Cancer-Therapy-Support_32' }}">CTSP February 8, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-32'].url | default: '/pages/cancer-therapy-support-32' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-32'].url | default: '/Patient-Info/Cancer-Therapy-Support_32' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-35'].url | default: '/pages/cancer-therapy-support-35' }}">CTSP March 8, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-35'].url | default: '/Patient-Info/Cancer-Therapy-Support-35' }}">CTSP March 8, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35'].url | default: '/pages/cancer-therapy-support-35' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35'].url | default: '/Patient-Info/Cancer-Therapy-Support-35' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-35-2'].url | default: '/pages/cancer-therapy-support-35-2' }}">CTSP April 12, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-35-2'].url | default: '/Patient-Info/Cancer-Therapy-Support-35_2' }}">CTSP April 12, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35-2'].url | default: '/pages/cancer-therapy-support-35-2' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-35-2'].url | default: '/Patient-Info/Cancer-Therapy-Support-35_2' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">CTP May 2-6, 2027 Selma, Indiana</a></h3>
+                <h3><a href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026' }}">CTP May 2-6, 2027 Selma, Indiana</a></h3>
                 <p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p>
-                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/pages/comprehensive-therapy-program-ctp-2026' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-ctp-2026'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-Prices-are-yet-to-be-confirmed-but-in-2026' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-ctp.jpg' | asset_url }}" alt="CTP May 2-6, 2027 Selma, Indiana">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-05-10-27-pb' }}">CTSP May 10, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB' }}">CTSP May 10, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-05-10-27-pb' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-05-10-27-pb'].url | default: '/Patient-Info/Cancer-Therapy-Support-CTSP-05.10.27-PB' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/pages/comprehensive-therapy-program-06-03-07-27-palm-beach' }}">CTP June 3-7, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach' }}">CTP June 3-7, 2027 Palm Beach, Florida</a></h3>
                 <p>The Comprehensive Therapy Program (CTP) is a client centered, hands-on holistic process, where the therapy is guided by the healing inner wisdom of the client.</p>
-                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/pages/comprehensive-therapy-program-06-03-07-27-palm-beach' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['comprehensive-therapy-program-06-03-07-27-palm-beach'].url | default: '/Patient-Info/Comprehensive-Therapy-Program-06.03-07.27-Palm-Beach' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-ctp.jpg' | asset_url }}" alt="CTP June 3-7, 2027 Palm Beach, Florida">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-06-14-27-pb' }}">CTSP June 14, 2027 Palm Beach, Florida</a></h3>
+                <h3><a href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB' }}">CTSP June 14, 2027 Palm Beach, Florida</a></h3>
                 <p>The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation</p>
-                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/pages/cancer-therapy-support-ctsp-06-14-27-pb' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['cancer-therapy-support-ctsp-06-14-27-pb'].url | default: '/Patient-Info/Cancer-Therapy-Support-CTSP-06.14.27-PB' }}">Details</a>
               </div>
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['datip-07-05-08-27-freep'].url | default: '/pages/datip-07-05-08-27-freep' }}">DATIP July 5-8, 2027 Freeport, Bahamas</a></h3>
+                <h3><a href="{{ pages['datip-07-05-08-27-freep'].url | default: '/Patient-Info/DATIP-07.05-08.27-FREEP' }}">DATIP July 5-8, 2027 Freeport, Bahamas</a></h3>
                 <p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p>
-                <a class="iahe-details-btn" href="{{ pages['datip-07-05-08-27-freep'].url | default: '/pages/datip-07-05-08-27-freep' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['datip-07-05-08-27-freep'].url | default: '/Patient-Info/DATIP-07.05-08.27-FREEP' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-datip.jpg' | asset_url }}" alt="DATIP July 5-8, 2027 Freeport, Bahamas">
             </div>
             <div class="iahe-item-row">
               <div style="flex:1;min-width:0;">
-                <h3><a href="{{ pages['datip-07-19-22-27-freep'].url | default: '/pages/datip-07-19-22-27-freep' }}">DATIP July 19-22, 2027 Freeport, Bahamas</a></h3>
+                <h3><a href="{{ pages['datip-07-19-22-27-freep'].url | default: '/Patient-Info/DATIP-07.19-22.27-FREEP' }}">DATIP July 19-22, 2027 Freeport, Bahamas</a></h3>
                 <p>This Comprehensive Therapy Program includes dolphins and their incredible ability to assist healing.</p>
-                <a class="iahe-details-btn" href="{{ pages['datip-07-19-22-27-freep'].url | default: '/pages/datip-07-19-22-27-freep' }}">Details</a>
+                <a class="iahe-details-btn" href="{{ pages['datip-07-19-22-27-freep'].url | default: '/Patient-Info/DATIP-07.19-22.27-FREEP' }}">Details</a>
               </div>
               <img class="iahe-item-thumb" src="{{ 'iahe-patient-datip.jpg' | asset_url }}" alt="DATIP July 19-22, 2027 Freeport, Bahamas">
             </div>
+          </div>
+        </div>
+
+      {% elsif is_patient_sub %}
+        <div class="iahe-panel" style="margin-bottom:20px;">
+          <div class="iahe-panel-header">{{ page.title | escape }}</div>
+          <div class="iahe-panel-body" style="font-size:14px;line-height:1.6;color:#212529;">
+            {% if page_title_l contains 'ctp' or page_title_l contains 'comprehensive' %}
+              <div style="float:right;margin:0 0 14px 18px;max-width:190px;border:1px solid #e2e6ea;padding:4px;border-radius:4px;background:#fff;">
+                <img src="{{ 'iahe-patient-ctp.jpg' | asset_url }}" alt="{{ page.title | escape }}" style="width:100%;height:auto;display:block;">
+              </div>
+            {% elsif page_title_l contains 'datip' %}
+              <div style="float:right;margin:0 0 14px 18px;max-width:190px;border:1px solid #e2e6ea;padding:4px;border-radius:4px;background:#fff;">
+                <img src="{{ 'iahe-patient-datip.jpg' | asset_url }}" alt="{{ page.title | escape }}" style="width:100%;height:auto;display:block;">
+              </div>
+            {% endif %}
+            {{ page.content }}
+            <div style="clear:both;margin-top:14px;padding-top:12px;border-top:1px solid #dee2e6;">
+              <a href="https://www.facebook.com/iahe01/" target="_blank" rel="nofollow noopener" class="iahe-btn-warning" style="padding:5px 12px;font-size:12.5px;">Follow us on Facebook</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Related items</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ still_point_url }}">Still Point Inducer&trade;</a></h3>
+                <p>HEALTH AND WELLNESS - Use this simple, yet effective, healthcare device inspired by Dr. John Upledger and created by John Matthew Upledger to create soothing Still Points like those you can achieve with CranioSacral Therapy. Includes downloadable soothing music performed by an accomplished CST practitioner to encourage deep relaxation.</p>
+                <a class="iahe-details-btn" href="{{ still_point_url }}">Details</a>
+              </div>
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ inner_physician_url }}">Your Inner Physician and You</a></h3>
+                <p>BOOK - This lively book describes the discovery and therapeutic value of the craniosacral system in easy, understandable terms healthcare professionals and laypeople alike can understand.</p>
+                <a class="iahe-details-btn" href="{{ inner_physician_url }}">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {% elsif is_core_paks %}
+        <div style="margin-bottom:18px;">
+          <a href="{{ breadcrumb_product_list_url }}" class="iahe-btn-warning">
+            <span>Begin your shopping experience</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4z"/></svg>
+          </a>
+        </div>
+
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Featured Products</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ adv_pak_url }}">Adv-Pak: CranioSacral Therapy</a></h3>
+                <p>This is a United States/Canada* seminar series package that offers you a substantial discount for the seminars. And the payment is set up on a convenient schedule of $100 per month, so it helps you to budget for your continuing education. The Adv-Pak series includes ADV1, ADV2 and CST Diplomate Certification (CST-D).</p>
+                <p><strong>Your Savings: $600!</strong><br><em>* This program is available for United States/Canada courses only, and excludes classes in Puerto Rico and in-house locations.</em></p>
+                <a class="iahe-details-btn" href="{{ adv_pak_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Adv-Pak: CranioSacral Therapy">
+            </div>
+
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ trak_pak_url }}">Trak-Pak: CranioSacral Therapy and Immune Response</a></h3>
+                <p>This is a United States/Canada* seminar series package that offers you a substantial discount for the seminars. And the payment is set up on a convenient schedule of $100 per month, so it helps you to budget for your continuing education. The Trak-Pak for the CranioSacral Therapy Immune Response series includes CSIR. CSIRAB, CSIREX CSIRPE and CSIRTH.</p>
+                <p><strong>Your Savings: $1300!</strong><br><em>*This program is available for United States/Canada courses only, and excludes classes in Puerto Rico and in-house locations.</em></p>
+                <a class="iahe-details-btn" href="{{ trak_pak_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Trak-Pak: CranioSacral Therapy and Immune Response">
+            </div>
+
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ core_cst_url }}">Core-Pak: CranioSacral Therapy</a></h3>
+                <p>This is a United States/Canada* seminar series package that offers you a substantial discount for the seminars. And the payment is set up on a convenient schedule of $100 per month, so it helps you to budget for your continuing education. The CranioSacral Therapy Core-Pak series includes CS1, CS2, SER1, SER2, Self-Care Online Videos and CST-T Certification (CST-T).</p>
+                <p><strong>Your Savings: $1430!</strong><br><em>*This program is available for United States/Canada courses only, and excludes classes in Puerto Rico and in-house locations.</em></p>
+                <a class="iahe-details-btn" href="{{ core_cst_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Core-Pak: CranioSacral Therapy">
+            </div>
+
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ core_nm_url }}">Core-Pak: Neural Manipulation</a></h3>
+                <p>This is a United States/Canada* seminar series package that offers you a substantial discount for the seminars. And the payment is set up on a convenient schedule of $100 per month, so it helps you to budget for your continuing education. The Neural Manipulation Core-Pak series includes NM1, NM2, NM3, NM4 and NM Certification.</p>
+                <p><strong>Your Savings: $1080!</strong><br><em>*This program is available for United States/Canada courses only, and excludes classes in Puerto Rico and in-house locations.</em></p>
+                <a class="iahe-details-btn" href="{{ core_nm_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Core-Pak: Neural Manipulation">
+            </div>
+
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ core_vm_url }}">Core-Pak: Visceral Manipulation</a></h3>
+                <p>This is a United States/Canada* seminar series package that offers you a substantial discount for the seminars. And the payment is set up on a convenient schedule of $100 per month, so it helps you to budget for your continuing education. The Visceral Manipulation Core-Pak series includes VM1, VM2, VM3, VM4, VM5, VM1-4 Virtual Component Videos and VM Certification (CVTP).</p>
+                <p><strong>Your Savings: $1975!</strong><br><em>*This program is available for United States/Canada courses only, and excludes classes in Puerto Rico and in-house locations.</em></p>
+                <a class="iahe-details-btn" href="{{ core_vm_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Core-Pak: Visceral Manipulation">
+            </div>
+
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ pages['core-pak-zero-balancing'].url | default: '/page/core-pak-zero-balancing' }}">Core-Pak: Zero Balancing</a></h3>
+                <p>The Core-Pak Program has transitioned to a new program, Zero Balancing Certification Bundle. This program is available for new students interested in a Core-Pak type program as of August 19, 2025. To learn more, contact ZBHA directly at <a href="mailto:zbha@zerobalancing.com">zbha@zerobalancing.com</a>, 410-381-8956 or online at <a href="https://www.zerobalancing.com/content.asp?contentid=171" target="_blank" rel="noopener">https://www.zerobalancing.com/content.asp?contentid=171</a>.</p>
+                <p>If you have previously purchased the ZB Core-Pak, and wish to schedule a class, please contact ZBHA at <a href="mailto:zbha@zerobalancing.com">zbha@zerobalancing.com</a> or 410-381-8956.</p>
+                <a class="iahe-details-btn" href="{{ pages['core-pak-zero-balancing'].url | default: '/page/core-pak-zero-balancing' }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-zerobalancing-logo.jpg' | asset_url }}" alt="Core-Pak: Zero Balancing">
+            </div>
+          </div>
+        </div>
+
+      {% elsif is_viewing_videos %}
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Viewing Online Videos</div>
+          <div class="iahe-panel-body" style="font-size:14px;line-height:1.65;color:#212529;">
+            <p style="font-size:16px;color:#3d4147;margin:0 0 12px;">
+              Thank you for your purchase of an online video program. See new access instructions below.
+            </p>
+            <p style="margin:0 0 14px;">
+              <a href="{{ categories['online_videos'].url | default: categories['online-videos'].url | default: '/categories/online_videos' }}">If you have not already done so, click here to purchase any of our Online Video Programs.</a>
+            </p>
+            <h3 style="font-size:18px;font-weight:600;color:#282954;margin:16px 0 8px;">New Online Video Access</h3>
+            <p style="margin:0 0 12px;">
+              To improve the quality and performance of our online videos, we have changed our video viewing platform. The new platform not only offers better quality, but it also offers a much easier process to access your videos. We apologize for any inconvenience this may cause you during our transition to the new platform.
+            </p>
+            <p style="margin:0 0 12px;">
+              To view your previously purchased videos, visit <a href="http://iahe.vids.io/" target="_blank" rel="noopener">iahe.vids.io</a> and use your NEW login credentials. If you have not received your NEW login credentials for the new viewing platform, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>. If you have already received your new login credentials, but do not see your previously purchased videos on the new platform, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>.
+            </p>
+            <p style="margin:0 0 12px;">
+              <a href="{{ categories['online_videos'].url | default: categories['online-videos'].url | default: '/categories/online_videos' }}">To purchase new online videos, click here.</a>
+            </p>
+            <p style="margin:0 0 12px;">
+              After you purchase an online video program, you will be granted access to our viewing platform once your purchase is approved. The approval process is necessary to verify if you possess the necessary pre-requisites for the video you purchase. The approval process will be completed within one business day after your purchase. Upon approval, access to your purchased video program will be granted and we will email you the instructions and your login credentials, unless you already have access from a previous purchase. If you have already accessed our viewing platform, your approved video purchase will automatically be added to your account and be ready for viewing within one business day after your purchase.
+            </p>
+            <p style="margin:0;">
+              For questions or assistance, please contact Debbie Silverman at <a href="mailto:debbie.silverman@iahe.com">debbie.silverman@iahe.com</a>. Thank you for your purchase of our online video programs and for your patience during this transition.
+            </p>
           </div>
         </div>
 
@@ -421,7 +827,7 @@
             <div class="iahe-card-grid-2">
               <div class="iahe-subcard">
                 <div>
-                  <h3><a href="{{ pages['distributors-healthcare'].url | default: '/pages/distributors-healthcare' }}">Healthcare Professionals</a></h3>
+                  <h3><a href="{{ categories['healthcare-professionals'].url | default: pages['distributors-healthcare'].url | default: '/Distributors/Healthcare-Professionals' }}">Healthcare Professionals</a></h3>
                   <p style="font-size:13px;color:#333;margin:0;">Products for Healthcare Professionals</p>
                 </div>
                 <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-pro.jpg' | asset_url }}" alt="Healthcare Professionals">
@@ -429,10 +835,122 @@
 
               <div class="iahe-subcard">
                 <div>
-                  <h3><a href="{{ pages['distributors-public'].url | default: '/pages/distributors-public' }}">General Public</a></h3>
+                  <h3><a href="{{ categories['general-public'].url | default: pages['distributors-public'].url | default: '/Distributors/General-Public' }}">General Public</a></h3>
                   <p style="font-size:13px;color:#333;margin:0;">Products for the General Public</p>
                 </div>
                 <img class="iahe-subcard-thumb" src="{{ 'iahe-dist-public.jpg' | asset_url }}" alt="General Public">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {% elsif is_distributors_hp %}
+        <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 8px;">Products for Healthcare Professionals</h2>
+        <p style="font-size:14px;color:#212529;margin:0 0 16px;line-height:1.55;">
+          We offer an extensive line of products designed to assist healthcare professionals in maximizing their knowledge of manual therapies, as well as assisting with client education. All retail prices are our Minimum Advertised Prices (MAPs).
+        </p>
+
+        <div class="iahe-panel" style="margin-bottom:18px;">
+          <div class="iahe-panel-header">Healthcare Professionals</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-card-grid-2">
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['products-hp'].url | default: '/Distributors/products-hp' }}">Products</a></h3></div>
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['books-hp'].url | default: '/Distributors/books-hp' }}">Books</a></h3></div>
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['charts-and-posters-hp'].url | default: '/Distributors/charts-and-posters-hp' }}">Charts and Posters</a></h3></div>
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['homestudy-programs-and-dvds-hp'].url | default: '/Distributors/homestudy-programs-and-dvds-hp' }}">Homestudy Programs and DVDs</a></h3></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Products for Healthcare Professionals</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ vct_pg_url }}">Pocket Guide - Visceral Connective Tissue Support System</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide Book emphasizes specific details to give a clear understanding of the organ attachments and the potential for functional change.</p>
+                <a class="iahe-details-btn" href="{{ vct_pg_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-product-04-pg-vct.jpg' | asset_url }}" alt="Pocket Guide - Visceral Connective Tissue Support System">
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ cs_wall_url }}">CranioSacral System Wall Chart</a></h3>
+                <p>WALL CHART - This beautiful wall-sized poster allows you to see the entire craniosacral system in vivid detail.</p>
+                <a class="iahe-details-btn" href="{{ cs_wall_url }}">Details</a>
+              </div>
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ still_point_url }}">Still Point Inducer&trade;</a></h3>
+                <p>HEALTH AND WELLNESS - Use this simple, yet effective, healthcare device inspired by Dr. John Upledger and created by John Matthew Upledger to create soothing Still Points like those you can achieve with CranioSacral Therapy.</p>
+                <a class="iahe-details-btn" href="{{ still_point_url }}">Details</a>
+              </div>
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ vmot_pg_url }}">Pocket Guide - Visceral Manipulation Motility Testing</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the motility patterns of healthy organs.</p>
+                <a class="iahe-details-btn" href="{{ vmot_pg_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-product-09-pg-vmot.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Motility Testing">
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ vmob_pg_url }}">Pocket Guide - Visceral Manipulation Mobility Testing</a></h3>
+                <p>POCKET GUIDE - This Pocket Guide is a 'must have' for the Visceral Manipulation Therapist. It is a comprehensive collection of anatomical drawings depicting the mobility patterns of healthy organs.</p>
+                <a class="iahe-details-btn" href="{{ vmob_pg_url }}">Details</a>
+              </div>
+              <img class="iahe-item-thumb" src="{{ 'iahe-product-10-pg-vmob.jpg' | asset_url }}" alt="Pocket Guide - Visceral Manipulation Mobility Testing">
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ tmj_pg_url }}">Pocket Guide - TMJ Evaluation and Treatment Plan</a></h3>
+                <p>POCKET GUIDE - This pocket guide is a comprehensive collection of anatomical drawings that illustrates the anatomy and physiology of temporomandibular joint syndrome (TMJ), and details causes of TMJ dysfunctions and the efficacy of various treatment modalities.</p>
+                <a class="iahe-details-btn" href="{{ tmj_pg_url }}">Details</a>
+              </div>
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ cs_trifold_url }}">CranioSacral System Trifold Reference Chart</a></h3>
+                <p>TRIFOLD REFERENCE CHART - This beautiful trifold reference chart allows you to see the entire craniosacral system in vivid detail.</p>
+                <a class="iahe-details-btn" href="{{ cs_trifold_url }}">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {% elsif is_distributors_gp %}
+        <h2 style="font-size:26px;font-weight:500;color:#282954;margin:0 0 8px;">Products for the General Public</h2>
+        <p style="font-size:14px;color:#212529;margin:0 0 16px;line-height:1.55;">
+          We offer a line of varied products designed to assist the lay person in enhancing his/her health and well-being. All retail prices are our Minimum Advertised Prices (MAPs).
+        </p>
+
+        <div class="iahe-panel" style="margin-bottom:18px;">
+          <div class="iahe-panel-header">General Public</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-card-grid-2">
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['products-gp'].url | default: '/Distributors/products-gp' }}">Products</a></h3></div>
+              <div class="iahe-subcard-col"><h3><a href="{{ categories['books-gp'].url | default: '/Distributors/books-gp' }}">Books</a></h3></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Products for the General Public</div>
+          <div class="iahe-panel-body">
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ still_point_url }}">Still Point Inducer&trade;</a></h3>
+                <p>HEALTH AND WELLNESS - Use this simple, yet effective, healthcare device inspired by Dr. John Upledger and created by John Matthew Upledger to create soothing Still Points like those you can achieve with CranioSacral Therapy. Includes downloadable soothing music performed by an accomplished CST practitioner to encourage deep relaxation.</p>
+                <a class="iahe-details-btn" href="{{ still_point_url }}">Details</a>
+              </div>
+            </div>
+            <div class="iahe-item-row">
+              <div style="flex:1;min-width:0;">
+                <h3><a href="{{ answer_pain_url }}">An Answer to Your Pain</a></h3>
+                <p>BOOK - CranioSacral Therapy (CST) is a gentle, hands-on method of evaluating and enhancing the functioning of a physiological body system called the craniosacral system &mdash; comprised of the membranes and cerebrospinal fluid that surround and protect the brain and spinal cord.</p>
+                <a class="iahe-details-btn" href="{{ answer_pain_url }}">Details</a>
               </div>
             </div>
           </div>

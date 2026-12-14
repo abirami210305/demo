@@ -31,7 +31,7 @@
 {% assign patient_info_url = patient_info_url | strip %}
 
 {% capture distributors_url %}
-  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/pages/distributors' %}
+  {% render 'iahe-resolve-url', target: 'distributors', menubarlist: menubarlist, fallbackUrl: '/page/distributors' %}
 {% endcapture %}
 {% assign distributors_url = distributors_url | strip %}
 
@@ -249,13 +249,24 @@
         <span aria-hidden="true">&#9662;</span>
       </button>
       <div class="iahe-nav-dropdown iahe-account-dropdown" data-zc-theme-menu-dropdown>
-        {% if store.customer_portal.enabled == false or store.customer_portal.signup_enabled != false %}
-          <a href="/signup">Register</a>
+        <div data-zc-theme-before-sign-in data-zc-no-flex="1">
+          {% if store.customer_portal.enabled == false or store.customer_portal.signup_enabled != false %}
+            <a href="/signup">Register</a>
+          {% endif %}
+          <a href="/signin">Log In</a>
+        </div>
+        {% if store.customer_portal.enabled %}
+          <div data-zc-theme-after-sign-in data-zc-no-flex="1" class="hidden">
+            <a href="/account/profile">My Account</a>
+            <a href="/account/orders">My Orders</a>
+            <a data-zc-theme-signout-url href="/signin">Sign Out</a>
+          </div>
         {% endif %}
-        <a href="/signin">Log In</a>
         <a href="/cart">Shopping Cart</a>
         <a href="/checkout">Checkout</a>
-        <a href="/account/profile">My Account</a>
+        {% unless store.customer_portal.enabled %}
+          <a href="/account/profile">My Account</a>
+        {% endunless %}
       </div>
     </div>
   {% endif %}

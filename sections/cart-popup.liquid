@@ -33,8 +33,8 @@
       <p data-zc-cart-message class="text-xs text-green-700 m-0"></p>
     </div>
     <div class="flex gap-2">
-      <a href="/cart" class="iahe-cart-btn flex-1 text-center" style="margin-top:0;padding:7px 10px;">{{ "add_to_cart.view_cart" | t }}</a>
-      <a href="{{ storefrontHomeUrl }}/checkout" class="iahe-details-btn flex-1 text-center" style="margin-top:0;padding:7px 10px;">Checkout</a>
+      <a href="/cart" class="iahe-cart-btn flex-1 text-center" style="margin-top:0;padding:7px 10px;">{{ "add_to_cart.view_cart" | t | default: "View Cart" }}</a>
+      <a href="{{ storefrontHomeUrl | default: '' }}/checkout" class="iahe-details-btn flex-1 text-center" style="margin-top:0;padding:7px 10px;">Checkout</a>
     </div>
   </div>
 </div>

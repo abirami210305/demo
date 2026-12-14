@@ -42,11 +42,22 @@
 
 <div class="iahe-utility-bar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px max(18px,calc((100% - 1220px)/2));background:#282954;border-bottom:1px solid #1d1e40;color:#ffffff;font:12px Arial,Helvetica,sans-serif;">
   <span>Experiencing issues? <a href="tel:+18003119204" style="color:#ffffff;text-decoration:underline;">1.800.311.9204</a> or <a href="tel:+15616224334" style="color:#ffffff;text-decoration:underline;">1.561.622.4334</a> ext 2 &nbsp; <a href="mailto:iahe@iahe.com" style="color:#ffffff;text-decoration:underline;">iahe@iahe.com</a></span>
-  <span>
-    {% if store.customer_portal.enabled == false or store.customer_portal.signup_enabled != false %}
-      <a href="/signup" style="color:#ffffff;text-decoration:underline;">Register</a> &nbsp;|&nbsp;
+  <span class="flex items-center gap-2">
+    <span data-zc-theme-before-sign-in class="flex items-center gap-2">
+      {% if store.customer_portal.enabled == false or store.customer_portal.signup_enabled != false %}
+        <a href="/signup" style="color:#ffffff;text-decoration:underline;">Register</a> &nbsp;|&nbsp;
+      {% endif %}
+      <a href="/signin" style="color:#ffffff;text-decoration:underline;">Log In</a>
+    </span>
+    {% if store.customer_portal.enabled %}
+      <span data-zc-theme-after-sign-in class="hidden items-center gap-2">
+        <span>{{ 'accounts.common.greeting' | t | default: 'Hello' }} <strong data-zc-theme-user-greeting></strong></span>
+        &nbsp;|&nbsp;
+        <a href="/account/profile" style="color:#ffffff;text-decoration:underline;">My Account</a>
+        &nbsp;|&nbsp;
+        <a data-zc-theme-signout-url href="/signin" style="color:#ffffff;text-decoration:underline;">Sign Out</a>
+      </span>
     {% endif %}
-    <a href="/signin" style="color:#ffffff;text-decoration:underline;">Log In</a>
   </span>
 </div>
 <style>
@@ -133,13 +144,23 @@
                     </a>
                 {% endif %}
 
+                {% liquid
+                  assign header_cart_units = 0
+                  for ci in cart.items
+                    assign ci_qty = ci.quantity | default: 1 | plus: 0
+                    assign header_cart_units = header_cart_units | plus: ci_qty
+                  endfor
+                  if header_cart_units == 0 and cart.item_count > 0
+                    assign header_cart_units = cart.item_count
+                  endif
+                %}
                 <a href="/cart" class="relative flex items-center text-[#282954] hover:text-[#17365d] transition-colors p-1" aria-label="{{ 'cart.my_cart' | t | default: 'Cart' }}">
                     {% render "icon-cart" %}
                     <span data-zc-cart-count
                         role="status"
                         aria-live="polite"
                         aria-label="Cart items count"
-                        class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6]{% if cart.item_count <= 0 %} hidden{% endif %}">{{ cart.item_count | default: 0 }}</span>
+                        class="btn-primary-color absolute text-center text-[10px] p-[5px] -top-[8px] left-[9px] -right-[8px] rounded-full leading-[0.6]{% if header_cart_units <= 0 %} hidden{% endif %}">{{ header_cart_units | default: 0 }}</span>
                 </a>
 
                 <div class="hidden lg:block">
@@ -200,7 +221,7 @@
             "type": "select",
             "id": "navigation_source",
             "label": "Header Navigation Source",
-            "default": { "display_name": "Zoho Online Store Menu (All Items)", "value": "zoho_menu" },
+            "default": { "display_name": "Original shop.iahe.com Navigation", "value": "iahe_original" },
             "options": [
                 {
                     "label": "Original shop.iahe.com Navigation",

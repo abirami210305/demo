@@ -30,17 +30,17 @@
 	    }
 
 	    disconnectedCallback() {
-	      this.querySelector('[name="plus"]').removeEventListener('click', this.onPlusButtonClick);
-	      this.querySelector('[name="minus"]').removeEventListener('click', this.onMinusButtonClick);
-	      this.input.removeEventListener('change', this.onManualChange);
-	      this.input.removeEventListener('blur', this.onInputBlur);
+	      this.querySelector('[name="plus"]')?.removeEventListener('click', this.onPlusButtonClick);
+	      this.querySelector('[name="minus"]')?.removeEventListener('click', this.onMinusButtonClick);
+	      this.input?.removeEventListener('change', this.onManualChange);
+	      this.input?.removeEventListener('blur', this.onInputBlur);
 	    }
 
 	    isValidValue = (value) => {
 	      const inputValue = Number(value);
 	      if( inputValue > this.MAXIMUM || inputValue < this.MINIMUM || isNaN(inputValue)){
 	        this.errorMsg = this.closest('[data-zc-cart-item], [data-zc-quote-item]')?.querySelector('[data-zc-theme-qty-error-msg]') || document.querySelector('[data-zc-theme-qty-error-msg]');
-	        this.errorMsg.classList.remove('hidden');
+	        this.errorMsg?.classList.remove('hidden');
 	        return false;
 	      }
 	      this.errorMsg?.classList.add('hidden');
@@ -63,6 +63,7 @@
 	    }));
 
 	    this.previousValue = newValue;
+	    this.setAttribute('data-zc-previous-quantity', String(newValue));
 	    this.render();
 	  }
 
@@ -83,6 +84,7 @@
 	      }));
 
 	      this.previousValue = newValue;
+	      this.setAttribute('data-zc-previous-quantity', String(newValue));
 	      this.render();
 	    }
 	  }
@@ -118,6 +120,7 @@
 	      }
 
 	      this.previousValue = newValue;
+	      this.setAttribute('data-zc-previous-quantity', String(newValue));
 	      this.render();
 	    }
 

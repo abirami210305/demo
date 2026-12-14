@@ -1,5 +1,6 @@
 {% comment %}
   Robust IAHE URL Resolver for Zoho Commerce & LiquidJS
+  Aligns live Zoho sitemap handles (/page/*, /categories/*, /collections/*) with legacy IAHE handles.
   Params:
     - target: string (e.g., 'workshops', 'seminar-locator', 'all-products', 'iahp', 'patient-info', 'distributors', 'core-paks', etc.)
     - menubarlist: menu.menu_items
@@ -36,7 +37,11 @@
     if customCategory.url != blank and customCategory.url != '#'
       assign resolved = customCategory.url
     elsif customCategory.handle != blank
-      assign resolved = '/categories/' | append: customCategory.handle
+      if categories[customCategory.handle].url != blank and categories[customCategory.handle].url != '#'
+        assign resolved = categories[customCategory.handle].url
+      else
+        assign resolved = '/categories/' | append: customCategory.handle
+      endif
     endif
   endif
 
@@ -157,19 +162,23 @@
         assign resolved = pages['workshops'].url
       endif
     elsif target_lower == 'all-products' or target_lower == 'product-list'
-      if categories['all-products'].url != blank and categories['all-products'].url != '#'
-        assign resolved = categories['all-products'].url
-      elsif collections['all-products'].url != blank and collections['all-products'].url != '#'
+      if collections['all-products'].url != blank and collections['all-products'].url != '#'
         assign resolved = collections['all-products'].url
+      elsif categories['all-products'].url != blank and categories['all-products'].url != '#'
+        assign resolved = categories['all-products'].url
+      elsif categories['products'].url != blank and categories['products'].url != '#'
+        assign resolved = categories['products'].url
       endif
     elsif target_lower == 'seminar-locator' or target_lower == 'locator'
       if pages['seminar-locator'].url != blank and pages['seminar-locator'].url != '#'
         assign resolved = pages['seminar-locator'].url
       endif
-    elsif target_lower == 'iahp' or target_lower == 'patient-info' or target_lower == 'distributors' or target_lower == 'core-paks' or target_lower == 'core-pak'
+    elsif target_lower == 'iahp' or target_lower == 'patient-info' or target_lower == 'distributors' or target_lower == 'core-paks' or target_lower == 'core-pak' or target_lower == 'viewing-online-videos' or target_lower == 'viewing-online-videos-only'
       assign p_key = target_lower
       if target_lower == 'core-pak'
         assign p_key = 'core-paks'
+      elsif target_lower == 'viewing-online-videos-only'
+        assign p_key = 'viewing-online-videos'
       endif
       if pages[p_key].url != blank and pages[p_key].url != '#'
         assign resolved = pages[p_key].url
@@ -178,6 +187,32 @@
       elsif collections[p_key].url != blank and collections[p_key].url != '#'
         assign resolved = collections[p_key].url
       endif
+    elsif target_lower == 'online-videos' or target_lower == 'online_videos'
+      assign resolved = categories['online_videos'].url | default: categories['online-videos'].url | default: collections['online_videos'].url
+    elsif target_lower == 'anatomical-models' or target_lower == 'anatomical_models'
+      assign resolved = categories['anatomical_models'].url | default: categories['anatomical-models'].url | default: collections['anatomical_models'].url
+    elsif target_lower == 'charts-and-posters' or target_lower == 'charts'
+      assign resolved = categories['charts'].url | default: categories['charts-and-posters'].url | default: collections['charts'].url
+    elsif target_lower == 'starter-packages-and-kits' or target_lower == 'starter-kits-and-package-sets'
+      assign resolved = categories['starter-kits-and-package-sets'].url | default: categories['starter-packages-and-kits'].url | default: collections['starter-kits-and-package-sets'].url
+    elsif target_lower == 'lymph-balancing-products' or target_lower == 'fascia-and-lymph-products'
+      assign resolved = categories['fascia-and-lymph-products'].url | default: categories['lymph-balancing-products'].url | default: collections['fascia-and-lymph-products'].url
+    elsif target_lower == 'barral-institute' or target_lower == 'barral-visceral-and-neural-manipulation-new-manual-articular-approach-brain'
+      assign resolved = categories['barral-visceral-and-neural-manipulation-new-manual-articular-approach-brain'].url | default: categories['barral-institute'].url
+    elsif target_lower == 'upledger-cst-courses' or target_lower == 'upledger-craniosacral-therapy'
+      assign resolved = categories['upledger-craniosacral-therapy'].url | default: categories['upledger-cst-courses'].url
+    elsif target_lower == 'seminars-scheduled-at-upledger-institute-international-classroom' or target_lower == 'seminars-at-upledger-institute-international'
+      assign resolved = categories['seminars-at-upledger-institute-international'].url | default: categories['seminars-scheduled-at-upledger-institute-international-classroom'].url
+    elsif target_lower == 'healing-from-the-core-workshops' or target_lower == 'healing-from-the-core'
+      assign resolved = categories['healing-from-the-core'].url | default: categories['healing-from-the-core-workshops'].url
+    elsif target_lower == 'fascial-integration-workshops-schonfeld' or target_lower == 'fascial-integration'
+      assign resolved = categories['fascial-integration'].url | default: categories['fascial-integration-workshops-schonfeld'].url
+    elsif target_lower == 'zero-balancing-workshops-smith' or target_lower == 'zero-balancing'
+      assign resolved = categories['zero-balancing'].url | default: categories['zero-balancing-workshops-smith'].url
+    elsif target_lower == 'distributors-healthcare' or target_lower == 'healthcare-professionals'
+      assign resolved = categories['healthcare-professionals'].url | default: pages['distributors-healthcare'].url | default: '/categories/healthcare-professionals'
+    elsif target_lower == 'distributors-public' or target_lower == 'general-public'
+      assign resolved = categories['general-public'].url | default: pages['distributors-public'].url | default: '/categories/general-public'
     else
       if categories[target_lower].url != blank and categories[target_lower].url != '#'
         assign resolved = categories[target_lower].url
@@ -189,7 +224,7 @@
     endif
   endif
 
-  if resolved == '' or resolved == '#' or resolved == 'javascript:void(0)' or resolved == 'javascript:;'
+  if resolved == '' or resolved == '#' or resolved == 'javascript:void(0)' or resolved == 'javascript:;' or resolved == null
     if fallbackUrl != blank
       assign resolved = fallbackUrl
     elsif target_lower == 'workshops' or target_lower == 'workshops-list' or target_lower == 'workshop-list' or target_lower == 'all workshops'
@@ -203,9 +238,33 @@
     elsif target_lower == 'patient-info'
       assign resolved = '/page/patient-info'
     elsif target_lower == 'distributors'
-      assign resolved = '/pages/distributors'
+      assign resolved = '/page/distributors'
     elsif target_lower == 'core-paks' or target_lower == 'core-pak'
-      assign resolved = '/pages/core-paks'
+      assign resolved = '/page/core-paks'
+    elsif target_lower == 'viewing-online-videos' or target_lower == 'viewing-online-videos-only'
+      assign resolved = '/page/viewing-online-videos'
+    elsif target_lower == 'online-videos' or target_lower == 'online_videos'
+      assign resolved = '/categories/online_videos'
+    elsif target_lower == 'anatomical-models' or target_lower == 'anatomical_models'
+      assign resolved = '/categories/anatomical_models'
+    elsif target_lower == 'charts-and-posters' or target_lower == 'charts'
+      assign resolved = '/categories/charts'
+    elsif target_lower == 'starter-packages-and-kits' or target_lower == 'starter-kits-and-package-sets'
+      assign resolved = '/categories/starter-kits-and-package-sets'
+    elsif target_lower == 'lymph-balancing-products' or target_lower == 'fascia-and-lymph-products'
+      assign resolved = '/categories/fascia-and-lymph-products'
+    elsif target_lower == 'barral-institute'
+      assign resolved = '/categories/barral-visceral-and-neural-manipulation-new-manual-articular-approach-brain'
+    elsif target_lower == 'upledger-cst-courses'
+      assign resolved = '/categories/upledger-craniosacral-therapy'
+    elsif target_lower == 'seminars-scheduled-at-upledger-institute-international-classroom'
+      assign resolved = '/categories/seminars-at-upledger-institute-international'
+    elsif target_lower == 'healing-from-the-core-workshops'
+      assign resolved = '/categories/healing-from-the-core'
+    elsif target_lower == 'fascial-integration-workshops-schonfeld'
+      assign resolved = '/categories/fascial-integration'
+    elsif target_lower == 'zero-balancing-workshops-smith'
+      assign resolved = '/categories/zero-balancing'
     elsif target_lower != ''
       assign resolved = '/categories/' | append: target_lower
     else

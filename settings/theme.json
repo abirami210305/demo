@@ -15,12 +15,12 @@
       "secondary_btn_text_hover_color": "#FFFFFF",
       "border_color": "#D5DBE2",
       "primary_font_family": {
-        "value": "Cormorant Garamond",
-        "display_name": "Cormorant Garamond"
+        "value": "Arial, Helvetica, sans-serif",
+        "display_name": "Arial"
       },
       "secondary_font_family": {
-        "value": "Montserrat",
-        "display_name": "Montserrat"
+        "value": "Arial, Helvetica, sans-serif",
+        "display_name": "Arial"
       },
       "heading_text_color": "#1F3864",
       "body_text_color": "#2B3B6B",

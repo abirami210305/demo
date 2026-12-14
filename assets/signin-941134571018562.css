@@ -566,7 +566,7 @@ body {
     border-style: none;
     letter-spacing: 3.85px;
     line-height: 24px;
-    background-color: #854d0e;
+    background-color: #323369;
     color: #ffffff;
     border-color: transparent;
     padding: 16px;
@@ -669,7 +669,7 @@ body {
 .user-signup-form-container .signupotpcontainer .resendotp,
 .signin_container .signupotpcontainer .resendotp,
 .recovery_container .signupotpcontainer .resendotp {
-    color: #854d0e;
+    color: #323369;
     cursor: pointer;
     margin-block-start: 20px;
     display: block;
@@ -819,7 +819,7 @@ input:focus {
     font-size: 16px;
     line-height: 24px;
     font-weight: 500;
-    color: #854d0e;
+    color: #323369;
     text-decoration-line: underline;
     text-decoration-style: solid;
     text-decoration-skip-ink: auto;
@@ -991,8 +991,8 @@ input:focus {
 }
 
 .checkbox_check:checked~.checkbox {
-    background-color: #854d0e;
-    border-color: #854d0e;
+    background-color: #323369;
+    border-color: #323369;
 }
 
 .checkbox_div {
@@ -1116,7 +1116,7 @@ input:focus {
 }
 
 .green {
-    background-color: #854d0e;
+    background-color: #323369;
     color: #ffffff;
 }
 
@@ -1134,7 +1134,7 @@ input:focus {
     width: 20px;
     display: inline-block;
     border: 3px solid #ffffff;
-    border-block-start: 3px solid #854d0e;
+    border-block-start: 3px solid #323369;
     border-radius: 50%;
     animation: spin .5s linear infinite;
 }
@@ -1307,14 +1307,14 @@ input:focus {
 
 .fielderror a {
     text-decoration: none;
-    color: #854d0e;
+    color: #323369;
 }
 
 .bluetext,
 #recovery_user_info .change_user,
 .user_info .change_user,
 .otpmobile .change {
-    color: #854d0e;
+    color: #323369;
     cursor: pointer;
 }
 
@@ -1540,7 +1540,7 @@ input:focus {
     display: inline-block;
     float: left;
     float: inline-start;
-    color: #854d0e;
+    color: #323369;
     cursor: pointer;
 }
 
@@ -1589,7 +1589,7 @@ input:focus {
     display: inline-block;
     height: 20px;
     width: 20px;
-    background-color: #854d0e;
+    background-color: #323369;
     border-radius: 50%;
     background-size: 60px;
     margin: 15px;
@@ -1761,7 +1761,7 @@ input:focus {
 }
 
 .bottom_option {
-    color: #854d0e;
+    color: #323369;
     cursor: pointer;
     width: max-content;
     font-size: 16px;
@@ -1810,7 +1810,7 @@ input:focus {
     height: 30px;
     float: left;
     float: inline-start;
-    color: #854d0e;
+    color: #323369;
     display: inline-block;
     cursor: pointer;
 }
@@ -1874,7 +1874,7 @@ input:focus {
 }
 
 .theme-forgotpassword-back a {
-    color: #854d0e;
+    color: #323369;
 }
 
 .form-field-datetime-formula {
@@ -2029,7 +2029,7 @@ input:focus {
     cursor: pointer;
     display: flex;
     justify-content: center;
-    background-color: #854d0e;
+    background-color: #323369;
     color: #ffffff;
     margin-inline-start: auto;
     margin-inline-end: auto;

@@ -22,6 +22,7 @@ const PORT = 3000;
 const HOST = '0.0.0.0';
 const upload = multer();
 
+app.set('trust proxy', 1);
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -218,11 +219,35 @@ engine.registerTag('render_blocks', {
 // In-memory session carts
 const sessionCarts = new Map();
 
+function isHttpsRequest(req) {
+  const proto = String(req.get('x-forwarded-proto') || req.protocol || '').toLowerCase();
+  return Boolean(req.secure || proto.includes('https'));
+}
+
 function getSessionId(req, res) {
   let sid = req.cookies?.zc_sid;
   if (!sid) {
     sid = crypto.randomUUID();
-    res.cookie('zc_sid', sid, { httpOnly: true, sameSite: 'lax' });
+    const isHttps = isHttpsRequest(req);
+    const cookieOpts = {
+      httpOnly: true,
+      path: '/',
+      sameSite: isHttps ? 'none' : 'lax',
+      secure: isHttps,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    };
+    res.cookie('zc_sid', sid, cookieOpts);
+    if (isHttps) {
+      const existingSetCookie = res.getHeader('Set-Cookie');
+      if (Array.isArray(existingSetCookie)) {
+        res.setHeader(
+          'Set-Cookie',
+          existingSetCookie.map((c) => (c.startsWith('zc_sid=') && !/;\s*Partitioned\b/i.test(c) ? `${c}; Partitioned` : c))
+        );
+      } else if (typeof existingSetCookie === 'string' && existingSetCookie.startsWith('zc_sid=') && !/;\s*Partitioned\b/i.test(existingSetCookie)) {
+        res.setHeader('Set-Cookie', `${existingSetCookie}; Partitioned`);
+      }
+    }
   }
   return sid;
 }
@@ -286,16 +311,20 @@ const LEGACY_PRODUCT_ALIASES = {
   'synoviolymphatic-system-of-the-extremities-manual-therapy-perspective': 'synoviolymphatic-system-of-the-extremities',
   'manual-approach-to-the-brain-volume-1': 'manual-therapy-approach-to-the-brain-volume-1',
   'manual-approach-to-the-brain-volume-2': 'manual-therapy-approach-to-the-brain-volume-2',
+  'visceral-manipulation-mobility-testing-pocket-guide_2': 'visceral-manipulation-mobility-testing-pocket-guide',
+  'temporomandibular-joint-evaluation-and-treatment-plan-pocket-guide': 'tmj-evaluation-and-treatment-plan-pocket-guide',
+  'an-answer-to-your-pain-craniosacral-therapy': 'an-answer-to-your-pain',
 };
 
 function findProductByHandleOrId(handleOrId, allowFallback = true) {
   const norm = String(handleOrId || '').trim().toLowerCase();
   const mapped = LEGACY_PRODUCT_ALIASES[norm] || norm;
-  const dottedToHyphen = mapped.replace(/\./g, '-');
+  const dottedToHyphen = mapped.replace(/\./g, '-').replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
   const found = PRODUCTS.find(
     (p) =>
       p.handle.toLowerCase() === mapped ||
       p.handle.toLowerCase() === dottedToHyphen ||
+      String(p.url || '').toLowerCase() === mapped ||
       String(p.id).toLowerCase() === mapped ||
       String(p.initial_variant?.sku || '').toLowerCase() === mapped ||
       String(p.initial_variant?.sku || '').toLowerCase().replace(/\./g, '-') === dottedToHyphen
@@ -351,7 +380,7 @@ async function renderPage(req, res, pageName, extraContext = {}) {
 }
 
 // Home
-app.get(['/', '/home'], async (req, res, next) => {
+app.get(['/', '/home', '/Welcome'], async (req, res, next) => {
   try {
     await renderPage(req, res, 'index', {
       page_title: 'Welcome',
@@ -367,18 +396,30 @@ app.get(['/Product-List', '/Product-List/:handle', '/categories/:handle', '/cate
     const handle = req.params.handle || 'Product-List';
     const norm = handle.toLowerCase();
     const isWorkshop =
-      norm.includes('workshop') ||
-      norm.includes('barral') ||
-      norm.includes('upledger') ||
-      norm.includes('seminar') ||
-      norm.includes('abdomen') ||
-      norm.includes('thorax') ||
-      norm.includes('craniosacral-therapy-') ||
-      norm.includes('somatoemotional-release') ||
-      norm.includes('manual-approach-to-the-brain') ||
-      norm.includes('intl-seminars');
+      !norm.endsWith('-products') &&
+      (norm.includes('workshop') ||
+        norm.includes('barral') ||
+        norm.includes('upledger') ||
+        norm.includes('seminar') ||
+        norm.includes('abdomen') ||
+        norm.includes('thorax') ||
+        norm.includes('craniosacral-therapy-') ||
+        norm.includes('somatoemotional-release') ||
+        norm.includes('manual-approach-to-the-brain') ||
+        norm.includes('intl-seminars') ||
+        norm.includes('healing-from-the-core') ||
+        norm.includes('body-alchemy') ||
+        norm.includes('fascial-integration') ||
+        norm.includes('feldenkrais') ||
+        norm.includes('neuromuscular-therapy') ||
+        norm.includes('stecco-fascial') ||
+        norm.includes('zero-balancing') ||
+        norm.includes('patient-demonstration') ||
+        norm === 'visceral-manipulation' ||
+        norm === 'neural-manipulation' ||
+        norm === 'new-manual-articular-approach');
     const pageNum = parseInt(req.query.page, 10) || 1;
-    const category = buildCategory(handle, isWorkshop, pageNum);
+    const category = buildCategory(handle, isWorkshop, pageNum, req.query.per_page);
     await renderPage(req, res, 'category', {
       category,
       page_title: category.name,
@@ -395,10 +436,10 @@ app.get(['/collections/:handle', '/collections/:handle/:id'], async (req, res, n
     const norm = handle.toLowerCase();
     const isWorkshop = norm === 'workshops' || norm === 'workshops-list' || norm === 'workshop-list' || norm.includes('seminar') || norm.includes('workshop');
     const pageNum = parseInt(req.query.page, 10) || 1;
-    const collection = buildCollection(handle, pageNum);
+    const collection = buildCollection(handle, pageNum, req.query.per_page);
     await renderPage(req, res, 'collection', {
       collection,
-      category: isWorkshop ? buildCategory(handle, true, pageNum) : undefined,
+      category: isWorkshop ? buildCategory(handle, true, pageNum, req.query.per_page) : undefined,
       page_title: collection.title,
     });
   } catch (err) {
@@ -436,7 +477,7 @@ app.get(
         });
       }
       const pageNum = parseInt(req.query.page, 10) || 1;
-      const category = buildCategory(handle, true, pageNum);
+      const category = buildCategory(handle, true, pageNum, req.query.per_page);
       await renderPage(req, res, 'category', {
         category,
         page_title: category.name,
@@ -447,9 +488,9 @@ app.get(
   }
 );
 
-app.get('/Workshops/:sub/:item', async (req, res, next) => {
+app.get(['/Workshops/:sub/:item', '/Workshops/:sub/:sub2/:item'], async (req, res, next) => {
   try {
-    const product = findProductByHandleOrId(req.params.item, false);
+    const product = findProductByHandleOrId(req.path, false) || findProductByHandleOrId(req.params.item, false);
     if (product) {
       return renderPage(req, res, 'product', {
         product,
@@ -457,10 +498,26 @@ app.get('/Workshops/:sub/:item', async (req, res, next) => {
       });
     }
     const pageNum = parseInt(req.query.page, 10) || 1;
-    const category = buildCategory(req.params.item, true, pageNum);
+    const category = buildCategory(req.params.item, true, pageNum, req.query.per_page);
     await renderPage(req, res, 'category', {
       category,
       page_title: category.name,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// NetSuite /s.nl/it.A/id.:id/.f workshop detail routes
+app.get(['/s.nl/it.A/id.:id/.f', '/s.nl/it.A/id.:id'], async (req, res, next) => {
+  try {
+    const product = findProductByHandleOrId(`id-${req.params.id}`, false) || findProductByHandleOrId(req.path, false);
+    if (!product) {
+      return renderPage(req, res, '404', { page_title: 'Seminar Not Found', statusCode: 404 });
+    }
+    await renderPage(req, res, 'product', {
+      product,
+      page_title: product.title,
     });
   } catch (err) {
     next(err);
@@ -516,6 +573,12 @@ app.get('/products/:id/reviews', (req, res) => {
 app.get('/products/:handle', async (req, res, next) => {
   try {
     const product = findProductByHandleOrId(req.params.handle, false);
+    if (String(req.query.format || '').toLowerCase() === 'json') {
+      if (!product) {
+        return res.status(404).json({ code: 1, message: 'Product Not Found' });
+      }
+      return res.json({ product });
+    }
     if (!product) {
       return renderPage(req, res, '404', { page_title: 'Product Not Found', statusCode: 404 });
     }
@@ -579,7 +642,8 @@ app.get('/cart', async (req, res, next) => {
   try {
     if (String(req.query.format || '').toLowerCase() === 'json') {
       const sid = getSessionId(req, res);
-      return res.json(buildCartObject(getCartItems(sid)));
+      const cart = buildCartObject(getCartItems(sid));
+      return res.json(Object.assign({}, cart, { cart }));
     }
     await renderPage(req, res, 'cart', {
       page_title: 'Shopping Cart',
@@ -588,15 +652,6 @@ app.get('/cart', async (req, res, next) => {
     next(err);
   }
 });
-
-function findProductAndVariantByVariantId(vid) {
-  for (const p of PRODUCTS) {
-    for (const v of (p.variants || [])) {
-      if (String(v.id) === String(vid)) return { product: p, variant: v };
-    }
-  }
-  return null;
-}
 
 app.post('/addtocart', upload.none(), async (req, res, next) => {
   try {
@@ -654,12 +709,23 @@ app.post('/addtocart', upload.none(), async (req, res, next) => {
     const scope = Object.assign({}, getBaseStoreContext(), {
       settings: themeSettings,
       cart,
+      save_for_later: [],
     });
-    const html = await renderSectionByType('cart-popup', { type: 'cart-popup', settings: {} }, scope);
+    const requestedSections = String(req.body.sections || 'cart-popup')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const sections = {};
+    for (const secName of requestedSections) {
+      if (secName === 'cart-popup' || secName === 'cart-page') {
+        sections[secName] = await renderSectionByType(secName, { type: secName, settings: {} }, scope);
+      }
+    }
     res.json({
       code: 0,
       message: `${found.product.title} added to cart.`,
-      sections: { 'cart-popup': html },
+      cart,
+      sections,
     });
   } catch (err) {
     next(err);
@@ -678,23 +744,24 @@ app.put('/cart/change', upload.none(), async (req, res, next) => {
     }
 
     const target = items.find((item) => String(item.variant.id) === String(variantId));
-    if (target) {
-      const nextQty = (Number(target.quantity) || 0) + delta;
-      if (nextQty <= 0) {
-        items = items.filter((item) => String(item.variant.id) !== String(variantId));
-        sessionCarts.set(sid, items);
-      } else if (
-        target.variant.is_stock_managed &&
-        typeof target.variant.available_stock === 'number' &&
-        nextQty > target.variant.available_stock
-      ) {
-        return res.status(400).json({
-          code: 1,
-          message: `Only ${target.variant.available_stock} unit(s) available.`,
-        });
-      } else {
-        target.quantity = nextQty;
-      }
+    if (!target) {
+      return res.status(404).json({ code: 1, message: 'Cart item not found.' });
+    }
+    const nextQty = (Number(target.quantity) || 0) + delta;
+    if (nextQty <= 0) {
+      items = items.filter((item) => String(item.variant.id) !== String(variantId));
+      sessionCarts.set(sid, items);
+    } else if (
+      target.variant.is_stock_managed &&
+      typeof target.variant.available_stock === 'number' &&
+      nextQty > target.variant.available_stock
+    ) {
+      return res.status(400).json({
+        code: 1,
+        message: `Only ${target.variant.available_stock} unit(s) available.`,
+      });
+    } else {
+      target.quantity = nextQty;
     }
 
     const cart = buildCartObject(items);
@@ -707,6 +774,7 @@ app.put('/cart/change', upload.none(), async (req, res, next) => {
     res.json({
       code: 0,
       message: 'Cart updated.',
+      cart,
       sections: { 'cart-page': html },
     });
   } catch (err) {
@@ -717,7 +785,7 @@ app.put('/cart/change', upload.none(), async (req, res, next) => {
 app.delete('/cart/change', async (req, res, next) => {
   try {
     const sid = getSessionId(req, res);
-    const variantId = req.query.variant_id;
+    const variantId = req.query.variant_id || req.body?.variant_id;
     const items = getCartItems(sid).filter((item) => String(item.variant.id) !== String(variantId));
     sessionCarts.set(sid, items);
 
@@ -731,6 +799,7 @@ app.delete('/cart/change', async (req, res, next) => {
     res.json({
       code: 0,
       message: 'Item removed from cart.',
+      cart,
       sections: { 'cart-page': html },
     });
   } catch (err) {
@@ -810,10 +879,11 @@ app.get('/checkout', async (req, res, next) => {
   }
 });
 
-// Legacy NetSuite product detail URLs (e.g. /Product-List/Textbooks/:handle)
-app.get('/Product-List/:category/:handle', async (req, res, next) => {
+// Legacy NetSuite product detail URLs (e.g. /Product-List/Textbooks/:handle and /Product-List/:cat/:sub/:handle)
+app.get(['/Product-List/:category/:handle', '/Product-List/:category/:sub/:handle'], async (req, res, next) => {
   try {
-    const product = findProductByHandleOrId(req.params.handle, false);
+    const handle = req.params.handle || req.params.sub;
+    const product = findProductByHandleOrId(handle, false);
     if (!product) {
       return renderPage(req, res, '404', { page_title: 'Product Not Found', statusCode: 404 });
     }
@@ -826,12 +896,36 @@ app.get('/Product-List/:category/:handle', async (req, res, next) => {
   }
 });
 
+const PATIENT_INFO_SLUG_ALIASES = {
+  'cancer-therapy-support_31': 'cancer-therapy-support-31',
+  'cancer-therapy-support_32': 'cancer-therapy-support-32',
+  'cancer-therapy-support-35': 'cancer-therapy-support-35',
+  'cancer-therapy-support-35_2': 'cancer-therapy-support-35-2',
+  'comprehensive-therapy-program-prices-are-yet-to-be-confirmed-but-in-2026': 'comprehensive-therapy-program-ctp-2026',
+  'cancer-therapy-support-ctsp-05.10.27-pb': 'cancer-therapy-support-ctsp-05-10-27-pb',
+  'comprehensive-therapy-program-06.03-07.27-palm-beach': 'comprehensive-therapy-program-06-03-07-27-palm-beach',
+  'cancer-therapy-support-ctsp-06.14.27-pb': 'cancer-therapy-support-ctsp-06-14-27-pb',
+  'datip-07.05-08.27-freep': 'datip-07-05-08-27-freep',
+  'datip-07.19-22.27-freep': 'datip-07-19-22-27-freep',
+};
+
 // Static IAHE info pages (supports both Zoho lowercase CMS page slugs and legacy IAHE URLs)
 app.get(['/patient-info', '/Patient-Info'], (req, res, next) =>
   renderPage(req, res, 'page', { page: STATIC_PAGES['patient-info'], page_title: STATIC_PAGES['patient-info'].title }).catch(next)
 );
 app.get('/Patient-Info/:slug', (req, res, next) => {
-  const cleanTitle = req.params.slug.replace(/-/g, ' ').replace(/_/g, ' ');
+  const rawSlug = String(req.params.slug || '').trim();
+  const product = findProductByHandleOrId(rawSlug, false);
+  if (product) {
+    return renderPage(req, res, 'product', { product, page_title: product.title }).catch(next);
+  }
+  const slugLower = rawSlug.toLowerCase();
+  const mappedKey = PATIENT_INFO_SLUG_ALIASES[slugLower] || slugLower.replace(/[._]+/g, '-');
+  if (STATIC_PAGES[mappedKey]) {
+    const p = STATIC_PAGES[mappedKey];
+    return renderPage(req, res, 'page', { page: p, page_title: p.title }).catch(next);
+  }
+  const cleanTitle = rawSlug.replace(/-/g, ' ').replace(/_/g, ' ');
   let programSummary = 'Extended and intensive treatment program available through IAHE and the Dr. John E. Upledger Foundation.';
   if (cleanTitle.toLowerCase().includes('ctsp') || cleanTitle.toLowerCase().includes('cancer')) {
     programSummary = 'The Cancer Therapy Support Program is sponsored by the Dr. John E. Upledger Foundation.';
@@ -885,11 +979,51 @@ app.get('/Distributors/Healthcare-Professionals', (req, res, next) =>
 app.get('/Distributors/General-Public', (req, res, next) =>
   renderPage(req, res, 'page', { page: STATIC_PAGES['distributors-public'], page_title: STATIC_PAGES['distributors-public'].title }).catch(next)
 );
+app.get(
+  [
+    '/Distributors/products-hp',
+    '/Distributors/books-hp',
+    '/Distributors/charts-and-posters-hp',
+    '/Distributors/homestudy-programs-and-dvds-hp',
+    '/Distributors/products-gp',
+    '/Distributors/books-gp',
+  ],
+  async (req, res, next) => {
+    try {
+      const handle = req.path.split('/').pop();
+      const pageNum = parseInt(req.query.page, 10) || 1;
+      const category = buildCategory(handle, false, pageNum);
+      await renderPage(req, res, 'category', {
+        category,
+        page_title: category.name,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+app.get('/Distributors/:sub/:handle', async (req, res, next) => {
+  try {
+    const product = findProductByHandleOrId(req.params.handle, false);
+    if (!product) {
+      return renderPage(req, res, '404', { page_title: 'Product Not Found', statusCode: 404 });
+    }
+    await renderPage(req, res, 'product', {
+      product,
+      page_title: product.title,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 app.get(['/seminar-locator', '/Seminar-Locator', '/Workshops/Seminar-Locator'], (req, res, next) =>
   renderPage(req, res, 'page', { page: STATIC_PAGES['seminar-locator'], page_title: STATIC_PAGES['seminar-locator'].title }).catch(next)
 );
 app.get(['/core-paks', '/Core-Paks', '/Core-Pak', '/Core-Pak-Visceral-Manipulation', '/Core-Pak-Neural-Manipulation'], (req, res, next) =>
   renderPage(req, res, 'page', { page: STATIC_PAGES['core-paks'], page_title: STATIC_PAGES['core-paks'].title }).catch(next)
+);
+app.get('/Welcome/Search/Core-Pak-Zero-Balancing', (req, res, next) =>
+  renderPage(req, res, 'page', { page: STATIC_PAGES['core-pak-zero-balancing'], page_title: STATIC_PAGES['core-pak-zero-balancing'].title }).catch(next)
 );
 
 // Generic Zoho Commerce CMS Page support (/pages/:handle and /page/:handle)
@@ -929,13 +1063,7 @@ app.get(['/signin', '/login'], (req, res, next) =>
   renderPage(req, res, 'signin', { page_title: 'Sign In' }).catch(next)
 );
 app.get(['/signup', '/register'], (req, res, next) =>
-  renderPage(req, res, 'page', {
-    page_title: 'Register',
-    page: {
-      title: 'Create an IAHE Account',
-      content: '<p>Register for an IAHE account to manage seminar registrations, continuing-education transcripts, and product orders.</p><p>Already registered? <a href="/login">Log In here</a>.</p>',
-    },
-  }).catch(next)
+  renderPage(req, res, 'signup', { page_title: 'Register' }).catch(next)
 );
 app.get('/forgotpassword', (req, res, next) =>
   renderPage(req, res, 'forgotpassword', { page_title: 'Forgot Password' }).catch(next)

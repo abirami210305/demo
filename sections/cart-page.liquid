@@ -101,16 +101,26 @@
     {% render 'iahe-sidebar', nav_mode: 'product-list', menubarlist: menu.menu_items %}
 
     <main>
+      {% liquid
+        assign cart_total_units = 0
+        for ci in cart.items
+          assign ci_qty = ci.quantity | default: 1 | plus: 0
+          assign cart_total_units = cart_total_units | plus: ci_qty
+        endfor
+        if cart_total_units == 0 and cart.item_count > 0
+          assign cart_total_units = cart.item_count
+        endif
+      %}
       <section class="iahe-panel" data-zc-cart-page>
         <div class="iahe-panel-header flex items-center justify-between">
           <span>{{ 'cart.my_cart' | t | default: 'Shopping Cart' }}</span>
-          {% if cart.item_count > 0 %}
-            <span class="text-xs font-normal opacity-90">{{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}</span>
+          {% if cart_total_units > 0 or cart.items.size > 0 %}
+            <span class="text-xs font-normal opacity-90">{{ cart_total_units }} item{% if cart_total_units != 1 %}s{% endif %}</span>
           {% endif %}
         </div>
 
         <div class="iahe-panel-body">
-          {% if cart.item_count > 0 %}
+          {% if cart_total_units > 0 or cart.items.size > 0 %}
             <cart-items>
               <table class="iahe-cart-table">
                 <thead>
@@ -140,7 +150,7 @@
                         assign cart_img_src = cart_product_img | image_url
                       endif
                     %}
-                    <tr data-zc-cart-item>
+                    <tr data-zc-cart-item data-zc-product-id="{{ lineItem.product.id }}">
                       <td>
                         <div class="iahe-cart-item-cell">
                           <a href="{{ item_url }}" class="iahe-cart-thumb-link">
@@ -207,7 +217,8 @@
                         <button type="button"
                           class="iahe-cart-remove-btn"
                           data-zc-cart-remove-items
-                          data-zc-remove-variant-id="{{ variant_id }}">
+                          data-zc-remove-variant-id="{{ variant_id }}"
+                          data-zc-remove-product-id="{{ lineItem.product.id }}">
                           {{ "cart.remove" | t | default: "Remove" }}
                         </button>
                       </td>
@@ -228,7 +239,7 @@
 
                 <div class="iahe-cart-summary-box">
                   <div class="iahe-cart-summary-row">
-                    <span>{{ "cart.subtotal" | t | default: "Subtotal" }} ({{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}):</span>
+                    <span>{{ "cart.subtotal" | t | default: "Subtotal" }} ({{ cart_total_units }} item{% if cart_total_units != 1 %}s{% endif %}):</span>
                     <strong>{{ cart.total_price_formatted }}</strong>
                   </div>
                   {% if cart.total_discount > 0 %}

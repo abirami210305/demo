@@ -1,26 +1,113 @@
-{% if store.customer_portal.signup_enabled %}
-    <script src="{{ "portal-signup-362325278424268.js" | asset_url }}" defer></script>
-    <script src="{{ store.customer_portal.signup_url }}" defer></script>
+{% render 'iahe-classic-styles' %}
+<div id="section-{{ section.id }}" class="iahe-shell" data-zc-theme-section>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="Log In | Register" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>Log In | Register</h1>
+    </div>
+  </div>
 
-    {% assign signup_style = "" %}
-    
-    {% if signup_style == "popup" %}
-        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div class="bg-white rounded shadow-lg w-full max-w-[640px] relative">
-                {% render "signup-popup-slider" %}
+  <div class="iahe-breadcrumb">
+    <a href="/">Home</a> &gt; <span>Log In | Register</span>
+  </div>
+
+  <div class="iahe-layout">
+    {% render 'iahe-sidebar', nav_mode: 'product-list', menubarlist: menu.menu_items %}
+
+    <div class="iahe-main">
+      <div class="iahe-panel">
+        <div class="iahe-panel-header">Log In | Register</div>
+        <div class="iahe-panel-body" style="padding: 24px;">
+          <div class="iahe-auth-grid">
+
+            <!-- Returning Customer Column -->
+            <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 22px;">
+              <h2 style="font-size: 18px; font-weight: 600; color: #282954; margin: 0 0 8px;">Returning Customer</h2>
+              <p style="font-size: 13px; color: #555; margin: 0 0 14px;">Login below to checkout with an existing account</p>
+
+              {% if store.customer_portal.enabled and store.customer_portal.signin_url != blank %}
+                <div class="theme-portal-form-container">
+                  <iframe
+                    data-zc-theme-signin-iframe
+                    frameborder="0"
+                    src="{{ store.customer_portal.signin_url }}&css_url={{ 'signin-941134571018562.css' | asset_path }}"
+                    class="signin-iframe"
+                    style="width: 100%; min-height: 360px; border: 0; background: #fff; display: block;"
+                    title="Returning Customer Log In">
+                  </iframe>
+                  <div class="user-signin-help" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px;">
+                    <span class="forgot-password">
+                      <a href="/forgotpassword" style="color: #007cc2; text-decoration: underline;">{{ 'accounts.auth.forgot_password_short' | t | default: 'Forgot password?' }}</a>
+                    </span>
+                  </div>
+                </div>
+              {% else %}
+                <div style="font-size: 13.5px; color: #333; line-height: 1.55;">
+                  <p style="margin: 0 0 14px;">Already have an IAHE customer account? Sign in to access your profile, past workshop registrations, and saved addresses.</p>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <a href="/signin" style="display: inline-block; background: #323369; color: #fff !important; border: 0; border-radius: 4px; padding: 10px 24px; font-size: 14px; font-weight: 600; text-decoration: none;">Log In</a>
+                    <a href="/forgotpassword" style="font-size: 13px; color: #007cc2; text-decoration: underline;">Forgot password?</a>
+                  </div>
+                </div>
+              {% endif %}
             </div>
-        </div>
-    {% elsif signup_style == "right-align" %}
-        <div class="fixed inset-0 bg-black bg-opacity-50 flex justify-end z-50">
-            <div class="bg-white shadow-lg w-full max-w-[520px] grid content-center h-full relative">
-                {% render "signup-popup-slider" %}
+
+            <!-- New Customer Column -->
+            <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 22px;" class="iahe-portal-signup">
+              <h2 style="font-size: 18px; font-weight: 600; color: #282954; margin: 0 0 8px;">New Customer</h2>
+              <p style="font-size: 12px; font-weight: 600; color: #495057; margin: 0 0 14px; line-height: 1.45;">WORKSHOP REGISTRANTS: PLEASE PROVIDE YOUR PROFESSIONAL TITLE, ie PT</p>
+
+              {% if store.customer_portal.signup_enabled == false %}
+                {% render 'signup-disabled' %}
+              {% elsif store.customer_portal.signup_url != blank %}
+                <script src="{{ 'portal-signup-362325278424268.js' | asset_url }}" defer></script>
+                <script src="{{ store.customer_portal.signup_url }}" defer></script>
+                {% render 'signup-popup-slider', signupFields: signup_fields %}
+              {% else %}
+                <form action="/signup" method="POST" onsubmit="event.preventDefault(); window.location.href='/account';">
+                  <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">First Name <span style="color: #dc3545;">*</span></label>
+                    <input type="text" name="first_name" required style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Last Name <span style="color: #dc3545;">*</span></label>
+                    <input type="text" name="last_name" required style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Professional Title / Healthcare Profession</label>
+                    <input type="text" name="professional_title" placeholder="e.g. PT, LMT, DO" style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Email Address <span style="color: #dc3545;">*</span></label>
+                    <input type="email" name="email" required placeholder="you@email.com" style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Password <span style="color: #dc3545;">*</span></label>
+                    <input type="password" name="password" required style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 4px;">Re-Enter Password <span style="color: #dc3545;">*</span></label>
+                    <input type="password" name="re_password" required style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div>
+                    <button type="submit" style="background: #323369; color: #fff; border: 0; border-radius: 4px; padding: 10px 24px; font-size: 14px; font-weight: 600; cursor: pointer;">Create Account</button>
+                  </div>
+                </form>
+              {% endif %}
             </div>
+
+          </div>
         </div>
-    {% else %}
-        <div class="flex-grow flex flex-col relative">
-            {% render "signup-popup-slider", signupFields: signup_fields %}
-        </div>
-    {% endif %}
-{% else %}
-    {% render "signup-disabled" %}
-{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "IAHE Sign In Register",
+  "tag": "section",
+  "class": "section",
+  "available_in": { "templates": ["signin", "signup"] },
+  "settings": []
+}
+{% endschema %}

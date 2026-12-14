@@ -59,6 +59,11 @@
   if hide_add_to_cart and show_add_to_quote == false
     assign show_purchase_quantity = false
   endif
+  assign pdp_variant = resolved_pdp_variant
+  assign pdp_display_price = pdp_variant.price_formatted
+  if pdp_display_price == blank and product.price_min_formatted != blank
+    assign pdp_display_price = product.price_min_formatted
+  endif
 %}
 
 {% liquid
@@ -109,19 +114,20 @@
     assign cover_url = 'no-image-648470868736026.webp' | asset_url
   endif
 
+  assign cat_h = product.category.handle | default: '' | downcase
+  assign prod_title_l = product.title | default: '' | downcase
   assign effective_mode = template_mode
   if effective_mode == 'standard'
-    assign cat_h = product.category.handle | default: '' | downcase
     if cat_h == 'workshops' or cat_h contains 'seminar' or cat_h contains 'workshop' or cat_h contains 'barral' or cat_h contains 'upledger' or cat_h contains 'abdomen-' or cat_h contains 'thorax-' or cat_h contains 'craniosacral-therapy-' or cat_h contains 'somatoemotional-release' or cat_h contains 'manual-approach-to-the-brain'
       assign effective_mode = 'workshop'
-    elsif cat_h == 'online-videos' or cat_h == 'viewing-online-videos-only' or cat_h == 'audio-and-visual'
+    elsif cat_h == 'online-videos' or cat_h == 'online_videos' or cat_h == 'viewing-online-videos-only' or cat_h == 'audio-and-visual'
       assign effective_mode = 'video'
     else
       for anc in product.ancestor_categories
         assign anc_h = anc.handle | default: '' | downcase
         if anc_h == 'workshops' or anc_h contains 'seminar' or anc_h == 'barral-institute' or anc_h == 'upledger-cst-courses'
           assign effective_mode = 'workshop'
-        elsif anc_h == 'online-videos' or anc_h == 'viewing-online-videos-only' or anc_h == 'audio-and-visual'
+        elsif anc_h == 'online-videos' or anc_h == 'online_videos' or anc_h == 'viewing-online-videos-only' or anc_h == 'audio-and-visual'
           if effective_mode == 'standard'
             assign effective_mode = 'video'
           endif
@@ -130,21 +136,50 @@
     endif
   endif
 
+  assign is_iahp_product = false
+  if cat_h == 'iahp' or cat_h == 'memberships' or prod_title_l contains 'iahp' or prod_title_l contains 'medallion membership'
+    assign is_iahp_product = true
+    assign effective_mode = 'standard'
+  endif
+
+  if is_iahp_product and has_real_image == false
+    assign cover_url = 'iahe-iahp-seal.jpg' | asset_url
+  endif
+
   assign hide_empty_workshop_gallery = false
   if effective_mode == 'workshop' and has_real_image == false
     assign hide_empty_workshop_gallery = true
   endif
 
-  assign cat_handle_l = product.category.handle | default: '' | downcase
+  assign cat_handle_l = cat_h
   assign pdp_hero_title = 'Product List'
   assign pdp_nav_mode = 'product-list'
-  if effective_mode == 'workshop'
-    assign pdp_hero_title = 'Workshops'
-    assign pdp_nav_mode = 'workshops'
-  elsif cat_handle_l == 'iahp'
+  if is_iahp_product
     assign pdp_hero_title = 'IAHP'
     assign pdp_nav_mode = 'iahp'
+  elsif effective_mode == 'workshop'
+    assign pdp_hero_title = 'Workshops'
+    assign pdp_nav_mode = 'workshops'
+  elsif cat_handle_l contains 'healthcare-professionals' or cat_handle_l contains 'general-public'
+    assign pdp_hero_title = 'Distributors'
+    assign pdp_nav_mode = 'distributors'
   endif
+
+  assign spec_author = ''
+  assign spec_pages = ''
+  assign spec_weight = ''
+  for grp in product.specification_group
+    for attr in grp.attributes
+      assign sname = attr.name | downcase
+      if sname contains 'author' and spec_author == blank
+        assign spec_author = attr.value
+      elsif sname contains 'page' and spec_pages == blank
+        assign spec_pages = attr.value
+      elsif sname contains 'weight' and spec_weight == blank
+        assign spec_weight = attr.value
+      endif
+    endfor
+  endfor
 %}
 
 {% capture pdp_workshops_url %}
@@ -156,6 +191,16 @@
   {% render 'iahe-resolve-url', target: 'all-products', menubarlist: menu.menu_items, fallbackUrl: '/collections/all-products' %}
 {% endcapture %}
 {% assign pdp_product_list_url = pdp_product_list_url | strip %}
+
+{% capture pdp_iahp_url %}
+  {% render 'iahe-resolve-url', target: 'iahp', menubarlist: menu.menu_items, fallbackUrl: '/page/iahp' %}
+{% endcapture %}
+{% assign pdp_iahp_url = pdp_iahp_url | strip %}
+
+{% capture pdp_core_paks_url %}
+  {% render 'iahe-resolve-url', target: 'core-paks', menubarlist: menu.menu_items, fallbackUrl: '/page/core-paks' %}
+{% endcapture %}
+{% assign pdp_core_paks_url = pdp_core_paks_url | strip %}
 
 {% render 'status-message' ,isQuickView: false %}
 
@@ -181,7 +226,10 @@
     {% liquid
       assign pdp_root_label = 'Product List'
       assign pdp_root_url = pdp_product_list_url
-      if effective_mode == 'workshop'
+      if is_iahp_product
+        assign pdp_root_label = 'IAHP'
+        assign pdp_root_url = pdp_iahp_url
+      elsif effective_mode == 'workshop'
         assign pdp_root_label = 'Workshops'
         assign pdp_root_url = pdp_workshops_url
       endif
@@ -192,7 +240,9 @@
       assign prod_title_clean = product.title | default: '' | downcase | strip
       assign seen_crumb_keys = '|' | append: pdp_root_url | downcase | append: '|'
       assign cat_already_rendered = false
-      if product.category != blank and product.category.name != blank
+      if is_iahp_product
+        assign cat_already_rendered = true
+      elsif product.category != blank and product.category.name != blank
         if prod_cat_url != '' and prod_cat_url == pdp_root_url
           assign cat_already_rendered = true
         elsif prod_cat_handle == 'product-list'
@@ -204,6 +254,7 @@
     %}
     <nav class="flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
       <a href="{{ pdp_root_url }}">{{ pdp_root_label }}</a>
+      {% unless is_iahp_product %}
       {% if product.ancestor_categories.size > 0 %}
         {% for anc in product.ancestor_categories %}
           {% assign anc_name = anc.name | default: '' | strip %}
@@ -255,10 +306,13 @@
           {% endif %}
         {% endunless %}
       {% endif %}
+      {% endunless %}
       <span>&gt;</span>
       <span class="font-semibold text-gray-700 break-words">{{ product.title | escape }}</span>
     </nav>
-    {% if product.category != blank and product.category.url != blank %}
+    {% if is_iahp_product %}
+      <a href="{{ pdp_iahp_url }}" class="font-semibold whitespace-nowrap">&larr; Back to IAHP</a>
+    {% elsif product.category != blank and product.category.url != blank %}
       <a href="{{ product.category.url }}" class="font-semibold whitespace-nowrap">
         &larr; Back to {{ product.category.name | escape }}
       </a>
@@ -274,345 +328,391 @@
   </div>
 
   <div class="iahe-layout pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]">
-    {% render 'iahe-sidebar', nav_mode: pdp_nav_mode, menubarlist: menu.menu_items %}
+    {% if effective_mode == 'workshop' %}
+      {% render 'iahe-sidebar', nav_mode: pdp_nav_mode, menubarlist: menu.menu_items, active_handle: cat_handle_l, hide_navigation: true %}
+    {% else %}
+      {% render 'iahe-sidebar', nav_mode: pdp_nav_mode, menubarlist: menu.menu_items, active_handle: cat_handle_l %}
+    {% endif %}
 
     <div class="iahe-panel w-full min-w-0">
       <div class="iahe-panel-header">
-        {{ product.category.name | default: pdp_hero_title | escape }}
+        {% if is_iahp_product %}
+          {{ product.title | escape }}
+        {% elsif effective_mode == 'workshop' %}
+          {{ product.category.name | default: pdp_hero_title | escape }}
+        {% elsif product.category.name == 'Textbooks' or product.category.name == 'Books' or product.category.name == 'EBooks' %}
+          {% if prod_title_l contains 'book -' or prod_title_l contains 'pocket guide' or prod_title_l contains 'wall chart' or prod_title_l contains 'trifold' %}
+            {{ product.title | escape }}
+          {% else %}
+            BOOK - {{ product.title | escape }}
+          {% endif %}
+        {% else %}
+          {{ product.title | escape }}
+        {% endif %}
       </div>
       <div class="iahe-panel-body">
-        <div class="{% if hide_empty_workshop_gallery %}max-w-3xl{% else %}flex flex-col md:grid md:grid-cols-2 md:gap-6{% endif %} tracking-wide">
-      {% unless hide_empty_workshop_gallery %}
-      <div class="relative font-monserrat {% if section_settings.image_alignment.value == 'right' %}md:order-2{% endif %}">
-        <div class="image-container {% if section_settings.sticky_content_feature %} md:sticky {% endif %} md:top-28 lg:top-40" data-zc-theme-image-container>
-          <product-images class="overflow-visible">
-            <shimmer-effect class="flex flex-col gap-4 lg:gap-5 justify-center {% if gallery_media.size <= 1 %}items-center {% endif %} {% if section_settings.thumbnail_alignment.value == 'left' %} lg:flex-row-reverse {% endif %}">
-              <div class="relative lg:my-0 {% if section_settings.thumbnail_alignment.value == 'down' %} w-full {% else %} lg:min-w-0 lg:flex-1 {% endif %}">
-                <div class="img-loader hidden" data-zc-theme-img-loader></div>
-                <picture class="block overflow-hidden bg-white border border-gray-200 rounded p-2">
-                  {% render 'image-resolutions', firstImage: cover_media %}
-                  <img data-zc-theme-active-image src="{{ cover_url }}" class="h-[280px] lg:h-[26rem] w-full object-contain object-center media" alt="{{ product.title | escape }}">
-                </picture>
-                {% if gallery_media.size > 1 %}
-                  <button
-                    type="button"
-                    data-zc-theme-gallery-prev
-                    class="absolute left-4 top-1/2 z-[2] hidden h-10 w-10 -translate-y-1/2 flex items-center justify-center p-0 cursor-pointer btn-primary btn-primary-color btn-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    aria-label="{{ 'product_details.previous_image' | t }}"
-                  >
-                    {% render 'icon-product-widget-prev' %}
-                  </button>
-                  <button
-                    type="button"
-                    data-zc-theme-gallery-next
-                    class="absolute right-4 top-1/2 z-[2] flex h-10 w-10 -translate-y-1/2 items-center justify-center p-0 cursor-pointer btn-primary btn-primary-color btn-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    aria-label="{{ 'product_details.next_image' | t }}"
-                  >
-                    {% render 'icon-product-widget-next' %}
-                  </button>
+        {% if effective_mode == 'workshop' %}
+          {% liquid
+            assign pdp_dates = ''
+            assign pdp_location = ''
+            assign pdp_ceus = ''
+            assign pdp_instructor = ''
+            assign pdp_prereq = ''
+            assign pdp_sponsor = ''
+            for grp in product.specification_group
+              for attr in grp.attributes
+                assign aname = attr.name | downcase
+                if aname contains 'date' and pdp_dates == blank
+                  assign pdp_dates = attr.value
+                elsif aname contains 'location' or aname contains 'city'
+                  if pdp_location == blank
+                    assign pdp_location = attr.value
+                  endif
+                elsif aname contains 'ceu' or aname contains 'contact hour' or aname contains 'credit'
+                  if pdp_ceus == blank
+                    assign pdp_ceus = attr.value
+                  endif
+                elsif aname contains 'instructor' or aname contains 'teacher'
+                  if pdp_instructor == blank
+                    assign pdp_instructor = attr.value
+                  endif
+                elsif aname contains 'prerequisite'
+                  if pdp_prereq == blank
+                    assign pdp_prereq = attr.value
+                  endif
+                elsif aname contains 'registration' or aname contains 'sponsor'
+                  if pdp_sponsor == blank
+                    assign pdp_sponsor = attr.value
+                  endif
+                endif
+              endfor
+            endfor
+          %}
+          <div class="iahe-workshop-top-grid">
+            <div class="iahe-workshop-req-reading">
+              <h4>Required Reading*</h4>
+              {% if prod_title_l contains 'cs1' or prod_title_l contains 'cs2' or prod_title_l contains 'craniosacral' %}
+                <p style="margin:0 0 8px;">Required study materials for Upledger CranioSacral Therapy seminars include <em>CranioSacral Therapy</em> and <em>CranioSacral Therapy II: Beyond the Dura</em> by John E. Upledger, DO, OMM.</p>
+              {% elsif prod_title_l contains 'vm' or prod_title_l contains 'visceral' %}
+                <p style="margin:0 0 8px;">Required study materials for Barral Visceral Manipulation seminars include <em>Visceral Manipulation</em> and <em>Visceral Manipulation II</em> by Jean-Pierre Barral, DO, MRO(F).</p>
+              {% else %}
+                <p style="margin:0 0 8px;">Review required textbooks and recommended learning tools prior to attending your live workshop.</p>
+              {% endif %}
+              <p style="margin:0;font-size:12px;">
+                <a href="{{ categories['textbooks'].url | default: '/categories/textbooks' }}">View Required Textbooks</a> &nbsp;|&nbsp;
+                <span style="color:#d9534f;font-weight:600;">*</span> Required items should be studied before class.
+              </p>
+              {% unless hide_empty_workshop_gallery %}
+                <div style="margin-top:12px;text-align:center;">
+                  <img data-zc-theme-active-image src="{{ cover_url }}" alt="{{ product.title | escape }}" style="max-height:180px;width:auto;margin:0 auto;border:1px solid #dee2e6;border-radius:4px;padding:4px;background:#fff;">
+                </div>
+              {% endunless %}
+            </div>
+
+            <div>
+              <a href="{{ pdp_core_paks_url }}" style="display:block;">
+                <img src="{{ 'iahe-core-pak.jpg' | asset_url }}" alt="Core-Pak and Ad-Pak Discounts Available" style="width:100%;height:auto;border-radius:4px;border:1px solid #dee2e6;display:block;">
+              </a>
+              <div class="iahe-workshop-discounts">
+                <h4>Discounts Available</h4>
+                <p style="margin:0 0 6px;">Save substantially with IAHE <strong>Core-Pak</strong>, <strong>Ad-Pak</strong>, and <strong>IAHP Medallion Member</strong> pricing when registering for multi-course series.</p>
+                <a href="{{ pdp_core_paks_url }}">Learn more about Core-Pak &amp; Ad-Pak savings &raquo;</a>
+              </div>
+              <div class="iahe-workshop-stop">
+                <strong>STOP:</strong>
+                {% if hide_add_to_cart %}
+                  Courses outside the U.S. and Canada are coordinated through our International Satellites &amp; Sponsors. Contact the Satellite/Sponsor listed below to register.
+                {% else %}
+                  Please verify prerequisites and check cancellation/transfer policies before finalizing your travel arrangements.
                 {% endif %}
               </div>
-              {% if section_settings.show_thumbnails %}
-                {% if gallery_media.size > 1 %}
-                  <div data-zc-theme-thumbnails-container class="flex flex-row {% if section_settings.thumbnail_alignment.value != 'down' %}lg:flex-col lg:w-[150px] lg:h-[37rem] lg:overflow-y-auto {% else %}w-full {% endif %} flex-shrink-0 gap-2 lg:gap-5 overflow-x-auto hide-scrollbar" aria-label="{{ 'product_details.thumbnails_label' | t }}">
-                    {% for image in gallery_media %}
+            </div>
+          </div>
+
+          <div class="iahe-workshop-divider-title">***Additional Class Details Below***</div>
+
+          <div class="iahe-pdp-container" style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start;">
+            <div class="iahe-pdp-info flex flex-col gap-3 min-w-0">
+              {% if resolved_pdp_variant.sku != blank %}
+                <div style="font-size:12.5px;color:#495057;">
+                  <strong>Item Code:</strong> {{ resolved_pdp_variant.sku | escape }}
+                </div>
+              {% endif %}
+              <h1 class="{{ section_settings.mobile_product_name_size.value }} md:{{ section_settings.desktop_product_name_size.value }} tracking-wide break-words font-semibold" style="color: #007cc2;">
+                {{ product.title | escape }}
+              </h1>
+              {% if pdp_dates != blank or pdp_location != blank or pdp_ceus != blank or pdp_instructor != blank or pdp_prereq != blank %}
+                <div class="p-4 rounded bg-[#f4f5fa] border border-[#c6c8d8] text-xs md:text-sm space-y-1.5 text-gray-800">
+                  {% if pdp_dates != blank %}<div><strong class="text-[#282954]">Course Dates:</strong> {{ pdp_dates | escape }}</div>{% endif %}
+                  {% if pdp_location != blank %}<div><strong class="text-[#282954]">Location:</strong> {{ pdp_location | escape }}</div>{% endif %}
+                  {% if pdp_ceus != blank %}<div><strong class="text-[#282954]">CEU / Contact Hours:</strong> {{ pdp_ceus | escape }}</div>{% endif %}
+                  {% if pdp_instructor != blank %}<div><strong class="text-[#282954]">Instructor:</strong> {{ pdp_instructor | escape }}</div>{% endif %}
+                  {% if pdp_prereq != blank %}<div><strong class="text-[#282954]">Prerequisites:</strong> {{ pdp_prereq | escape }}</div>{% endif %}
+                </div>
+              {% endif %}
+              {% if hide_add_to_cart %}
+                <div class="p-4 rounded bg-[#eef4fb] border border-[#c6daf0] text-xs md:text-sm text-[#282954] space-y-2">
+                  <p style="margin:0;"><strong>{{ pdp_sponsor | default: 'Please contact Satellite/Sponsor to register.' | escape }}</strong></p>
+                  <p class="text-xs text-gray-700" style="margin:0;">Seminar price is confirmed directly with the local satellite/sponsor or by calling IAHE at <a href="tel:+15616224334" class="text-[#007cc2] underline">1-561-622-4334 ext. 2</a> / <a href="mailto:iahe@iahe.com" class="text-[#007cc2] underline">iahe@iahe.com</a>.</p>
+                </div>
+              {% endif %}
+              {% if product.short_description != blank and product.description == blank %}
+                <div class="w-full text-sm leading-relaxed text-gray-800">{{ product.short_description }}</div>
+              {% endif %}
+              {% if product.description != blank %}
+                <div class="w-full text-sm leading-relaxed text-gray-800">{{ product.description }}</div>
+              {% endif %}
+              {% for perBlock in section.blocks %}
+                {% if perBlock.type == 'product-specifications' %}
+                  <expand-options {{ perBlock.zcommerce_attributes }}>
+                    {% render 'product-specifications', product: product, block: perBlock %}
+                  </expand-options>
+                {% elsif perBlock.type == 'product-custom-fields' %}
+                  {% render 'custom-fields', product: product, block: perBlock, currency: currency %}
+                {% endif %}
+              {% endfor %}
+
+              <div class="iahe-social-stack" style="max-width:260px;">
+                <a class="iahe-btn-follow" href="https://www.facebook.com/iahe01/" target="_blank" rel="noopener">Follow us</a>
+                <a class="iahe-tell-friend" href="mailto:?subject={{ product.title | url_encode }}&body={{ product.title | url_encode }}">Tell a Friend</a>
+              </div>
+            </div>
+
+            <div class="iahe-pdp-cart-col">
+              <div style="border:1px solid #8eb694;background:rgba(163,196,168,0.22);border-radius:6px;padding:16px;position:sticky;top:80px;">
+                {% if hide_price %}
+                  <div style="font-size:14px;font-weight:700;color:#282954;margin-bottom:8px;">Satellite / Sponsor Registration</div>
+                {% else %}
+                  <div style="font-size:20px;font-weight:700;color:#dc3545;margin-bottom:12px;" data-zc-theme-current-price>
+                    {{ pdp_display_price }} (USD)
+                  </div>
+                {% endif %}
+                {% if resolved_pdp_variant.sku != blank %}
+                  <div style="margin-bottom:12px;">
+                    <label style="font-size:11px;font-weight:600;color:#495057;display:block;margin-bottom:4px;">Item Code</label>
+                    <input type="text" value="{{ resolved_pdp_variant.sku }}" readonly style="width:100%;font-size:13px;padding:5px 8px;background:#fff;border:1px solid #ced4da;border-radius:4px;color:#495057;">
+                  </div>
+                {% endif %}
+                {% if hide_add_to_cart %}
+                  <div style="font-size:12.5px;color:#333;line-height:1.5;">
+                    <p style="margin:0 0 8px;">Online registration is handled through the local satellite or sponsor for this international class.</p>
+                    <a class="iahe-btn-info" href="tel:+15616224334" style="display:block;text-align:center;">Call 1-561-622-4334 ext 2</a>
+                  </div>
+                {% else %}
+                  {% for perBlock in section.blocks %}
+                    {% case perBlock.type %}
+                      {% when 'product-variant-picker' %}
+                        {% if product.options.size > 0 %}
+                          <div {{ perBlock.zcommerce_attributes }} style="margin-bottom:12px;">
+                            {% render 'product-variant-picker', product: product, variantplacement: true %}
+                          </div>
+                        {% endif %}
+                      {% when 'quantity-counter' %}
+                        <div data-zc-quantity style="margin-top:8px;" {{ perBlock.zcommerce_attributes }}>
+                          {% if show_purchase_quantity %}
+                            <div style="margin-bottom:8px;">
+                              <label style="font-size:11px;font-weight:600;color:#495057;display:block;margin-bottom:4px;">Quantity</label>
+                              {% render 'quantity-counter', isProductDetails: is_cart_popup %}
+                              <div class="hidden text-xs text-red-500" data-zc-theme-qty-error-msg>{{ "product_details.qtyErrorMsg" | t }}</div>
+                            </div>
+                          {% endif %}
+                          {% unless hide_add_to_cart %}
+                            <div style="margin-top:10px;">
+                              {% render "add-to-cart", isCartPopup: is_cart_popup, variantId: variant_id, organizationId: organizationId, perProduct: product, quotesEnabled: quotes_enabled %}
+                            </div>
+                          {% endunless %}
+                        </div>
+                      {% when 'request-quote' %}
+                        {% if show_add_to_quote %}
+                          <div style="margin-top:10px;">
+                            {% render "request-quote", isCartPopup: is_cart_popup, variantId: variant_id, perProduct: product, include_status_message: false %}
+                          </div>
+                        {% endif %}
+                    {% endcase %}
+                  {% endfor %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% else %}
+        <!-- Physical / Textbook / Video / IAHP Membership Product: 3-column layout matching shop.iahe.com -->
+        <div class="iahe-pdp-3col">
+          <!-- Col 1: Image Gallery (Left, 220px) + Specs + Yellow Social Buttons -->
+          <div>
+            <div class="iahe-pdp-gallery" style="border:1px solid #dee2e6;border-radius:4px;padding:10px;background:#fff;text-align:center;">
+              <div class="image-container" data-zc-theme-image-container>
+                <product-images class="overflow-visible block">
+                  <picture class="block overflow-hidden bg-white">
+                    {% render 'image-resolutions', firstImage: cover_media %}
+                    <img data-zc-theme-active-image src="{{ cover_url }}" class="w-full max-h-[300px] object-contain object-center media mx-auto" alt="{{ product.title | escape }}">
+                  </picture>
+                  {% if section_settings.show_thumbnails and gallery_media.size > 1 %}
+                    <div data-zc-theme-thumbnails-container class="flex flex-row gap-2 mt-3 overflow-x-auto justify-center" aria-label="{{ 'product_details.thumbnails_label' | t }}">
+                      {% for image in gallery_media %}
                         {% if image == null or image == '?' or image == '' %}
                           {% assign image = "no-image-648470868736026.webp" | asset_url %}
                         {% endif %}
-                        <div class="img-loader hidden" data-zc-theme-img-loader></div>
-                        <picture class="pdp-thumbnail box-border flex-shrink-0 overflow-hidden w-[70px] h-[80px] lg:w-[150px] lg:h-[170px]{% if forloop.first %} is-selected{% endif %}">
-                          {% assign thumbnail_image = image %}
-                          {% render 'image-resolutions', firstImage: thumbnail_image %}
-                          <img data-zc-theme-product-image fetchpriority="high" src="{{ image | image_url }}"
-                              width="70" height="80"
-                              tabindex="0" role="button" aria-label="{{ 'product_details.show_image' | t }} {{ forloop.index }}"
-                              class="thumbnail-image h-full w-full object-contain bg-white object-center cursor-pointer{% if forloop.first %} active{% endif %}"
-                              alt="{{ product.title | escape }}">
+                        <picture class="pdp-thumbnail box-border flex-shrink-0 overflow-hidden w-[54px] h-[64px] border border-gray-200 rounded p-1 cursor-pointer{% if forloop.first %} is-selected border-blue-500{% endif %}">
+                          <img data-zc-theme-product-image src="{{ image | image_url }}" width="54" height="64" class="h-full w-full object-contain bg-white" alt="{{ product.title | escape }}">
                         </picture>
-                    {% endfor %}
-                  </div>
-                {% endif %}
-              {% endif %}
-            </shimmer-effect>
-          </product-images>
-        </div>
-      </div>
-      {% endunless %}
-
-      <div class="py-5 md:py-0 md:px-6 flex flex-col justify-between md:block">
-        <div class="flex flex-col gap-4">
-          {% if effective_mode == 'workshop' %}
-            {% liquid
-              assign pdp_dates = ''
-              assign pdp_location = ''
-              assign pdp_ceus = ''
-              assign pdp_instructor = ''
-              assign pdp_prereq = ''
-              assign pdp_sponsor = ''
-              for grp in product.specification_group
-                for attr in grp.attributes
-                  assign aname = attr.name | downcase
-                  if aname contains 'date' and pdp_dates == blank
-                    assign pdp_dates = attr.value
-                  elsif aname contains 'location' or aname contains 'city'
-                    if pdp_location == blank
-                      assign pdp_location = attr.value
-                    endif
-                  elsif aname contains 'ceu' or aname contains 'contact hour' or aname contains 'credit'
-                    if pdp_ceus == blank
-                      assign pdp_ceus = attr.value
-                    endif
-                  elsif aname contains 'instructor' or aname contains 'teacher'
-                    if pdp_instructor == blank
-                      assign pdp_instructor = attr.value
-                    endif
-                  elsif aname contains 'prerequisite'
-                    if pdp_prereq == blank
-                      assign pdp_prereq = attr.value
-                    endif
-                  elsif aname contains 'registration' or aname contains 'sponsor'
-                    if pdp_sponsor == blank
-                      assign pdp_sponsor = attr.value
-                    endif
-                  endif
-                endfor
-              endfor
-            %}
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded font-bold uppercase tracking-wide bg-[#282954] text-white">
-                IAHE Seminar / Workshop
-              </span>
-              {% if resolved_pdp_variant.sku != blank %}
-                <span class="px-2.5 py-1 rounded font-semibold bg-gray-100 text-gray-700">
-                  Item Code: {{ resolved_pdp_variant.sku | escape }}
-                </span>
-              {% endif %}
-              {% if hide_add_to_cart %}
-                <span class="px-2.5 py-1 rounded font-semibold bg-[#eef4fb] text-[#282954] border border-[#c6daf0]">
-                  Satellite / Sponsor Registration
-                </span>
-              {% elsif resolved_pdp_variant.is_stock_managed and resolved_pdp_variant.available_stock > 0 %}
-                <span class="px-2.5 py-1 rounded font-semibold bg-green-100 text-green-800">
-                  {{ resolved_pdp_variant.available_stock | round }} Seats Available
-                </span>
-              {% elsif product_availability %}
-                <span class="px-2.5 py-1 rounded font-semibold bg-green-100 text-green-800">
-                  Open for Registration
-                </span>
-              {% else %}
-                <span class="px-2.5 py-1 rounded font-semibold bg-red-100 text-red-700">
-                  Registration Closed / Full
-                </span>
-              {% endif %}
-            </div>
-          {% elsif effective_mode == 'video' %}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-[#2e7d32] text-white">
-                Online Video Program
-              </span>
-              {% if resolved_pdp_variant.sku != blank %}
-                <span class="px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700">
-                  SKU: {{ resolved_pdp_variant.sku | escape }}
-                </span>
-              {% endif %}
-            </div>
-          {% endif %}
-          <h1 class="{{ section_settings.mobile_product_name_size.value }} md:{{ section_settings.desktop_product_name_size.value }} tracking-wide break-words font-semibold" style="color: #282954;">
-            {{ product.title | escape }}
-          </h1>
-          {% if effective_mode == 'workshop' %}
-            {% if pdp_dates != blank or pdp_location != blank or pdp_ceus != blank or pdp_instructor != blank %}
-              <div class="p-4 rounded bg-[#f4f5fa] border border-[#c6c8d8] text-xs md:text-sm space-y-1.5 text-gray-800">
-                {% if pdp_dates != blank %}<div><strong class="text-[#282954]">Course Dates:</strong> {{ pdp_dates | escape }}</div>{% endif %}
-                {% if pdp_location != blank %}<div><strong class="text-[#282954]">Location:</strong> {{ pdp_location | escape }}</div>{% endif %}
-                {% if pdp_ceus != blank %}<div><strong class="text-[#282954]">CEU / Contact Hours:</strong> {{ pdp_ceus | escape }}</div>{% endif %}
-                {% if pdp_instructor != blank %}<div><strong class="text-[#282954]">Instructor:</strong> {{ pdp_instructor | escape }}</div>{% endif %}
-                {% if pdp_prereq != blank %}<div><strong class="text-[#282954]">Prerequisites:</strong> {{ pdp_prereq | escape }}</div>{% endif %}
-              </div>
-            {% endif %}
-            {% if hide_add_to_cart %}
-              <div class="p-4 rounded bg-[#eef4fb] border border-[#c6daf0] text-xs md:text-sm text-[#282954] space-y-2">
-                <p><strong>{{ pdp_sponsor | default: 'Please contact Satellite/Sponsor to register.' | escape }}</strong></p>
-                <p class="text-xs text-gray-700">Seminar price is confirmed directly with the local satellite/sponsor or by calling IAHE at <a href="tel:+15616224334" class="text-[#1a568c] underline">1-561-622-4334 ext. 2</a> / <a href="mailto:iahe@iahe.com" class="text-[#1a568c] underline">iahe@iahe.com</a>.</p>
-              </div>
-            {% endif %}
-          {% endif %}
-          {% liquid
-            assign clean_short_desc = product.short_description | default: '' | strip_html | strip_newlines | replace: '&nbsp;', ' ' | split: ' ' | join: ' ' | downcase
-            assign clean_full_desc = product.description | default: '' | strip_html | strip_newlines | replace: '&nbsp;', ' ' | split: ' ' | join: ' ' | downcase
-            assign show_top_short_desc = false
-            assign show_full_desc_block = false
-            if clean_short_desc != blank
-              assign show_top_short_desc = true
-            endif
-            if clean_full_desc != blank
-              assign show_full_desc_block = true
-            endif
-            if clean_short_desc != blank and clean_full_desc != blank
-              if clean_full_desc == clean_short_desc or clean_full_desc contains clean_short_desc
-                assign show_top_short_desc = false
-              elsif clean_short_desc contains clean_full_desc
-                assign show_full_desc_block = false
-              endif
-            endif
-          %}
-          {% if show_top_short_desc %}
-            <div class="w-full text-sm tracking-[0.2px] leading-relaxed text-gray-700">{{ product.short_description }}</div>
-          {% endif %}
-          {% if effective_mode == 'video' %}
-            <div class="p-3.5 rounded bg-[#f4f7fb] border border-[#d6e2f0] text-xs text-[#1F3864] leading-relaxed">
-              <strong>Digital Video Access:</strong> Streaming instructions and access details are provided after order confirmation. Compatible with desktop, tablet, and mobile browsers.
-            </div>
-          {% endif %}
-          {% comment %} Displaying price, label price and discount {% endcomment %}
-
-          {% if store.preferences.is_product_reviews_enabled == true and product.review_count > 0 %}
-          <div class="flex gap-5 items-center" data-zc-theme-overall-ratings>
-              <div class="flex gap-1">
-                  {% for i in (1..5) %}
-                      {% if i <= product.average_rating %}
-                          {% assign fill = "black" %}
-                          {% render "icon-rating-star", fill: fill %}
-                      {% else %}
-                          {% render "icon-rating-star" %}
-                      {% endif %}
-                  {% endfor %}
-              </div>
-              <p class="text-xs font-medium">
-                {{ product.review_count }}
-                {% if product.review_count == 1 %}
-                  {{ 'reviews_ratings.customer_review' | t | default: 'Customer Review' }}
-                {% else %}
-                  {{ 'reviews_ratings.customer_reviews' | t | default: 'Customer Reviews' }}
-                {% endif %}
-              </p>
-          </div>
-          {% endif %}
-        </div>
-        <div class="py-6{% if hide_price %} hidden{% endif %}" data-zc-theme-pdp-price-row{% if hide_price %} aria-hidden="true"{% endif %}>
-          {% liquid
-            assign pdp_variant = resolved_pdp_variant
-            assign pdp_display_price = pdp_variant.price_formatted
-            if pdp_display_price == blank and product.price_min_formatted != blank
-              assign pdp_display_price = product.price_min_formatted
-            endif
-            assign pdp_has_discount = false
-            if pdp_variant.label_price > pdp_variant.price and pdp_variant.label_price > 0
-              assign pdp_has_discount = true
-            endif
-            assign pdp_discount_pct = 0
-            if pdp_has_discount and pdp_variant.discount_percentage
-              assign pdp_discount_pct = pdp_variant.discount_percentage | round
-            elsif pdp_has_discount and pdp_variant.label_price > 0
-              assign pdp_discount_pct = pdp_variant.label_price | minus: pdp_variant.price | times: 100.0 | divided_by: pdp_variant.label_price | round
-            endif
-          %}
-          <div class="flex items-center whitespace-nowrap gap-4" aria-live="polite" aria-atomic="true">
-            <span class="{{ section_settings.mobile_product_price_size.value }} md:{{ section_settings.desktop_product_price_size.value }} font-medium" data-zc-theme-current-price>
-              {{- pdp_display_price }}
-            </span>
-            <span class="text-base md:text-2xl font-normal text-[#8E8E8E]{% unless pdp_has_discount %} hidden{% endunless %}" data-zc-theme-label-price {% unless pdp_has_discount %}aria-hidden="true"{% endunless %}>
-              <s data-zc-theme-actual-price>
-                {% if pdp_has_discount %}{{- pdp_variant.label_price_formatted -}}{% endif %}
-              </s>
-            </span>
-            <span
-              class="text-base md:text-2xl font-normal text-[#7C5637]{% unless pdp_has_discount and pdp_discount_pct > 0 %} hidden{% endunless %}"
-              data-zc-theme-discount-element
-              data-zc-discount-suffix="{{ 'product_details.discount_off' | t | escape }}"
-              {% unless pdp_has_discount and pdp_discount_pct > 0 %}aria-hidden="true"{% endunless %}
-            >{% if pdp_has_discount and pdp_discount_pct > 0 %}{{ pdp_discount_pct }}% {{ 'product_details.discount_off' | t }}{% endif %}</span>
-          </div>
-        </div>
-        <div
-          class="w-full min-w-0 max-w-full {% if hide_price %}hidden{% endif %}"
-          data-zc-theme-pdp-pricelist-row
-        >
-          {% render 'product-price-brackets', product: product, variant: pdp_variant %}
-        </div>
-        {% for perBlock in section.blocks %}
-          {% case perBlock.type %}
-            {% when 'product-variant-picker' %}
-              {% if product.options.size > 0 %}
-                <div {{ perBlock.zcommerce_attributes }}>
-                  {% comment %} Displaying variants {% endcomment %}
-                  {% render 'product-variant-picker', product: product, variantplacement: true %}
-                </div>
-              {% endif %}
-            {% when 'product-custom-fields' %}
-              {% if effective_mode == 'workshop' %}
-                <div class="mb-3 p-3 rounded-lg bg-[#eef4fb] border border-[#c6daf0] text-xs text-[#1F3864]">
-                  <strong>Workshop Attendee Details:</strong> Please complete any required participant or credential fields below before registering.
-                </div>
-              {% endif %}
-              {% render 'custom-fields', product: product, block: perBlock, currency: currency %}
-              {% comment %} quantity counter and add to cart button {% endcomment %}
-            {% when 'quantity-counter' %}
-              <div data-zc-quantity class="flex items-center gap-2 md:gap-4 border-t border-color" {{ perBlock.zcommerce_attributes }}>
-                {% if show_purchase_quantity %}
-                <div {% if product_quick_view == true %} data-zc-theme-quick-view-counter {% else %} data-zc-product-detail-counter {% endif %} class="flex flex-col my-4 gap-1{% unless product_availability or show_add_to_quote %} hidden{% endunless %}">
-                  {% render 'quantity-counter', isProductDetails: is_cart_popup %}
-                  <div class="hidden text-xs text-red-500" data-zc-theme-qty-error-msg>{{ "product_details.qtyErrorMsg" | t }}</div>
-                </div>
-                {% endif %}
-                {% unless hide_add_to_cart %}
-                <div class="w-full my-4">
-                  {% render "add-to-cart", isCartPopup: is_cart_popup, variantId: variant_id, organizationId: organizationId, 
-                    perProduct: product, quotesEnabled: quotes_enabled %}
-                </div>
-                {% endunless %}
-                {% if wishlist_enabled %}
-                  <product-wishlist>
-                    <div data-zc-variant-id="{{ variant_id }}">
-                      <button type="button" class="wishlist-removed border border-color py-4 px-4 rounded-full" aria-label="{{ 'common.toggle_wishlist' | t }}" aria-pressed="false">
-                        {% render 'icon-wishlist' %}
-                      </button>
+                      {% endfor %}
                     </div>
-                  </product-wishlist>
-                {% endif %}              
+                  {% endif %}
+                </product-images>
               </div>
-            {% when 'request-quote' %}
-              {% if show_add_to_quote %}
-                <div class="w-full my-4">
-                  {% render "request-quote", isCartPopup: is_cart_popup, variantId: variant_id, perProduct: product, include_status_message: false %}
+            </div>
+
+            {% if spec_author != blank or spec_pages != blank or spec_weight != blank %}
+              <div class="iahe-pdp-meta-list">
+                {% if spec_author != blank %}
+                  <div class="iahe-pdp-meta-row"><span class="iahe-pdp-meta-label">Author:</span><span class="iahe-pdp-meta-value">{{ spec_author | escape }}</span></div>
+                {% endif %}
+                {% if spec_pages != blank %}
+                  <div class="iahe-pdp-meta-row"><span class="iahe-pdp-meta-label">Pages:</span><span class="iahe-pdp-meta-value">{{ spec_pages | escape }}</span></div>
+                {% endif %}
+                {% if spec_weight != blank %}
+                  <div class="iahe-pdp-meta-row"><span class="iahe-pdp-meta-label">Weight:</span><span class="iahe-pdp-meta-value">{{ spec_weight | escape }}</span></div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="iahe-social-stack">
+              <a class="iahe-btn-follow" href="https://www.facebook.com/iahe01/" target="_blank" rel="noopener">Follow us</a>
+              <a class="iahe-tell-friend" href="mailto:?subject={{ product.title | url_encode }}&body={{ product.title | url_encode }}">Tell a Friend</a>
+            </div>
+          </div>
+
+          <!-- Col 2: Middle Information / Description -->
+          <div class="iahe-pdp-info flex flex-col gap-3 min-w-0">
+            <h1 class="text-2xl tracking-wide break-words font-semibold" style="color: #007cc2;">
+              {{ product.title | escape }}
+            </h1>
+            {% if product.subtitle_italic != blank %}
+              <div style="font-style:italic;color:#333;font-size:13.5px;line-height:1.45;">
+                {{ product.subtitle_italic | escape }}
+              </div>
+            {% endif %}
+            {% if effective_mode == 'video' %}
+              <div style="background:#eef4fb;border:1px solid #c6daf0;border-radius:4px;padding:12px 14px;font-size:13px;line-height:1.5;color:#212529;">
+                <p style="margin:0 0 8px;"><strong>NOTE:</strong> Within 1 business day after your purchase is approved, your online video access instructions will be emailed to you (check spam/junk folders if not received).</p>
+                <p style="margin:0;">
+                  <a href="{{ pages['viewing-online-videos'].url | default: '/page/viewing-online-videos' }}">Viewing Online Videos Access Instructions</a> &nbsp;|&nbsp;
+                  <a href="https://www.iahe.com/about/faq-video.php" target="_blank" rel="noopener">Online Video Programs FAQs</a>
+                </p>
+              </div>
+            {% endif %}
+
+            {% assign prod_desc_l = product.description | default: '' | downcase %}
+            {% if is_iahp_product %}
+              {% unless prod_desc_l contains 'iahe-iahp-empower' %}
+              <div class="w-full text-sm leading-relaxed text-gray-800 space-y-3" style="margin-top:4px;">
+                <h2 style="font-size:20px;font-weight:600;color:#282954;margin:0 0 8px;">Grow Your Business with Help from Your IAHP</h2>
+                <img src="{{ 'iahe-iahp-empower.jpg' | asset_url }}" alt="Empower your career and support your clients with an IAHP Medallion Membership" style="width:100%;height:auto;display:block;border-radius:4px;margin-bottom:10px;">
+                <p style="margin:0 0 8px;">Join or renew your International Association of Healthcare Practitioners (IAHP) Medallion Membership and strengthen your professional presence and practice visibility:</p>
+                <ul style="list-style:disc;padding-left:20px;margin:0 0 12px;line-height:1.6;">
+                  <li>Enhanced practitioner directory listing on <a href="https://www.iahp.com" target="_blank" rel="noopener">IAHP.com</a> so prospective clients can find you easily</li>
+                  <li>Member discounts on eligible IAHE seminars and educational products</li>
+                  <li>Certification &amp; credential verification recognition across IAHE member institutes</li>
+                  <li>Ongoing clinical updates, newsletters, and practitioner community resources</li>
+                  <li>Consumer referrals and patient-education tools to support your practice growth</li>
+                  <li>Access to member-only study groups and special promotions</li>
+                  <li>Dedicated IAHE Member Services assistance</li>
+                </ul>
+                {% if prod_title_l contains 'four-year' or prod_title_l contains 'four year' %}
+                  <p style="margin:0;font-weight:700;color:#282954;">Enjoy continuous four-year membership at just $112.50 a year!</p>
+                  <p style="margin:4px 0 0;font-weight:700;color:#dc3545;">That's a savings of $110 over renewing year by year!</p>
+                {% elsif prod_title_l contains 'auto renew' %}
+                  <p style="margin:0;font-weight:700;color:#282954;">Save $10 every year with convenient annual auto-renewal!</p>
+                {% endif %}
+                {% if product.description != blank %}
+                  <div>{{ product.description }}</div>
+                {% endif %}
+              </div>
+              {% else %}
+                <div class="w-full text-sm leading-relaxed text-gray-800" style="margin-top:6px;">
+                  {{ product.description }}
+                </div>
+              {% endunless %}
+            {% else %}
+              <div class="w-full text-sm leading-relaxed text-gray-800" style="margin-top:6px;">
+                {{ product.description }}
+              </div>
+            {% endif %}
+
+            {% for perBlock in section.blocks %}
+              {% case perBlock.type %}
+                {% when 'product-specifications' %}
+                  <expand-options {{ perBlock.zcommerce_attributes }}>
+                    {% render 'product-specifications', product: product, block: perBlock %}
+                  </expand-options>
+                {% when 'product-custom-fields' %}
+                  {% render 'custom-fields', product: product, block: perBlock, currency: currency %}
+              {% endcase %}
+            {% endfor %}
+          </div>
+
+          <!-- Col 3: Right Sticky Green Purchase Box -->
+          <div class="iahe-pdp-cart-col">
+            <div style="border:1px solid #8eb694;background:rgba(163,196,168,0.22);border-radius:6px;padding:16px;position:sticky;top:80px;">
+              <div style="font-size:20px;font-weight:700;color:#dc3545;margin-bottom:12px;" data-zc-theme-current-price>
+                {{ pdp_display_price }} (USD)
+              </div>
+              {% if resolved_pdp_variant.sku != blank %}
+                <div style="margin-bottom:12px;">
+                  <label style="font-size:11px;font-weight:600;color:#495057;display:block;margin-bottom:4px;">Item Code</label>
+                  <input type="text" value="{{ resolved_pdp_variant.sku }}" readonly style="width:100%;font-size:13px;padding:5px 8px;background:#fff;border:1px solid #ced4da;border-radius:4px;color:#495057;">
                 </div>
               {% endif %}
-            {% when 'product-info' %}
-              {% if show_full_desc_block %}
-                {% liquid assign product_descp = product.description
-                  assign block_setting = perBlock.settings
-                %}
-                <expand-options class="my-4" {{ perBlock.zcommerce_attributes }}>
-                  {% render 'product-info', descp: product_descp, block_settings: block_setting %}
-                </expand-options>
-              {% endif %}
-            {% when 'product-specifications' %}
-              <expand-options {{ perBlock.zcommerce_attributes }}>
-                {% render 'product-specifications', product: product, block: perBlock %}
-              </expand-options>
-            {% when 'product-coupons' %}
-              {% if show_coupons_on_product %}
-                <product-coupons
-                  class="hidden"
-                  {{ perBlock.zcommerce_attributes }}
-                  data-coupon-settings="{{ coupon_settings | json | escape }}"
-                  data-currency-symbol="{{ coupon_currency_symbol | escape }}"
-                  data-lbl-discount-off="{{ 'product_details.coupon_discount_value_off' | t | escape }}"
-                  data-lbl-minimum="{{ 'product_details.coupon_minimum_order' | t | escape }}"
-                  data-lbl-applicable="{{ 'product_details.coupon_applicable_above' | t | escape }}"
-                  data-lbl-offer-ends="{{ 'product_details.coupon_offer_ends_in' | t | escape }}"
-                  data-lbl-expired="{{ 'product_details.coupon_countdown_expired' | t | escape }}"
-                  data-lbl-hurry="{{ 'product_details.coupon_hurry_claimed' | t | escape }}"
-                  data-lbl-claimed="{{ 'product_details.coupon_claimed' | t | escape }}"
-                  data-lbl-code="{{ 'product_details.coupon_code_label' | t | escape }}"
-                >
-                  {% render 'product-coupons', productId: product_id %}
-                </product-coupons>
-              {% endif %}
-          {% endcase %}
-        {% endfor %}
-      </div>
+              {% for perBlock in section.blocks %}
+                {% case perBlock.type %}
+                  {% when 'product-variant-picker' %}
+                    {% if product.options.size > 0 %}
+                      <div {{ perBlock.zcommerce_attributes }} style="margin-bottom:12px;">
+                        {% render 'product-variant-picker', product: product, variantplacement: true %}
+                      </div>
+                    {% endif %}
+                  {% when 'quantity-counter' %}
+                    <div data-zc-quantity style="margin-top:8px;" {{ perBlock.zcommerce_attributes }}>
+                      {% if show_purchase_quantity %}
+                        <div style="margin-bottom:8px;">
+                          <label style="font-size:11px;font-weight:600;color:#495057;display:block;margin-bottom:4px;">Quantity</label>
+                          {% render 'quantity-counter', isProductDetails: is_cart_popup %}
+                          <div class="hidden text-xs text-red-500" data-zc-theme-qty-error-msg>{{ "product_details.qtyErrorMsg" | t }}</div>
+                        </div>
+                      {% endif %}
+                      {% unless hide_add_to_cart %}
+                        <div style="margin-top:10px;">
+                          {% render "add-to-cart", isCartPopup: is_cart_popup, variantId: variant_id, organizationId: organizationId, perProduct: product, quotesEnabled: quotes_enabled %}
+                        </div>
+                      {% endunless %}
+                      {% if wishlist_enabled %}
+                        <product-wishlist style="margin-top:8px;display:block;">
+                          <div data-zc-variant-id="{{ variant_id }}">
+                            <button type="button" class="wishlist-removed border border-color py-2 px-3 rounded text-xs w-full text-center" aria-label="{{ 'common.toggle_wishlist' | t }}">
+                              Save to Wishlist
+                            </button>
+                          </div>
+                        </product-wishlist>
+                      {% endif %}
+                    </div>
+                  {% when 'request-quote' %}
+                    {% if show_add_to_quote %}
+                      <div style="margin-top:10px;">
+                        {% render "request-quote", isCartPopup: is_cart_popup, variantId: variant_id, perProduct: product, include_status_message: false %}
+                      </div>
+                    {% endif %}
+                  {% when 'product-coupons' %}
+                    {% if show_coupons_on_product %}
+                      <product-coupons class="hidden" {{ perBlock.zcommerce_attributes }}>
+                        {% render 'product-coupons', productId: product_id %}
+                      </product-coupons>
+                    {% endif %}
+                {% endcase %}
+              {% endfor %}
+            </div>
+          </div>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>

@@ -1,3 +1,4 @@
+{% render 'iahe-classic-styles' %}
 <script src="{{ "expand-options-794563328731624.js" | asset_url }}" defer></script>
 <script type="module" src="{{ "add-to-cart-754294724053178.js" | asset_url }}" defer></script>
 <script src="{{ "quantity-counter-750955858487466.js" | asset_url }}" defer></script>
@@ -5,41 +6,60 @@
 {% if store.customer_portal.enabled and org_meta.channel_preferences.is_quotes_enabled_in_storefront %}
 <script type="module" src="{{ "request-quote-81873618054835.js" | asset_url }}" defer></script>
 {% endif %}
-<script defer> window.list_page_data = {{ page_type | json }}</script>
-
-
 {% liquid assign section_settings = section.settings
     assign page_type = search
-    assign desktop_heading_size= section_settings.desktop_heading_size.value
-    assign mobile_heading_size= section_settings.mobile_heading_size.value
+    assign desktop_heading_size = section_settings.desktop_heading_size.value
+    assign mobile_heading_size = section_settings.mobile_heading_size.value
     assign text_color = section_settings.select_text_color.value
 %}
+<script defer> window.list_page_data = {{ page_type | json }}</script>
 
-<search-list>
-    <div class="w-[90%] mx-auto page-max-width pt-[{{ section_settings.top_padding }}rem] pb-[{{ section_settings.bottom_padding }}rem]">
-        <p data-zc-theme-search-text class="mt-10 {% if page_type.products.size == 0 %} border-b border-color {% endif %} pb-5 {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
-        </p>
-        <div class="flex flex-col gap-0 md:gap-6 lg:gap-12 md:flex-row">
-            <div class="w-full h-auto md:px-0 md:py-5">
-                <div data-zc-theme-product-list>
-                    {% if page_type.products.size == 0 %}
-                        <p class="filter-label font-medium capitalize cursor-pointer text-center m-[50px] {{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}">
-                            {{ "product_list.no_products" | t }}
-                        </p>
-                    {% else %}
-                        <div class="grid grid-cols-2 md:grid-cols-4 grid-spacing mt-8">
-                            {% for perProduct in page_type.products %}
-                                {% render "product-card", perProduct: perProduct %}
-                            {% endfor %}
-                        </div>
-                        {% assign pagination_node = page_type.page_context %}
-                        {% render "pagination", paginationNode : pagination_node %}
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+<div id="section-{{ section.id }}" class="iahe-shell" data-zc-theme-section>
+  <div class="iahe-hero">
+    <img src="{{ 'iahe-welcome-banner.jpg' | asset_url }}" alt="Search" loading="eager">
+    <div class="iahe-hero-overlay">
+      <h1>Search</h1>
     </div>
-</search-list>
+  </div>
+
+  <div class="iahe-breadcrumb">
+    <div>
+      <a href="/">Home</a> &gt; <span>Search</span>
+    </div>
+  </div>
+
+  <div class="iahe-layout">
+    {% render 'iahe-sidebar', nav_mode: 'product-list', menubarlist: menu.menu_items %}
+
+    <div class="iahe-main">
+      <search-list>
+        <div class="iahe-panel">
+          <div class="iahe-panel-header">Search Results</div>
+          <div class="iahe-panel-body">
+            <p data-zc-theme-search-text style="font-size:16px;font-weight:600;color:#282954;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #dee2e6;">
+              {% if page_type.query != blank %}Search results for "{{ page_type.query | escape }}"{% else %}Search Catalog{% endif %}
+            </p>
+            <div data-zc-theme-product-list>
+              {% if page_type.products.size == 0 %}
+                <p class="{{ mobile_heading_size }} md:{{ desktop_heading_size }} {% if text_color == 'heading-text-color' %} heading-text-color {% elsif text_color == 'body-text-color' %} body-text-color {% else %} alt-text-color {% endif %}" style="text-align:center;margin:28px 0;color:#495057;">
+                  {{ "product_list.no_products" | t }}
+                </p>
+              {% else %}
+                <div class="iahe-classic-products flex flex-col">
+                  {% for perProduct in page_type.products %}
+                    {% render "product-card", perProduct: perProduct %}
+                  {% endfor %}
+                </div>
+                {% assign pagination_node = page_type.page_context %}
+                {% render "pagination", paginationNode : pagination_node %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </search-list>
+    </div>
+  </div>
+</div>
 
 {% for perBlock in section.blocks %}
   {% if perBlock.type == '@app' %}

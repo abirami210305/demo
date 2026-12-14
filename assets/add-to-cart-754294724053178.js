@@ -354,6 +354,58 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	      this.form?.addEventListener('submit', this.addToCarthandler);
 	  }
 
+	  async confirmCartAddition(variantId, productId) {
+	    let cartData = null;
+	    if (typeof window.refreshCartCount === 'function') {
+	      cartData = await window.refreshCartCount();
+	    }
+	    if (!cartData) {
+	      const cartRes = await zcAdapter.getStorefrontCart();
+	      if (!cartRes.ok) return null;
+	      const contentType = cartRes.headers.get('content-type') || '';
+	      if (!contentType.includes('application/json')) return null;
+	      cartData = await cartRes.json().catch(() => null);
+	      if (cartData) {
+	        const fallbackItems = Array.isArray(cartData.items) ? cartData.items : [];
+	        const count = fallbackItems.length > 0
+	          ? fallbackItems.reduce((sum, item) => sum + (Number(item?.quantity) || 1), 0)
+	          : (Number(cartData.item_count) || 0);
+	        document.querySelectorAll('[data-zc-cart-count]').forEach((el) => {
+	          el.textContent = count;
+	          el.classList.toggle('hidden', count <= 0);
+	        });
+	        document.querySelectorAll('[data-zc-sidebar-cart-summary]').forEach((el) => {
+	          if (count > 0) {
+	            const totalLabel = cartData.total_price_formatted ? ` (${cartData.total_price_formatted})` : '';
+	            el.textContent = `> ${count} item${count > 1 ? 's' : ''} in Cart${totalLabel}`;
+	          } else {
+	            el.textContent = '> Your Cart is Empty';
+	          }
+	        });
+	      }
+	    }
+	    if (!cartData) return null;
+
+	    const items = Array.isArray(cartData.items) ? cartData.items : [];
+	    const itemCount = Number(cartData.item_count) || 0;
+	    if (itemCount <= 0 && items.length === 0) {
+	      return null;
+	    }
+	    if (items.length > 0) {
+	      const targetVariant = String(variantId || '').trim();
+	      const targetProduct = String(productId || '').trim();
+	      const matched = items.some((it) => {
+	        const itVar = String(it?.selected_variant?.id ?? it?.variant_id ?? '').trim();
+	        const itProd = String(it?.product?.id ?? it?.product_id ?? '').trim();
+	        return (targetVariant && itVar === targetVariant) || (targetProduct && itProd === targetProduct);
+	      });
+	      if (!matched) {
+	        return null;
+	      }
+	    }
+	    return cartData;
+	  }
+
 	  addToCarthandler = async (event) => {
 	    event.preventDefault();
 
@@ -426,9 +478,44 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	      const variantId = formData.get('variant_id') || formDataForMeta.get('variant_id');
 	      const productId = this.productData?.id ?? formData.get('product_id');
 	      const qtyVal = formData.get('quantity') || '1';
-	      const ok = !!(response.ok && json && json.code === 0);
+
+	      if (!response.ok || json.code !== 0) {
+	        if (typeof window.zcDispatchStorefrontEvent === 'function') {
+	          window.zcDispatchStorefrontEvent('zc-cart-add-error', {
+	            source: 'add-to-cart',
+	            variantId: variantId != null ? String(variantId) : null,
+	            productId: productId != null ? String(productId) : null,
+	            quantity: qtyVal != null && qtyVal !== '' ? Number(qtyVal) : 1,
+	            code: json != null ? json.code : null,
+	            message: json != null ? json.message : null,
+	            quickView: this.form.getAttribute('data-zc-theme-product-quick-view') === 'true',
+	          });
+	        }
+	        this.statusMessage?.classList.add('z-index-0');
+	        this.statusMessage?.showError(json.message || 'Could not add product to cart.');
+	        return;
+	      }
+
+	      const confirmedCart = await this.confirmCartAddition(resolvedVariantId, resolvedProductId);
+	      if (!confirmedCart) {
+	        if (typeof window.zcDispatchStorefrontEvent === 'function') {
+	          window.zcDispatchStorefrontEvent('zc-cart-add-error', {
+	            source: 'add-to-cart',
+	            variantId: variantId != null ? String(variantId) : null,
+	            productId: productId != null ? String(productId) : null,
+	            quantity: qtyVal != null && qtyVal !== '' ? Number(qtyVal) : 1,
+	            code: -1,
+	            message: 'Cart confirmation failed',
+	            quickView: this.form.getAttribute('data-zc-theme-product-quick-view') === 'true',
+	          });
+	        }
+	        this.statusMessage?.classList.add('z-index-0');
+	        this.statusMessage?.showError('Cart did not confirm the added item. Please check browser cookies and try again.');
+	        return;
+	      }
+
 	      if (typeof window.zcDispatchStorefrontEvent === 'function') {
-	        window.zcDispatchStorefrontEvent(ok ? 'zc-cart-add-success' : 'zc-cart-add-error', {
+	        window.zcDispatchStorefrontEvent('zc-cart-add-success', {
 	          source: 'add-to-cart',
 	          variantId: variantId != null ? String(variantId) : null,
 	          productId: productId != null ? String(productId) : null,
@@ -448,16 +535,6 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	          });
 	        }
 	      }
-
-	      if (!response.ok || json.code !== 0) {
-	        this.statusMessage?.classList.add('z-index-0');
-	        this.statusMessage?.showError(json.message || 'Could not add product to cart.');
-	        return;
-	      }
-
-      try {
-        await window.refreshCartCount?.();
-      } catch (_) {}
 
 	      if (this.cartPopup) {
 	        const cartProducts = json?.sections?.['cart-popup'];
@@ -501,7 +578,15 @@ import { zcAdapter } from './network-adapter-517015353411905.js';
 	        this.statusMessage?.showSuccess(json.message || 'Added to cart.');
 	      }
 
-	      if (quantityInput) quantityInput.value = 1;
+	      if (quantityInput) {
+	        quantityInput.value = 1;
+	        const counterEl = quantityInput.closest('quantity-counter');
+	        if (counterEl) {
+	          counterEl.previousValue = 1;
+	          counterEl.setAttribute('data-zc-previous-quantity', '1');
+	          counterEl.render?.();
+	        }
+	      }
 
 	    } catch (error) {
 	      if (typeof window.zcDispatchStorefrontEvent === 'function') {

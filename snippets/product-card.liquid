@@ -136,12 +136,7 @@
                     </span>
                 </div>
                 <div class="flex items-center gap-3 text-xs mt-1">
-                  {% if perProduct.available or variant.available %}
-                    <span class="font-medium text-green-700">In Stock</span>
-                  {% else %}
-                    <span class="font-medium text-red-700">Out of Stock</span>
-                  {% endif %}
-                  <a href="{{ product_url }}" class="relative z-10 px-2.5 py-1 rounded text-[11px] font-semibold border border-[#c6c8d8] text-[#1F3864] bg-[#f4f5fa] hover:bg-[#e8eaf3]">Details</a>
+                  <a href="{{ product_url }}" class="iahe-details-btn relative z-10">Details</a>
                 </div>
             </div>
             {% endunless %}
